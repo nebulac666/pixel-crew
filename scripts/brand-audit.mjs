@@ -165,6 +165,12 @@ for (const p of ['start-local.command', 'docs/from-habblaud.md', 'docs/upstream'
   expect(!statSync(join(ROOT, p), { throwIfNoEntry: false }), `不应重新引入上游遗留文件: ${p}`);
 }
 
+// 10) 用户可见文档不指向旧仓库外链（合规声明 LICENSE/NOTICE/MODIFICATIONS.md 与源码归属头注释除外）
+const UPSTREAM_URL = /https?:\/\/github\.com\/(musenli-agent\/officecrew|marmottajr\/habblaud)/i;
+for (const p of [...README_LANGS, 'CHANGELOG.md', 'docs/world/termos.md', 'docs/world/privacidade.md']) {
+  if (UPSTREAM_URL.test(read(p))) failures.push(`${p} 含指向上游仓库的外链（应改为纯文字署名）`);
+}
+
 console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据 + ${linkCount} 条文档本地链接`);
 console.log(`允许保留：${allowed.length} 处归属注释/UA 标识；技术标识：${techHits} 处（不改动）`);
 if (failures.length) {

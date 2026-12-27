@@ -128,7 +128,6 @@ npm run build
 | `OFFICECREW_TERMINAL` | `1`（仅本机） | `0` 关闭终端与发消息 |
 | `OFFICECREW_WORLD` | `0` | `1` 开启线上世界（需同时配置 `OFFICECREW_WORLD_URL`） |
 
-历史配置项与完整说明见 [上游 OfficeCrew 仓库](https://github.com/musenli-agent/officecrew)。
 
 ## 开发与验证
 
@@ -143,7 +142,7 @@ npm run build      # 构建 dist/
 
 ## 致谢与许可
 
-**Pixel Crew 站在巨人的肩膀上。** 本项目是 [OfficeCrew](https://github.com/musenli-agent/officecrew)（作者 musenli，Apache-2.0）的独立改造分支，并承袭自 [Habblaud](https://github.com/marmottajr/habblaud)（作者 Márcio Junior，MIT）。原项目搭好了像素办公室、社交模拟、终端与跨工具框架；Pixel Crew 在此基础上将 **WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek** 重写为统一口径的实时统计与同步适配，并补齐七端历史提供者与每日看板。
+**Pixel Crew 站在巨人的肩膀上。** 本项目是 OfficeCrew（作者 musenli，Apache-2.0）的独立改造分支，并承袭自 Habblaud（作者 Márcio Junior，MIT）。原项目搭好了像素办公室、社交模拟、终端与跨工具框架；Pixel Crew 在此基础上将 **WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek** 重写为统一口径的实时统计与同步适配，并补齐七端历史提供者与每日看板。
 
 - 完整保留上游 `LICENSE`（Apache-2.0）、`NOTICE` 与 `licenses/` 第三方许可（xterm.js、Pixelify Sans 等）
 - 所有修改过的文件均带有显著 `Modified 2026 by nebulac666 for Pixel Crew` 声明，完整清单见 [MODIFICATIONS.md](docs/MODIFICATIONS.md)

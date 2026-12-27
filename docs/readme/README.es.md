@@ -128,7 +128,6 @@ Todas las variables usan el prefijo `OFFICECREW_` y pueden ir en `.env`:
 | `OFFICECREW_TERMINAL` | `1` (solo localhost) | `0` desactiva terminal y mensajes |
 | `OFFICECREW_WORLD` | `0` | `1` activa World (requiere `OFFICECREW_WORLD_URL`) |
 
-Opciones históricas archivadas en el [repositorio original de OfficeCrew](https://github.com/musenli-agent/officecrew).
 
 ## Desarrollo y verificación
 
@@ -143,7 +142,7 @@ Servidor `server/` (módulos nativos de Node, cero dependencias de runtime), cli
 
 ## Créditos y licencia
 
-**Pixel Crew se apoya en hombros de gigantes.** Este es un fork independiente modificado de [OfficeCrew](https://github.com/musenli-agent/officecrew), de musenli (Apache-2.0), derivado a su vez de [Habblaud](https://github.com/marmottajr/habblaud), de Márcio Junior (MIT). El proyecto original creó la oficina pixelada, la simulación social, el terminal y la estructura multiherramienta; Pixel Crew reescribe **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work y DeepSeek** en una capa unificada de entrada, uso y sincronización en vivo, y añade history providers y rankings diarios para las siete.
+**Pixel Crew se apoya en hombros de gigantes.** Este es un fork independiente modificado de OfficeCrew, de musenli (Apache-2.0), derivado a su vez de Habblaud, de Márcio Junior (MIT). El proyecto original creó la oficina pixelada, la simulación social, el terminal y la estructura multiherramienta; Pixel Crew reescribe **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work y DeepSeek** en una capa unificada de entrada, uso y sincronización en vivo, y añade history providers y rankings diarios para las siete.
 
 - Se conservan íntegros `LICENSE` (Apache-2.0), `NOTICE` y `licenses/` (xterm.js, Pixelify Sans)
 - Cada archivo modificado lleva el aviso `Modified 2026 by nebulac666 for Pixel Crew`; lista completa en [MODIFICATIONS.md](../MODIFICATIONS.md)

@@ -24,4 +24,4 @@ Pixel Crew World 是 Pixel Crew 的可选在线功能：开启后，你的楼宇
 
 ## 归属
 
-Pixel Crew 基于 [OfficeCrew](https://github.com/musenli-agent/officecrew)（Apache-2.0）改造，由 nebulac666 维护；上游署名与许可声明见仓库 `NOTICE` 与 `LICENSE`。
+Pixel Crew 基于 OfficeCrew（作者 musenli，Apache-2.0）改造，由 nebulac666 维护；上游署名与许可声明见仓库 `NOTICE` 与 `LICENSE`。

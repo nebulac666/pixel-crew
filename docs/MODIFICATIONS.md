@@ -245,7 +245,7 @@ nebulac666 for Pixel Crew" notice. The complete list follows.
   cwd-based room totals, self/sub-agent split, account usage, and the daily leaderboard.
 - Four-locale i18n dictionary completion and coverage tests for en / es / fr / pt-BR.
 - Detached background launcher, no-store static headers, and reliability fixes.
-- New README.md / README.en.md; upstream long-form locales archived under docs/upstream/.
+- New five-locale README set; upstream English long-form reference and changelog archived under docs/upstream/.
 
 Internal identifiers (`OFFICECREW_*` env vars, `~/.officecrew` data dir, plugin names, docker service name)
 are intentionally preserved for upstream script compatibility; the package name and project brand are Pixel Crew.

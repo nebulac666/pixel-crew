@@ -132,9 +132,8 @@ expect(!VAGUE.test(pkg.description), 'package.json description 含模糊省略�
 // 8) 文档中的本地相对链接/图片路径必须能解析到真实文件（防止目录整理后断链）
 const DOC_FILES = [
   ...README_LANGS, 'CHANGELOG.md', 'CONTRIBUTING.md', 'NOTICE', 'AGENTS.md', 'CLAUDE.md',
-  'docs/from-habblaud.md', 'docs/MODIFICATIONS.md',
-  'docs/world/termos.md', 'docs/world/privacidade.md',
-  ...['en', 'es', 'fr', 'pt-BR'].map((l) => `docs/upstream/README.${l}.md`),
+  'docs/MODIFICATIONS.md', 'docs/world/termos.md', 'docs/world/privacidade.md',
+  'docs/upstream/README.en.md',
 ];
 let linkCount = 0;
 for (const p of DOC_FILES) {
@@ -151,6 +150,11 @@ for (const p of DOC_FILES) {
     );
     if (!ok) failures.push(`${p} 本地链接指向不存在的文件: ${target}`);
   }
+}
+
+// 9) 已清理的上游遗留文件不得回退
+for (const p of ['start-local.command', 'docs/from-habblaud.md', 'docs/upstream/screenshots']) {
+  expect(!statSync(join(ROOT, p), { throwIfNoEntry: false }), `不应重新引入上游遗留文件: ${p}`);
 }
 
 console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据 + ${linkCount} 条文档本地链接`);

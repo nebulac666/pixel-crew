@@ -9,6 +9,7 @@
 
 ## [未发布]
 
+- 整理仓库目录与上游归档：移除无引用的 `start-local.command`、过时的 `docs/from-habblaud.md`、30 张上游归档截图及三份无引用的上游多语言 README；`CLAUDE.md` 收敛为 `@AGENTS.md`，清理旧 World 葡语/英语提示；修正 `NOTICE` 的修改清单路径，品牌门禁增加遗留文件回退检查。
 - 补齐五语言 README（简体中文 / English / Português / Español / Français）与顶部切换入口，重写首屏介绍并逐一列出 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek；顶栏像素字模与全部 `docs/screenshots/` 截图中的旧品牌字样改为 PixelCrew；帮助面板补齐 Cursor、TRAE CN、豆包工作、DeepSeek 独立章节；品牌门禁新增顶栏点阵与 README 多语言检查。
 - 品牌全量切换为 **Pixel Crew / nebulac666**：设置「关于」、顶栏、四语言词典、页面标题、像素招牌、分享图、包与插件元数据同步；World 使用条款/隐私/申诉入口改指 `nebulac666/pixel-crew`。
 - 七端逐函数统一：进场 `at`、空闲 `lastWorkEndAt`、删除/归档即时离场、含缓存命中 token、本地自然日、父小人=本人+子智能体、每日看板与摸鱼榜；补 4 处统一函数收敛。

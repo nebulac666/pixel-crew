@@ -1,7 +1,7 @@
 <!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
-  <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew 标志：像素风办公楼" />
+  <img src="https://raw.githubusercontent.com/nebulac666/pixel-crew/main/client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew 标志：像素风办公楼" />
 </p>
 
 <h1 align="center">Pixel Crew</h1>
@@ -19,7 +19,7 @@
   <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white" />
   <img alt="零运行时依赖" src="https://img.shields.io/badge/runtime%20dependencies-0-f08a3c" />
   <img alt="七端统一" src="https://img.shields.io/badge/unified-7%20tools-8e44ad" />
-  <span style="display:inline-block;border-radius:3px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;font-size:11px;line-height:20px;vertical-align:middle;white-space:nowrap"><span style="display:inline-block;padding:0 6px;background-color:#555;color:#fff">interface</span><span style="display:inline-block;padding:0 6px;background-color:#4aa8e8;color:#fff">ZH · EN · ES · FR · PT</span></span>
+  <img alt="五种界面语言" src="https://img.shields.io/badge/interface-ZH%20EN%20ES%20FR%20PT-4aa8e8" />
 </p>
 
 <p align="center">

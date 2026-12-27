@@ -2,14 +2,14 @@
 
 这里记录 Pixel Crew 每个版本更新了什么（从 1.0.0 起）。每个版本在本文件中都有对应的章节，章节内容会成为
 [GitHub release](https://github.com/nebulac666/pixel-crew/releases) 的发布说明（`npm run release`），Pixel Crew 会在
-**设置 › 关于 › 查看更新内容** 中打开它。上游 Habblaud 的版本记录见 [CHANGELOG.md](docs/upstream/CHANGELOG.md)。
+**设置 › 关于 › 查看更新内容** 中打开它。上游 Habblaud 的版本记录见 [上游 CHANGELOG](https://github.com/musenli-agent/officecrew/blob/main/CHANGELOG.md)。
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/pt-BR/)：修复问题升最后一位（0.2.**1**），新增功能升中间一位（0.**3**.0）。
 
 ## [未发布]
 
-- 整理仓库目录与上游归档：移除无引用的 `start-local.command`、过时的 `docs/from-habblaud.md`、30 张上游归档截图及三份无引用的上游多语言 README；`CLAUDE.md` 收敛为 `@AGENTS.md`，清理旧 World 葡语/英语提示；修正 `NOTICE` 的修改清单路径，品牌门禁增加遗留文件回退检查。
+- 整理仓库目录与上游归档：移除无引用的 `start-local.command`、过时的 `docs/from-habblaud.md`、30 张上游归档截图及 `docs/upstream/` 上游文档归档；四语言 README 统一移入 `docs/readme/`（根目录保留中文首页 `README.md`）；`CLAUDE.md` 收敛为 `@AGENTS.md`，清理旧 World 葡语/英语提示；修正 `NOTICE` 的修改清单路径，品牌门禁改为严格按文档目录校验相对链接并增加遗留文件回退检查。
 - 补齐五语言 README（简体中文 / English / Português / Español / Français）与顶部切换入口，重写首屏介绍并逐一列出 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek；顶栏像素字模与全部 `docs/screenshots/` 截图中的旧品牌字样改为 PixelCrew；帮助面板补齐 Cursor、TRAE CN、豆包工作、DeepSeek 独立章节；品牌门禁新增顶栏点阵与 README 多语言检查。
 - 品牌全量切换为 **Pixel Crew / nebulac666**：设置「关于」、顶栏、四语言词典、页面标题、像素招牌、分享图、包与插件元数据同步；World 使用条款/隐私/申诉入口改指 `nebulac666/pixel-crew`。
 - 七端逐函数统一：进场 `at`、空闲 `lastWorkEndAt`、删除/归档即时离场、含缓存命中 token、本地自然日、父小人=本人+子智能体、每日看板与摸鱼榜；补 4 处统一函数收敛。
@@ -176,7 +176,7 @@
 - **简体中文：** 界面、活动、帮助和服务端消息均已翻译；可在设置中选择，自动识别 `zh-CN`/`zh-SG`/`zh-Hans`，日期和数字采用中文格式。服务端可通过
   `OFFICECREW_LANG=zh-CN` 设置。World 使用公共协议接受的语言（中文界面对应英文）。
 
-上游 Habblaud 的版本记录见 [CHANGELOG.md](docs/upstream/CHANGELOG.md)。
+上游 Habblaud 的版本记录见 [上游 CHANGELOG](https://github.com/musenli-agent/officecrew/blob/main/CHANGELOG.md)。
 
 [未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.0

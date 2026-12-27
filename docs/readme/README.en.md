@@ -1,7 +1,7 @@
 <!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
-  <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew logo: a pixel-art office building" />
+  <img src="../../client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew logo: a pixel-art office building" />
 </p>
 
 <h1 align="center">Pixel Crew</h1>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <b>English</b> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a>
+  <a href="../../README.md">简体中文</a> · <b>English</b> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a>
 </p>
 
 <p align="center">
@@ -24,11 +24,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" width="860" alt="Pixel Crew office overview: PixelCrew wordmark in the top bar, project and agent list on the left, rooms mapped to real projects with characters typing, waiting and taking breaks" />
+  <img src="../screenshots/overview.png" width="860" alt="Pixel Crew office overview: PixelCrew wordmark in the top bar, project and agent list on the left, rooms mapped to real projects with characters typing, waiting and taking breaks" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/office.gif" width="860" alt="Pixel Crew office animation: characters typing at their desks, SUB-badged sub-agents at work, and speech bubbles showing live tool calls" />
+  <img src="../screenshots/office.gif" width="860" alt="Pixel Crew office animation: characters typing at their desks, SUB-badged sub-agents at work, and speech bubbles showing live tool calls" />
 </p>
 
 ---
@@ -128,7 +128,7 @@ All variables use the `OFFICECREW_` prefix and can live in `.env`:
 | `OFFICECREW_TERMINAL` | `1` (loopback only) | `0` disables terminal and messaging |
 | `OFFICECREW_WORLD` | `0` | `1` enables online World (also requires `OFFICECREW_WORLD_URL`) |
 
-Historical configuration options are archived in [upstream English docs](docs/upstream/README.en.md).
+Historical configuration options are archived in the [upstream OfficeCrew repository](https://github.com/musenli-agent/officecrew).
 
 ## Development & verification
 
@@ -146,7 +146,7 @@ Server `server/` (Node built-ins, zero runtime dependencies), client `client/`, 
 **Pixel Crew stands on the shoulders of giants.** This is an independent modified fork of [OfficeCrew](https://github.com/musenli-agent/officecrew) by musenli (Apache-2.0), itself derived from [Habblaud](https://github.com/marmottajr/habblaud) by Márcio Junior (MIT). The original project created the pixel office, social simulation, terminal and cross-tool framework; Pixel Crew rewrites **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work and DeepSeek** into a unified admission, usage and real-time sync layer, and adds history providers and daily leaderboards for all seven.
 
 - Upstream `LICENSE` (Apache-2.0), `NOTICE` and `licenses/` third-party attributions (xterm.js, Pixelify Sans) are preserved in full
-- Every modified file carries a prominent `Modified 2026 by nebulac666 for Pixel Crew` notice; the complete list is in [MODIFICATIONS.md](docs/MODIFICATIONS.md)
+- Every modified file carries a prominent `Modified 2026 by nebulac666 for Pixel Crew` notice; the complete list is in [MODIFICATIONS.md](../MODIFICATIONS.md)
 - Internal identifiers (`officecrew` package name, `OFFICECREW_*` env vars, Docker service name) are kept for upstream script compatibility; Pixel Crew is an independent project, not affiliated with or endorsed by the original authors
 
 <p align="center">

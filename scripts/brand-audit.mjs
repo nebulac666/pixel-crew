@@ -109,16 +109,27 @@ for (const p of ['AGENTS.md', 'CLAUDE.md', 'Dockerfile', 'docker-compose.yml', '
 }
 
 // 7) 五语言 README：必须可互相切换、逐一列出七端名称，且不得用「等 N 款 / and four more」含糊省略
-const README_LANGS = ['README.md', 'README.en.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md'];
+const README_LANGS = [
+  'README.md', 'docs/readme/README.en.md', 'docs/readme/README.pt-BR.md',
+  'docs/readme/README.es.md', 'docs/readme/README.fr.md',
+];
 const LANG_LABEL = {
-  'README.md': '简体中文', 'README.en.md': 'English', 'README.pt-BR.md': 'Português',
-  'README.es.md': 'Español', 'README.fr.md': 'Français',
+  'README.md': '简体中文', 'docs/readme/README.en.md': 'English',
+  'docs/readme/README.pt-BR.md': 'Português', 'docs/readme/README.es.md': 'Español',
+  'docs/readme/README.fr.md': 'Français',
+};
+const relHref = (from, to) => {
+  const f = from.split('/').slice(0, -1);
+  const t = to.split('/');
+  let i = 0;
+  while (i < f.length && i < t.length - 1 && f[i] === t[i]) i++;
+  return [...f.slice(i).map(() => '..'), ...t.slice(i)].join('/') || to;
 };
 const VAGUE = /等 ?[0-9一二三四五六七八九十]+ ?(款|家|端|个|种)|其余[一二三四五六七八九十0-9]+(个|家|端|款)|and (four|five|six|three) more|other (six|five|four) (tools|integrations)/i;
 for (const p of README_LANGS) {
   const text = read(p);
   for (const target of README_LANGS) {
-    expect(text.includes(`href="${target}"`) || (p === target && text.includes(`<b>${LANG_LABEL[target]}</b>`)),
+    expect(text.includes(`href="${relHref(p, target)}"`) || (p === target && text.includes(`<b>${LANG_LABEL[target]}</b>`)),
       `${p} 缺少语言切换入口 ${target}`);
   }
   for (const name of ['WorkBuddy', 'Codex', 'Claude Code', 'Cursor', 'TRAE CN', 'Doubao Work', 'DeepSeek']) {
@@ -129,11 +140,10 @@ for (const p of README_LANGS) {
 }
 expect(!VAGUE.test(pkg.description), 'package.json description 含模糊省略列举（应直接写明七端）');
 
-// 8) 文档中的本地相对链接/图片路径必须能解析到真实文件（防止目录整理后断链）
+// 8) 文档中的本地相对链接/图片路径必须按「文档所在目录」解析到真实文件（防止目录整理后断链）
 const DOC_FILES = [
   ...README_LANGS, 'CHANGELOG.md', 'CONTRIBUTING.md', 'NOTICE', 'AGENTS.md', 'CLAUDE.md',
   'docs/MODIFICATIONS.md', 'docs/world/termos.md', 'docs/world/privacidade.md',
-  'docs/upstream/README.en.md',
 ];
 let linkCount = 0;
 for (const p of DOC_FILES) {
@@ -145,15 +155,13 @@ for (const p of DOC_FILES) {
     if (!target || target.startsWith('/')) continue;
     linkCount++;
     const base = p.slice(0, p.lastIndexOf('/') + 1);
-    const ok = [join(ROOT, base, target), join(ROOT, target)].some(
-      (full) => statSync(full, { throwIfNoEntry: false })?.isFile(),
-    );
+    const ok = statSync(join(ROOT, base, target), { throwIfNoEntry: false })?.isFile();
     if (!ok) failures.push(`${p} 本地链接指向不存在的文件: ${target}`);
   }
 }
 
 // 9) 已清理的上游遗留文件不得回退
-for (const p of ['start-local.command', 'docs/from-habblaud.md', 'docs/upstream/screenshots']) {
+for (const p of ['start-local.command', 'docs/from-habblaud.md', 'docs/upstream']) {
   expect(!statSync(join(ROOT, p), { throwIfNoEntry: false }), `不应重新引入上游遗留文件: ${p}`);
 }
 

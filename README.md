@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><b>简体中文</b></a> · <a href="README.en.md">English</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a>
+  <b>简体中文</b> · <a href="docs/readme/README.en.md">English</a> · <a href="docs/readme/README.pt-BR.md">Português</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a>
 </p>
 
 <p align="center">
@@ -128,7 +128,7 @@ npm run build
 | `OFFICECREW_TERMINAL` | `1`（仅本机） | `0` 关闭终端与发消息 |
 | `OFFICECREW_WORLD` | `0` | `1` 开启线上世界（需同时配置 `OFFICECREW_WORLD_URL`） |
 
-历史配置项与完整说明见 [上游原始英文文档](docs/upstream/README.en.md)。
+历史配置项与完整说明见 [上游 OfficeCrew 仓库](https://github.com/musenli-agent/officecrew)。
 
 ## 开发与验证
 

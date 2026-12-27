@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 生产模式下客户端编译产物（dist/client）的静态文件，带 SPA 回退。
 //
 // 缓存：
@@ -38,6 +40,8 @@ const MIME: Record<string, string> = {
 export const HASHED_DIR = '/bundle/';
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 export const REVALIDATE = 'no-cache';
+/** 入口页不允许任何中间缓存复用旧页面（含内置预览面板）。 */
+export const NO_STORE = 'no-store, no-cache, must-revalidate';
 
 function fileStat(p: string): Stats | undefined {
   try {
@@ -75,9 +79,11 @@ export function createStaticHandler(distDir: string): (req: IncomingMessage, res
   const index = join(root, 'index.html');
 
   const send = (req: IncomingMessage, res: ServerResponse, file: string, st: Stats, cache: string) => {
+    // index.html 是加载最新 bundle 的入口，不允许任何中间缓存（含内置预览面板）复用旧页面。
+    const effectiveCache = file === index ? NO_STORE : cache;
     const etag = etagOf(st);
     const headers: Record<string, string | number> = {
-      'Cache-Control': cache,
+      'Cache-Control': effectiveCache,
       ETag: etag,
       'Last-Modified': new Date(st.mtimeMs).toUTCString(),
       'X-Content-Type-Options': 'nosniff',
@@ -85,7 +91,7 @@ export function createStaticHandler(distDir: string): (req: IncomingMessage, res
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'no-referrer',
     };
-    if (isNotModified(req, etag, st.mtimeMs)) {
+    if (file !== index && isNotModified(req, etag, st.mtimeMs)) {
       res.writeHead(304, headers);
       return void res.end();
     }

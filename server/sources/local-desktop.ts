@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { recentTraeTurns } from './trae-turns';
 import { recentTraeWorkdirs } from './trae-workdirs';
 import { doubaoSessions, doubaoLastWrite, type DoubaoMessage } from './doubao-sessions';
@@ -5,8 +7,7 @@ import { deepseekSessions } from './deepseek-sessions';
 import { createDesktopTerminalParser, deepseekTerminalEntries, traeTerminalEntries } from './desktop-terminal';
 import type { TerminalEntry } from '../../shared/types';
 import type { TerminalParser } from './terminal';
-import { deletedWorkBuddySessions, workBuddySpaceRooms } from './workbuddy-sessions';
-import { pathKey } from '../path-key';
+import { workbuddySessionStates, workbuddyIgnoredSessions } from './workbuddy-sessions';
 import { truncate } from '../../shared/activity';
 import { constants, existsSync } from 'node:fs';
 import { open, readdir, readlink, stat } from 'node:fs/promises';
@@ -14,13 +15,22 @@ import { isAbsolute, join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { AccountsService } from '../accounts/service';
-import { IDLE_LEAVE_MS, type Office } from '../model/office';
+import { IDLE_LEAVE_MS, OFFLINE_GRACE_MS, type Office } from '../model/office';
 import type { Activity } from '../../shared/types';
 import type { AgentSource } from './source';
 
 const SESSION_FILE = /^([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})\.jsonl$/i;
-/** WorkBuddy / TRAE / 豆包 / DeepSeek：静默这么久没有新写入，员工离开；再聊或再跑任务会回来。 */
-const RECENT_MS = IDLE_LEAVE_MS;
+/** 与 Codex / Claude / WorkBuddy 一致：最近 30 天有写入的会话都会进场（可用各家 *_DAYS 调整）。 */
+const HISTORY_ENV: Record<string, string> = {
+  workbuddy: 'OFFICECREW_WORKBUDDY_DAYS',
+  trae: 'OFFICECREW_TRAE_DAYS',
+  doubao: 'OFFICECREW_DOUBAO_DAYS',
+  deepseek: 'OFFICECREW_DEEPSEEK_DAYS',
+};
+/** 四家工具各自的 30 天历史窗口；已进场的小人静止为 idle，新增/删除/改名/移动即时同步。 */
+export function desktopHistoryMs(provider: string): number {
+  return Math.max(1, Number(process.env[HISTORY_ENV[provider]]) || 30) * 24 * 3600_000;
+}
 /** 最近 2 分钟有写入才算「工作中」，否则「休息中」。 */
 const DESKTOP_ACTIVE_MS = 2 * 60_000;
 const DOUBAO_SESSION = 'doubao-work';
@@ -81,7 +91,18 @@ export class LocalDesktopSource implements AgentSource {
   /** 会话 id -> 对话文件（WorkBuddy / TRAE / 豆包的 JSONL）。 */
   private transcripts = new Map<string, string>();
   private nextTranscripts = new Map<string, string>();
+  /** 会话 id -> 对话文件最后写入时间，用于按最近活动挑选工位。 */
+  private sessionTimes = new Map<string, number>();
+  /** 会话 id -> 真实会话标题（WorkBuddy 从 workbuddy.db 读），用于小人显示名。 */
+  private sessionTitles = new Map<string, string>();
+  /** 会话 id -> 会话文件（用于检测文件/目录消失 = 已确认删除）。 */
+  private sessionPaths = new Map<string, string>();
+  /** 会话 id -> 真实最近活动时间（用于 lastWorkEndAt 空闲口径）。 */
+  private sessionUpdatedAt = new Map<string, number>();
+  /** 会话 id -> 房间真实 cwd（用于固定房间顺序）。 */
+  private currentCwds = new Map<string, string>();
   private timer?: ReturnType<typeof setTimeout>;
+  private running?: Promise<void>;
   private stopped = false;
   private ok = true;
 
@@ -92,7 +113,7 @@ export class LocalDesktopSource implements AgentSource {
     private office: Office,
     private workspaceStorage?: string,
     private traeEvents?: string,
-    private extra?: { skipRegister?: boolean; account?: DesktopAccountMeta },
+    private extra?: { skipRegister?: boolean; account?: DesktopAccountMeta; onChange?: () => void },
   ) {
     this.account = extra?.account?.id ?? LOCAL_ACCOUNTS[provider].id;
   }
@@ -125,6 +146,13 @@ export class LocalDesktopSource implements AgentSource {
     return [{ provider: this.provider, path: this.root, label: this.account, sessions: this.visible.size, ok: this.ok }];
   }
 
+  /** 该来源占用房间的固定顺序（与 Codex 0+ / Claude 10000+ 分层，互不冲突）。 */
+  roomRanks(): Map<string, number> {
+    const base = { cursor: 20_000, trae: 30_000, doubao: 40_000, deepseek: 50_000, workbuddy: 60_000 }[this.provider] ?? 60_000;
+    const cwds = [...new Set(this.currentCwds.values())].sort((a, b) => a.localeCompare(b));
+    return new Map(cwds.map((cwd, i) => [cwd, base + i]));
+  }
+
   transcriptPathOf(agentId: string): string | undefined {
     const sessionId = this.sessionOf(agentId);
     return sessionId ? this.transcripts.get(sessionId) : undefined;
@@ -155,26 +183,61 @@ export class LocalDesktopSource implements AgentSource {
     return agentId.slice(prefix.length);
   }
 
-  private async poll(): Promise<void> {
+  /** 立即重新同步一次（新增/删除会话时可由 API 触发，不必等下一个 5 秒周期）。 */
+  async pollNow(): Promise<void> {
+    if (this.stopped) return;
+    if (this.running) await this.running;
+    if (this.stopped) return;
+    clearTimeout(this.timer);
+    await this.poll();
+  }
+
+  private poll(): Promise<void> {
+    if (this.running) return this.running;
+    this.running = this.pollOnce().finally(() => { this.running = undefined; });
+    return this.running;
+  }
+
+  private async pollOnce(): Promise<void> {
     try {
+      const cutoff = Date.now() - desktopHistoryMs(this.provider);
       this.nextTranscripts = new Map();
       const next = this.provider === 'doubao' || this.provider === 'deepseek' ? new Map<string, string>()
-        : this.provider === 'trae' ? await this.traeSessions().catch(() => new Map<string, string>()) : await this.recentSessions();
-      // WorkBuddy 会保留下已删除对话的 transcript：数据库仍然是事实来源。
+        : this.provider === 'trae' ? await this.traeSessions(cutoff).catch(() => new Map<string, string>()) : await this.recentSessions();
+      // WorkBuddy 会保留下已删除对话的 transcript：以 workbuddy.db 的 sessions 表为事实来源，
+      // 新增与删除都按同一个周期（5 秒）同步到办公室。
+      // 已确认删除的会话立即离场（graceMs=0），不保留 20 秒离线幽灵；
+      // 其他来源的短暂消失仍走离线宽限，避免抖动。
+      const confirmedDeleted = new Set<string>();
+      let sidebarRooms = new Map<string, string>();
       if (this.provider === 'workbuddy') {
-        for (const sessionId of await deletedWorkBuddySessions(join(this.root, 'workbuddy.db'))) next.delete(sessionId);
-        // 每个对话都在 ~/WorkBuddy/spaces/<data> 中运行：房间用空间名（或它的项目目录）。
-        const rooms = await workBuddySpaceRooms(join(this.root, 'workbuddy.db'));
-        if (rooms.size) for (const [sessionId, cwd] of next) {
-          const room = rooms.get(pathKey(cwd));
-          if (room) next.set(sessionId, room);
+        const states = await workbuddySessionStates(join(this.root, 'workbuddy.db'));
+        if (states.ok) {
+          // 以 WorkBuddy 侧边栏可见会话为准：同一自动化的历史运行不会重复占工位，
+          // 房间归属按 space_id 对应的真实空间目录，而不是 transcript 里写下的 cwd。
+          sidebarRooms = states.rooms;
+          this.sessionTitles = states.titles;
+          // states.deleted 既含 deleted_at>0，也含 status='archived'/'deleted' 等归档态：立即离场。
+          for (const sessionId of states.deleted) confirmedDeleted.add(sessionId);
+          for (const sessionId of this.visible) if (!states.known.has(sessionId) || !states.sidebar.has(sessionId)) confirmedDeleted.add(sessionId);
+          for (const sessionId of next.keys()) if (!states.active.has(sessionId) || !states.sidebar.has(sessionId)) next.delete(sessionId);
+        } else {
+          this.sessionTitles = new Map();
+        }
+        // 用户在办公室侧显式隐藏的会话，以及 transcript 已被删掉的会话，都不再进场。
+        for (const sessionId of workbuddyIgnoredSessions()) {
+          confirmedDeleted.add(sessionId);
+          next.delete(sessionId);
+        }
+        for (const [sessionId, file] of next) if (!existsSync(file)) {
+          confirmedDeleted.add(sessionId);
+          next.delete(sessionId);
         }
       }
       // TRAE 把 agent 数据放在 workspaceStorage 旁边：`ModularData/ai-agent`。
       const traeAgent = this.provider === 'trae' && this.workspaceStorage
         ? join(this.workspaceStorage, '..', '..', 'ModularData', 'ai-agent')
         : undefined;
-      const cutoff = Date.now() - RECENT_MS;
       const turns = traeAgent ? await recentTraeTurns(join(traeAgent, 'snapshot'), cutoff) : undefined;
       // 只出现在 snapshot 中的会话不说明它在哪个目录工作：它运行命令的目录就是房间。没有
       // 这一点就没有真正的房间，它会被排除（绝不用工具名造一个房间）。
@@ -184,31 +247,56 @@ export class LocalDesktopSource implements AgentSource {
           .catch(() => new Map<string, string>());
         for (const [sessionId, cwd] of workdirs) next.set(sessionId, cwd);
       }
-      const events = this.provider === 'doubao' ? await this.doubaoEvents()
-        : this.provider === 'deepseek' ? await this.deepseekEvents()
-        : await this.readTraeEvents();
+      const events = this.provider === 'doubao' ? await this.doubaoEvents(cutoff)
+        : this.provider === 'deepseek' ? await this.deepseekEvents(cutoff)
+        : this.provider === 'trae' ? await this.readTraeEvents(cutoff)
+        : new Map<string, LocalEvent>();
       for (const [sessionId, event] of events) next.set(sessionId, event.cwd);
       if (this.stopped) return;
-      for (const [sessionId, cwd] of next) {
+      const nextCwds = new Map<string, string>();
+      const nextUpdatedAt = new Map<string, number>();
+      for (const [sessionId, rawCwd] of next) {
         const id = this.account + ':' + sessionId;
+        const cwd = sidebarRooms.get(sessionId) ?? rawCwd;
         const event = events.get(sessionId);
         const turn = turns?.get(sessionId);
+        const updatedAt = Math.max(turn?.updatedAt ?? 0, event?.updatedAt ?? 0);
         const status = turn && (!event || turn.updatedAt > event.updatedAt) ? turn.status : event?.status ?? 'idle';
+        const title = this.provider === 'workbuddy' ? this.sessionTitles.get(sessionId) : event?.role;
+        nextCwds.set(sessionId, cwd);
+        if (updatedAt) nextUpdatedAt.set(sessionId, updatedAt);
         if (this.visible.has(sessionId)) {
-          this.office.setStatus(id, status);
+          // 与 Codex / Claude 一致：标题改名、项目目录迁移都即时同步到已进场的小人。
+          this.office.updateDisplayName(id, title);
+          this.office.moveMain(id, cwd);
+          // WorkBuddy 的实时状态由 sources/workbuddy/live.ts 独占维护，避免每 5 秒被覆写为 idle。
+          // 其余来源传真实事件时间，让空闲从「上次工作结束」算起（Office.setStatus 的 lastWorkEndAt）。
+          if (this.provider !== 'workbuddy') this.office.setStatus(id, status, undefined, updatedAt || undefined);
         } else {
+          // 名字用真实会话标题；为空时由 Office 回退到原来的随机名。
           this.office.addMain({ id, sessionId, cwd, provider: this.provider, account: this.account,
-            role: event?.role || this.accountMeta().name, startedAt: turn?.updatedAt ?? Date.now(), status });
+            role: event?.role || this.accountMeta().name, displayName: title,
+            startedAt: turn?.updatedAt ?? updatedAt ?? Date.now(), status });
         }
         // 豆包工作的对话来自会话文件：逐条补进这个员工的历史（Office 按 id 去重，重复轮询不会重复）。
         for (const activity of event?.recent ?? []) this.office.addActivity(id, activity, false);
       }
       for (const sessionId of this.visible) {
-        if (!next.has(sessionId)) this.office.closeMain(this.account + ':' + sessionId);
+        if (!next.has(sessionId)) {
+          // 会话文件/目录消失 = 用户已删除，立即离场（graceMs=0），不留 20 秒幽灵。
+          const prevPath = this.sessionPaths.get(sessionId);
+          if (prevPath && !existsSync(prevPath)) confirmedDeleted.add(sessionId);
+          this.office.closeMain(this.account + ':' + sessionId,
+            confirmedDeleted.has(sessionId) ? 0 : OFFLINE_GRACE_MS);
+        }
       }
       this.visible = new Set(next.keys());
+      this.currentCwds = nextCwds;
+      this.sessionUpdatedAt = nextUpdatedAt;
+      this.sessionPaths = new Map(this.nextTranscripts);
       this.transcripts = this.nextTranscripts;
       this.ok = true;
+      this.extra?.onChange?.();
     } catch {
       this.ok = false;
     } finally {
@@ -218,14 +306,14 @@ export class LocalDesktopSource implements AgentSource {
 
   /**
    * 豆包工作把每次对话框写成一份明文会话目录（见 doubao-sessions.ts）：一个会话一个员工，名字用会话标题，
-   * 最近几条消息进历史。会话目录还在、且 8 小时内有写入才算在场；最近 2 分钟有写入是"工作中"，
-   * 否则"休息中"。静默超过 8 小时就离开，再聊或再跑任务会回来。没有会话目录时（还没走过工作台）退回 App 级：
+   * 最近几条消息进历史。与 Codex / Claude / WorkBuddy 一致：30 天内有写入的会话都在场；最近 2 分钟有写入是
+   * "工作中"，否则"休息中"。目录被删即确认删除、立即离场。没有会话目录时退回 App 级：
    * Chromium 的 SingletonLock 带主进程 pid，app 开着就有一个员工，聊天库最近有写入算"工作中"。
    */
-  private async doubaoEvents() {
+  private async doubaoEvents(cutoff: number) {
     const result = new Map<string, LocalEvent>();
     const now = Date.now();
-    const sessions = await doubaoSessions(this.root, now - RECENT_MS).catch(() => undefined);
+    const sessions = await doubaoSessions(this.root, cutoff).catch(() => undefined);
     if (sessions?.size) {
       for (const session of sessions.values()) {
         result.set(session.id, {
@@ -255,12 +343,13 @@ export class LocalDesktopSource implements AgentSource {
 
   /**
    * DeepSeek Harness 的每个会话目录是一个员工（见 deepseek-sessions.ts）：房间用项目路径，
-   * 名字用会话标题。8 小时内有写入才在场；最近 2 分钟有写入是「工作中」。不解压 zstd 对话。
+   * 名字用会话标题。30 天内有写入就在场；最近 2 分钟有写入是「工作中」。
+   * 对话体解压与 token 统计由 desktop-usage.ts 统一完成。
    */
-  private async deepseekEvents() {
+  private async deepseekEvents(cutoff: number) {
     const result = new Map<string, LocalEvent>();
     const now = Date.now();
-    const sessions = await deepseekSessions(this.root, now - RECENT_MS).catch(() => undefined);
+    const sessions = await deepseekSessions(this.root, cutoff).catch(() => undefined);
     if (!sessions?.size) return result;
     for (const session of sessions.values()) {
       result.set(session.id, {
@@ -273,7 +362,7 @@ export class LocalDesktopSource implements AgentSource {
     return result;
   }
 
-  private async readTraeEvents() {
+  private async readTraeEvents(cutoff: number) {
     const result = new Map<string, LocalEvent>();
     if (!this.traeEvents) return result;
     const root = this.traeEvents;
@@ -284,7 +373,7 @@ export class LocalDesktopSource implements AgentSource {
       if (!handle) continue;
       try {
         const stat = await handle.stat();
-        if (!stat.isFile() || stat.size > 8192 || stat.mtimeMs < Date.now() - RECENT_MS) continue;
+        if (!stat.isFile() || stat.size > 8192 || stat.mtimeMs < cutoff) continue;
         const row = JSON.parse(await handle.readFile('utf8'));
         if (typeof row.session !== 'string' || !/^[\w-]{1,128}$/.test(row.session)
           || typeof row.cwd !== 'string' || !isAbsolute(row.cwd)
@@ -298,7 +387,7 @@ export class LocalDesktopSource implements AgentSource {
     return result;
   }
 
-  private async traeSessions() {
+  private async traeSessions(cutoff: number) {
     const sessions = new Map<string, string>();
     if (!this.workspaceStorage) return sessions;
     const folders = new Map<string, string>();
@@ -312,7 +401,6 @@ export class LocalDesktopSource implements AgentSource {
       } catch { /* 只有带明确本地文件夹的工作区条目才算。 */ }
     }
     const projects = join(this.root, 'memory', 'projects');
-    const cutoff = Date.now() - RECENT_MS;
     for (const project of await readdir(projects, { withFileTypes: true })) {
       if (!project.isDirectory()) continue;
       const match = /^(.*)--p2-[a-f0-9]+$/i.exec(project.name);
@@ -343,8 +431,9 @@ export class LocalDesktopSource implements AgentSource {
 
   private async recentSessions() {
     const sessions = new Map<string, string>();
+    const times = new Map<string, number>();
     const root = join(this.root, 'projects');
-    const cutoff = Date.now() - RECENT_MS;
+    const cutoff = Date.now() - desktopHistoryMs(this.provider);
     for (const project of await readdir(root, { withFileTypes: true })) {
       if (!project.isDirectory()) continue;
       const dir = join(root, project.name);
@@ -363,6 +452,7 @@ export class LocalDesktopSource implements AgentSource {
               const row = JSON.parse(line);
               if (row?.sessionId === sessionId && typeof row.cwd === 'string' && isAbsolute(row.cwd)) {
                 sessions.set(sessionId, row.cwd);
+                times.set(sessionId, info.mtimeMs);
                 this.nextTranscripts.set(sessionId, join(dir, file.name));
                 break;
               }
@@ -371,6 +461,7 @@ export class LocalDesktopSource implements AgentSource {
         } finally { await handle.close(); }
       }
     }
+    this.sessionTimes = times;
     return sessions;
   }
 }

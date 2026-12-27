@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // WorkBuddy / TRAE / 豆包 / DeepSeek 的终端对话：把各自磁盘上的会话转成 TerminalEntry。
 // WorkBuddy、豆包是 JSONL（FileTail + parser）；TRAE 有 JSONL 用它，没有就读 memory/topics.md，
 // 再补上 ModularData/ai-agent/command-execution 里该会话的命令输出（Agent 窗口不写逐句对话）。
@@ -111,7 +113,20 @@ class DesktopParser implements TerminalParser {
     const role = row.role === 'user' || row.role === 'assistant' ? row.role : undefined;
     const text = contentText(row.content);
     if (!role || !text) return [];
-    const e = speak(role, str(row.id) ?? `wb:${++this.seq}`, at, text);
+    const id = str(row.id) ?? `wb:${++this.seq}`;
+    // WorkBuddy 把系统提醒、后台任务通知、历史摘要都以 role=user 写进 jsonl，
+    // 而真实用户指令嵌在 <user_query> 里、且外层常常包着 <system-reminder>。
+    // 注意：历史摘要/任务通知正文里也可能引用 <user_query> 字样，绝不能当成真实指令提取。
+    if (role === 'user') {
+      if (/<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|\[Framework Auto-Notification\]|<teammate-message|<cb_summary>|<conversation_history_summary>|<command-name>/i.test(text)) return [];
+      if (/<system-reminder\b/i.test(text)) {
+        const q = /<user_query>([\s\S]*?)<\/user_query>/i.exec(text);
+        if (!q) return [];
+        const e = speak('user', id, at, q[1]);
+        return e ? [e] : [];
+      }
+    }
+    const e = speak(role, id, at, text);
     return e ? [e] : [];
   }
 }

@@ -1,10 +1,12 @@
+<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0). -->
+
 # 如何贡献
 
-感谢你愿意为 OfficeCrew 做贡献！欢迎报告 bug、提出想法和改进建议。
+感谢你愿意为 Pixel Crew 做贡献！欢迎报告 bug、提出想法和改进建议。
 
 ## 开始之前
 
-- 对于 bug 和想法，请先在 [issues](https://github.com/musenli-agent/officecrew/issues) 里查找该问题是否已被登记。
+- 对于 bug 和想法，请先在 [issues](https://github.com/nebulac666/pixel-crew/issues) 里查找该问题是否已被登记。
 - 对于较大的改动或会改变 OfficeCrew 行为的改动，请先开一个 issue 讨论方案，然后再动手实现。
 - 优先选择小而聚焦的改动。如果改动会改变办公室里显示的内容或发生的事情，请在 pull request 中描述这一行为。
 

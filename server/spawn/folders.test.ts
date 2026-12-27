@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { describe, expect, it } from 'vitest';
 import { projectFolder, recentFolders } from './folders';
 
@@ -10,7 +12,8 @@ describe('pastas sugeridas no Novo agente', () => {
     expect(projectFolder('/var/folders/xy/T/abc')).toBeUndefined();
     expect(projectFolder('/Users/a/Library/Application Support/Claude/scratch-workspaces/e8/60/scratch-2026-10-12-315a47')).toBeUndefined();
     expect(projectFolder('relativo')).toBeUndefined();
-    expect(projectFolder('C:\\code\\win')).toBe('C:\\code\\win');
+    // projectFolder 走 slash() 统一成正斜杠（见 path-key.ts），Windows 盘符路径同样如此。
+    expect(projectFolder('C:\\code\\win')).toBe('C:/code/win');
     expect(projectFolder(undefined)).toBeUndefined();
   });
 

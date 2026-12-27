@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // API 路由（/api/*）。响应为 JSON；未知路由 -> 404 JSON。
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NAME_MAX, parseAppearanceParts, parseCharacterName, parseSeed } from '../../shared/appearance';
@@ -78,6 +80,8 @@ export interface ApiDeps {
   files?: FileFetcher;
   /** 重命名房间（POST /api/rooms/rename {id, name}；留空则回到默认）。返回正在使用的名字，房间不存在时为 undefined。 */
   renameRoom?: (id: string, name: string) => string | undefined;
+  /** 立即同步会话与房间名并返回最新快照（POST /api/refresh）。 */
+  refresh?: () => Promise<OfficeSnapshot>;
   /** “我的一天”的统计（GET /api/stats，http/stats.ts）。 */
   stats?: DayStatsService;
   /** 在 GitHub 上检查新版本（GET /api/updates，POST /api/updates/check；updates/checker.ts）。 */
@@ -135,7 +139,8 @@ function isLocalOnlyPath(path: string): boolean {
     path === '/api/mod/inbox/ack' ||
     path.startsWith('/api/codex/') ||
     path.startsWith('/api/host/') ||
-    path === '/api/paths'
+    path === '/api/paths' ||
+    path === '/api/refresh'
   );
 }
 
@@ -363,6 +368,14 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/stream') {
       if (method !== 'GET') methodNotAllowed(res, 'GET');
       else hub.attach(req, res);
+      return true;
+    }
+    if (path === '/api/refresh') {
+      if (method !== 'POST') methodNotAllowed(res, 'POST');
+      else if (!deps.refresh) {
+        req.resume();
+        sendJson(res, 404, { error: tr('未知路由') });
+      } else void deps.refresh().then((snap) => sendJson(res, 200, { ...snap, serverTime: Date.now() })).catch((err) => fail(res, err));
       return true;
     }
     if (path === '/api/snapshot') {

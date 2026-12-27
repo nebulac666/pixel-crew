@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 顶栏：品牌、连接状态、计数器、按账号用量和控制按钮。
 import { access } from '../net/access';
 import { SpawnPanel } from './spawn';
@@ -53,6 +55,7 @@ export class TopBar implements UiComponent {
   readonly worldBtn: HTMLButtonElement;
   private readonly spawnBtn: HTMLButtonElement;
   private readonly spawnPanel: SpawnPanel;
+  private readonly refreshBtn: HTMLButtonElement;
   private readonly waitingMenu: HTMLElement;
   private readonly waitingList: HTMLElement;
   private readonly waitingEmpty: HTMLElement;
@@ -150,9 +153,11 @@ export class TopBar implements UiComponent {
       iconButton(ICONS.zoomOut, tr('缩小（−）'), () => ctx.camera('zoomOut')),
       iconButton(ICONS.zoomIn, tr('放大（+）'), () => ctx.camera('zoomIn')),
     );
+    this.refreshBtn = iconButton(ICONS.refresh, tr('刷新办公室：重新读取新增或删除的会话'), () => void this.refreshOffice(), 'ui-btn-refresh');
     const panelGroup = h(
       'div',
       { class: 'ui-btn-group', role: 'group', attrs: { 'aria-label': tr('面板') } },
+      this.refreshBtn,
       this.spawnBtn,
       this.timelapseBtn,
       this.feedBtn,
@@ -308,6 +313,23 @@ export class TopBar implements UiComponent {
     if (sel?.type === 'agent' && agents[i].id === sel.id) i = (i + 1) % agents.length;
     this.shellCursor = i + 1;
     this.ctx.select({ type: 'agent', id: agents[i].id }, { focus: true });
+  }
+
+  /** 立即重新同步新增/删除的会话与房间名（WorkBuddy 跨端删除未同步时也能手动刷新）。 */
+  private async refreshOffice(): Promise<void> {
+    const btn = this.refreshBtn;
+    btn.disabled = true;
+    try {
+      const ok = await this.ctx.store.forceRefresh();
+      this.ctx.announce(ok ? tr('办公室已刷新。') : tr('无法刷新办公室。'));
+      this.ctx.toast?.(ok ? tr('办公室已刷新') : tr('无法刷新办公室'));
+    } catch {
+      this.ctx.announce(tr('无法连接服务器。'));
+      this.ctx.toast?.(tr('无法连接服务器'));
+    } finally {
+      btn.disabled = false;
+      this.ctx.invalidate();
+    }
   }
 
   private async turnOffDemo(): Promise<void> {

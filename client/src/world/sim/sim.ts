@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 办公楼模拟：将服务器 snapshot 与世界的角色和房间相协调，
 // 规划行为并每帧执行步骤队列。
 import { partsKey } from '../../../../shared/appearance';
@@ -7,7 +9,8 @@ import type { ArtModule, Dir, RoomTheme } from '../../art/api';
 import type { WorldOptions } from '../api';
 import { COL_W, COMPACT_DELAY_MS, DISMANTLE_DELAY_MS, FOOT_DX, FOOT_DY, MISSING_DEBOUNCE_MS, RUN_SPEED, TILE, WALK_SPEED } from '../constants';
 import { assembleBuilding, type BuildingLayout } from '../layout/building';
-import { RECEPTION_ID } from '../layout/core';
+import { CAFE_ID, LOUNGE_ID, RECEPTION_ID } from '../layout/core';
+import { CORRIDOR_ID } from '../layout/corridor';
 import { columnsFor, inRect } from '../layout/geometry';
 import { layoutProjectRoom } from '../layout/room';
 import type { SpotDef, SpotKind } from '../layout/types';
@@ -58,6 +61,8 @@ export interface SimMode {
    * 久闲者的打瞌睡、气泡计时器）；另外还有参观者与参观灯光。
    */
   visit?: boolean;
+  /** 非工作小人留在休息室/走廊玩，不占用项目室工位（不坐下摸鱼）。 */
+  restOutside?: boolean;
 }
 
 /** 参观灯光：'away'（暂停）全部熄灭；'discreet' 点亮空房间；'live' 就是平时的 `Sim`。 */
@@ -90,6 +95,13 @@ const INITIAL_LOUNGE_MIN_IDLE_MS = 90_000;
 /** 页面打开后的头几秒内没有人出去散步。 */
 const INITIAL_OUTING_DELAY_MS = 5_000;
 const ENTER_MS = 180;
+
+/**
+ * 非工作小人的「外面」：休息室与走廊的活动/社交点（仍走原世界的寻路、行为与社交规则），
+ * 绝不使用项目室的工位。idle 者从电梯出来直接去这些地方，不回办公室坐下摸鱼。
+ */
+const REST_HOME_KINDS: readonly SpotKind[] = ['pingpong', 'watch', 'talk', 'arcade', 'shelf', 'water', 'sofa', 'armchair', 'beanbag', 'bench', 'cafe_seat'];
+const REST_HOME_AREAS = new Set([LOUNGE_ID, CORRIDOR_ID, CAFE_ID]);
 
 function between(rng: () => number, a: number, b: number): number {
   return a + rng() * (b - a);
@@ -136,6 +148,8 @@ export class Sim {
   private nextHousekeeping = 0;
   /** 参观世界中的某栋楼（SimMode.visit）。 */
   readonly visit: boolean;
+  /** 非工作小人去休息室/走廊玩（SimMode.restOutside）。 */
+  readonly restOutside: boolean;
   /** 参观：我的角色（不在 `chars` 中：没有 snapshot、没有社交生活、没有保留座位）。 */
   visitor: Character | null = null;
   /** 参观：键盘把参观者派往哪里。 */
@@ -151,6 +165,7 @@ export class Sim {
     mode: SimMode = {},
   ) {
     this.visit = !!mode.visit;
+    this.restOutside = !!mode.restOutside;
     this.social = new Social(this, storage);
     this.building = assembleBuilding(columnsFor([]), [], 0);
     this.finder = new PathFinder(this.building.grid);
@@ -486,7 +501,11 @@ export class Sim {
     }
     if (home) {
       this.snapTo(ch, home);
-      roomsSeated.add(ch.roomId);
+      if (!this.isResting(ch)) roomsSeated.add(ch.roomId);
+    } else if (this.isResting(ch)) {
+      const t = this.restTile(ch);
+      ch.standTile = t;
+      ch.placeAtTile(t.x, t.y);
     } else this.placeOverflow(ch);
   }
 
@@ -510,9 +529,43 @@ export class Sim {
     ch.sortY = s.sortY ?? null;
   }
 
-  /** 在角色所在房间预留桌子（或高脚凳/站立点）。 */
+  /** 非工作小人是否应在外面（休息室/走廊）活动，而不是占用办公室工位。 */
+  private isResting(ch: Character): boolean {
+    return this.restOutside && !this.visit && ch.mode === 'idle' && !ch.leaving;
+  }
+
+  private isRestHome(s: SpotDef | undefined): boolean {
+    return !!s && REST_HOME_AREAS.has(s.areaId) && (REST_HOME_KINDS as readonly SpotKind[]).includes(s.kind);
+  }
+
+  /** 在休息室/走廊找一个空位（按随机顺序尝试各类活动点）。 */
+  private findRestHome(ch: Character): SpotDef | null {
+    const kinds = [...REST_HOME_KINDS];
+    for (let i = kinds.length - 1; i > 0; i--) {
+      const j = Math.floor(ch.rng() * (i + 1));
+      [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+    }
+    for (const k of kinds) {
+      const s = this.spots.findFree(k, { by: ch.id, rng: ch.rng, filter: (p) => REST_HOME_AREAS.has(p.areaId) });
+      if (s) return s;
+    }
+    return null;
+  }
+
+  /** 在角色所在房间预留桌子（或高脚凳/站立点）；非工作者改为在休息室/走廊预留活动点。 */
   private assignHome(ch: Character): void {
-    if (ch.homeSpot && this.spots.get(ch.homeSpot) && this.spots.ownerOf(ch.homeSpot) === ch.id) return;
+    const cur = ch.homeSpot ? this.spots.get(ch.homeSpot) : undefined;
+    const owned = !!cur && this.spots.ownerOf(cur.id) === ch.id;
+    if (this.isResting(ch)) {
+      if (owned && this.isRestHome(cur)) return;
+      if (owned) this.spots.release(ch.homeSpot!, ch.id);
+      ch.homeSpot = null;
+      const rest = this.findRestHome(ch);
+      if (rest && this.spots.reserve(rest.id, ch.id)) ch.homeSpot = rest.id;
+      return;
+    }
+    if (owned && !this.isRestHome(cur)) return;
+    if (owned) this.spots.release(ch.homeSpot!, ch.id);
     ch.homeSpot = null;
     const room = this.rooms.get(ch.roomId);
     if (!room || !room.present) return;
@@ -1191,7 +1244,7 @@ export class Sim {
     const room = this.rooms.get(ch.roomId);
     if (!room || !room.present) return this.planLobby(ch, room);
     this.assignHome(ch);
-    if (!ch.homeSpot) return this.planOverflow(ch, room);
+    if (!ch.homeSpot) return this.isResting(ch) ? this.planRestOverflow(ch) : this.planOverflow(ch, room);
     ch.standTile = null;
     // 熄灯的房间：第一个到达者开灯
     if (!room.lightOn && room.phase !== 'dismantling' && !this.switchClaimValid(room)) {
@@ -1332,6 +1385,31 @@ export class Sim {
       }
     }
     return best;
+  }
+
+  /** 休息室/走廊内可站立的空 tile（非工作小人的兜底位置，绝不回项目室）。 */
+  private restTile(ch: Character): { x: number; y: number } {
+    const areas = [...this.building.core, this.building.corridor].filter((a) => REST_HOME_AREAS.has(a.id));
+    const busy = this.busyTiles(ch.id);
+    for (let k = 0; k < 60; k++) {
+      const a = areas[Math.floor(ch.rng() * areas.length)];
+      if (!a) break;
+      const r = a.rect;
+      const x = r.x + Math.floor(ch.rng() * r.w);
+      const y = r.y + Math.floor(ch.rng() * r.h);
+      if (this.overflowFree(x, y, ch, busy)) return { x, y };
+    }
+    return this.lobbyTile(ch);
+  }
+
+  private planRestOverflow(ch: Character): boolean {
+    const t = this.restTile(ch);
+    ch.standTile = t;
+    const steps: Step[] = [];
+    if (ch.tx !== t.x || ch.ty !== t.y) steps.push({ t: 'go', tx: t.x, ty: t.y, dir: 'down' });
+    steps.push({ t: 'until', cond: () => !!ch.homeSpot || this.isResting(ch) === false, minMs: 1500, maxMs: 5000, dir: 'down' });
+    ch.queue.push(...steps);
+    return true;
   }
 
   private lobbyTile(ch: Character): { x: number; y: number } {

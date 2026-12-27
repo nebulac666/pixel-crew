@@ -1,12 +1,14 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 顶栏上的按账号用量卡片：5 小时会话窗口和周窗口，带重置时间和数据来源。
 // 展示规则：
 // - 旧数据绝不冒充最新：读取之后已重置的窗口显示「—」和「已重置」；
 //   旧数据在标题处用灰色显示其时效（"há 6 d"），手机上则用 chip 上的徽标；
 // - 重置使用 ↻ 图标隐含动词，不足一天时显示倒计时；
 // - 没有数据的账号显示「无用量数据」并提供「如何启用」（OfficeCrew 的 mod，推荐）。
-// Codex 账号：数据来自它的会话文件，只有某个会话在运行时才会更新；因此
-// 时效（"há 12 min"）始终显示。没有配额也没有额度（「无配额」）绝不显示为 0%。用量方面
-// 无需安装什么：「如何运作」会在 Codex 区块打开帮助。没有 Opus/Sonnet 也没有邮箱（只有套餐）。
+// Codex 与 WorkBuddy 账号：统一每 5 分钟刷新一次，右上角只显示「多久前刷新」（分钟，
+// 不换算成小数小时），不再单列「数据时间」。没有配额也没有额度（「无配额」）绝不显示为 0%。
+// Codex 用量方面无需安装什么：「工作原理」会在 Codex 区块打开帮助。
 import type { AccountInfo } from '../../../shared/types';
 import type { UiContext } from './context';
 import { h, KeyedList, setAttr, setHidden, setStyleVar, setText, setTitle, setVariant } from './dom';
@@ -21,6 +23,12 @@ export const SOURCE_LABEL: Record<NonNullable<AccountInfo['usage']>['source'], s
   cache: tr('Claude Code /usage 缓存'),
   statusline: tr('实时（Claude Code 状态栏）'),
   codex: tr('Codex 文件'),
+  claude: tr('Claude 文件'),
+  workbuddy: tr('WorkBuddy 账户'),
+  trae: tr('TRAE CN 文件'),
+  doubao: tr('豆包工作 文件'),
+  deepseek: tr('DeepSeek 文件'),
+  cursor: tr('Cursor 文件'),
 };
 
 /** 要显示的来源：实时文件可能由 OfficeCrew 的 mod 或 tap 写入。 */
@@ -73,6 +81,14 @@ interface CardRefs {
   msg: HTMLElement;
   msgLong: HTMLElement;
   msgShort: HTMLElement;
+  tokens: HTMLElement;
+  tokenMonth: HTMLElement;
+  tokenWeek: HTMLElement;
+  tokenDay: HTMLElement;
+  spent: HTMLElement;
+  spentMonth: HTMLElement;
+  spentWeek: HTMLElement;
+  spentDay: HTMLElement;
   how: HTMLButtonElement;
   howLong: HTMLElement;
   howShort: HTMLElement;
@@ -155,7 +171,19 @@ export function createUsageSetup(): HTMLElement {
 export type CardState = 'ok' | 'stale' | 'empty' | 'noquota';
 
 function hasWindows(a: Pick<AccountInfo, 'usage'>): boolean {
-  return !!a.usage && !!(a.usage.fiveHour || a.usage.sevenDay);
+  return !!a.usage && !!(a.usage.fiveHour || a.usage.sevenDay || a.usage.credits || a.usage.creditsSpent || a.usage.tokens);
+}
+
+/** 卡片上的紧凑 token 数字（中文万/亿），弹层里给精确整数。 */
+function tokenShort(n: number): string {
+  if (n >= 1e8) return `${(n / 1e8).toFixed(2)}亿`;
+  if (n >= 1e4) return `${(n / 1e4).toFixed(1)}万`;
+  return Math.round(n).toLocaleString();
+}
+
+/** 积分消耗保留两位小数（积分享有 0.01 精度；避免浮点求和出现长尾）。 */
+export function creditText(n: number): string {
+  return n.toFixed(2);
 }
 
 /** 卡片的实际状态。 */
@@ -167,15 +195,13 @@ export function cardState(a: Pick<AccountInfo, 'usage' | 'usageStatus'>): CardSt
   return a.usageStatus === 'ok' ? 'ok' : 'stale';
 }
 
-/** 是否始终显示数据的时效？（Codex：只有某个会话运行时数据才会更新。） */
+/** 是否始终显示时效？所有账号统一每 5 分钟刷新，右上角只显示「多久前刷新」（分钟）。 */
 export function showsUsageAge(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>): boolean {
-  if (!a.usage) return false;
-  const state = cardState(a);
-  return state === 'stale' || (isCodex(a) && state !== 'empty');
+  return !!a.usage && cardState(a) !== 'empty';
 }
 
 /** 名字下面一行：邮箱；Codex 没有邮箱，显示套餐；只读工具显示工具名；其他则显示文件夹。 */
-export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir' | 'provider' | 'name'>): string {
+export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir' | 'provider'> & Partial<Pick<AccountInfo, 'name'>>): string {
   if (a.email) return a.email;
   if (isCodex(a)) return a.plan ? tr('{0} 套餐', [a.plan]) : 'Codex';
   if (isOfficeWatchOnly(a.provider)) return a.name?.trim() || PROVIDER_NAME[providerOf(a)];
@@ -186,14 +212,21 @@ export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir
 export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>): [string, string] {
   const state = cardState(a);
   if (state === 'noquota') return [tr('无额度'), tr('无额度')];
+  const credits = a.usage?.credits;
+  if (credits) {
+    const n = Math.floor(credits.remaining).toLocaleString();
+    return [tr('积分余量 {0}', [n]), tr('{0} 积分', [n])];
+  }
   if (isOfficeWatchOnly(a.provider)) return [tr('不显示用量'), tr('无用量')];
   if (isCodex(a)) return [tr('暂无数据'), tr('无数据')];
   return [tr('暂无用量数据'), tr('无数据')];
 }
 
 /** 只读工具弹层说明：没有套餐用量，也不装 Claude Code 插件。 */
-export function watchOnlyUsageNote(a: Pick<AccountInfo, 'provider' | 'name'>): string {
+export function watchOnlyUsageNote(a: Pick<AccountInfo, 'provider' | 'name' | 'usage'>): string {
   if (!isOfficeWatchOnly(a.provider)) return '';
+  if (a.usage?.credits)
+    return tr('积分余量来自 WorkBuddy 账户，每 5 分钟自动刷新；积分消耗从本机 session_usage 按请求时间统计 30天 / 7天 / 当天；办公室只能查看，不能从这里发消息。');
   const name = a.name?.trim() || PROVIDER_NAME[providerOf(a)];
   const base = tr('办公室只能查看 {0}，不能从这里发消息或看套餐用量。请到 {0} 里继续对话。', [name]);
   if (a.provider === 'workbuddy') return `${base} ${tr('要查看当前登录账号和积分，请打开 WorkBuddy 左下角的个人主页。')}`;
@@ -207,16 +240,14 @@ export function showsUsageSetup(a: Pick<AccountInfo, 'usage' | 'usageStatus' | '
   return !live;
 }
 
-/** Codex 账号卡片的说明（提示）；其他为空字符串。 */
-export function codexUsageNote(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>, now: number): string {
+/** Codex 账号卡片的说明（提示）；其他为空字符串。统一 5 分钟刷新，不再显示旧数据时间。 */
+export function codexUsageNote(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>, _now: number): string {
   if (!isCodex(a)) return '';
-  const u = a.usage;
   const state = cardState(a);
-  if (state === 'empty') return tr('无需安装：下次 Codex 会话运行时会获取数据。');
-  const age = u ? relativeTime(u.fetchedAt, now) : '';
+  if (state === 'empty') return tr('无需安装：每 5 分钟自动检查一次。');
   if (state === 'noquota')
-    return tr('上次读取时（{0}），此账号没有可用额度或余额（例如工作区余额已耗尽）。这不代表用量为 0%，而是 Codex 未提供窗口数据。下次会话运行时将再次获取。', [age]);
-  return tr('Codex 仅在会话运行时记录用量：这些数据来自上次读取（{0}）。', [age]);
+    return tr('此账号没有可用额度或余额（例如工作区余额已耗尽）。这不代表用量为 0%，而是 Codex 未提供窗口数据；每 5 分钟重新检查。');
+  return '';
 }
 
 export class UsageCards {
@@ -312,6 +343,31 @@ export class UsageCards {
       howShort,
     );
     const msg = h('div', { class: 'ui-usage-card__msg' }, h('span', { class: 'ui-usage-card__msg-text' }, msgLong, msgShort), howBtn);
+    const tokenVal = () => h('span', { class: 'ui-usage-card__token-val', text: '—' });
+    const tokenCell = (label: string, val: HTMLElement) =>
+      h('div', { class: 'ui-usage-card__token' }, h('span', { class: 'ui-usage-card__token-label', text: label }), val);
+    const tokenMonth = tokenVal();
+    const tokenWeek = tokenVal();
+    const tokenDay = tokenVal();
+    const tokens = h(
+      'div',
+      { class: 'ui-usage-card__tokens', hidden: true, attrs: { 'aria-label': tr('Token 用量') } },
+      tokenCell(tr('30天'), tokenMonth),
+      tokenCell(tr('7天'), tokenWeek),
+      tokenCell(tr('当天'), tokenDay),
+    );
+    const spentVal = () => h('span', { class: 'ui-usage-card__spent-val', text: '—' });
+    const spentMonth = spentVal();
+    const spentWeek = spentVal();
+    const spentDay = spentVal();
+    // 与 token 行同样的三列（30天 / 7天 / 当天），每格直接写「XX分」对齐。
+    const spent = h(
+      'div',
+      { class: 'ui-usage-card__spent', hidden: true, attrs: { 'aria-label': tr('积分消耗') } },
+      spentMonth,
+      spentWeek,
+      spentDay,
+    );
     const tipTitle = h('div', { class: 'ui-usage-tip__title' });
     const tipRows = h('dl', { class: 'ui-kv' });
     const tipNote = h('p', { class: 'ui-usage-tip__note' });
@@ -322,7 +378,7 @@ export class UsageCards {
       { class: 'ui-usage-card', tabIndex: 0, attrs: { 'aria-describedby': tipId } },
       chip,
       flag,
-      h('div', { class: 'ui-usage-card__body' }, h('div', { class: 'ui-usage-card__head' }, name, prov, email, state), meters, msg),
+      h('div', { class: 'ui-usage-card__body' }, h('div', { class: 'ui-usage-card__head' }, name, prov, email, state), meters, msg, tokens, spent),
       tip,
     );
     this.refs.set(card, {
@@ -339,6 +395,14 @@ export class UsageCards {
       msg,
       msgLong,
       msgShort,
+      tokens,
+      tokenMonth,
+      tokenWeek,
+      tokenDay,
+      spent,
+      spentMonth,
+      spentWeek,
+      spentDay,
       how: howBtn,
       howLong,
       howShort,
@@ -361,11 +425,14 @@ export class UsageCards {
     setText(r.name, a.name);
     updateProviderTag(r.prov, codex ? 'codex' : 'claude', a.name);
     setText(r.email, usageSubtitle(a));
+    const credits = a.usage?.credits;
     card.classList.toggle('is-watch', watchOnly);
     setAttr(
       card,
       'aria-label',
-      watchOnly ? tr('{0}：账号', [a.name]) : tr('{0}{1}：套餐用量', [a.name, codex ? ' (Codex)' : '']),
+      credits
+        ? tr('{0}：积分余量 {1}', [a.name, Math.floor(credits.remaining).toLocaleString()])
+        : watchOnly ? tr('{0}：账号', [a.name]) : tr('{0}{1}：套餐用量', [a.name, codex ? ' (Codex)' : '']),
     );
 
     const usage = a.usage;
@@ -373,7 +440,7 @@ export class UsageCards {
     setVariant(card, 'is-', state);
     const five = usage ? usageWindowView(usage.fiveHour, usage.fetchedAt, now, FIVE_HOURS_MS) : null;
     const week = usage ? usageWindowView(usage.sevenDay, usage.fetchedAt, now, WEEK_MS) : null;
-    const showMeters = !watchOnly && hasWindows(a);
+    const showMeters = !watchOnly && hasWindows(a) && !credits;
     setHidden(r.meters, !showMeters);
     if (usage && showMeters) {
       updateMeter(r.five, five, tr('5 小时窗口'));
@@ -381,22 +448,17 @@ export class UsageCards {
     }
     r.meters.classList.toggle('is-dim', state !== 'ok');
 
-    // 标题处显示旧数据的时效（手机上由 chip 上的徽标承担）。Codex 的时效
-    // 始终显示（数据只在某个会话运行时更新），较新时则弱化显示。
+    // 标题处显示数据时效（手机上由 chip 上的徽标承担）。Codex 与 WorkBuddy 的时效
+    // 始终显示（均在定时刷新），较新时则弱化显示。
     const stale = state === 'stale';
     const showAge = showsUsageAge(a);
     setHidden(r.state, !showAge);
     setHidden(r.flag, !stale);
     r.state.classList.toggle('is-fresh', showAge && a.usageStatus === 'ok');
     if (showAge && usage) {
-      const age = relativeTime(usage.fetchedAt, now);
+      const age = relativeTime(usage.refreshedAt ?? usage.fetchedAt, now);
       setText(r.stateText, age);
-      setTitle(
-        r.state,
-        codex
-          ? tr('更新于 {0}：Codex 仅在会话运行时记录用量。', [age])
-          : tr('数据来自 {0}，可能不反映当前用量。', [age]),
-      );
+      setTitle(r.state, tr('刷新于 {0}：每 5 分钟刷新一次。', [age]));
     }
 
     // 没有数据：「无用量数据」+「如何启用」（Codex 是「如何运作」：无需安装什么）。无配额：
@@ -404,7 +466,37 @@ export class UsageCards {
     const [msgLong, msgShort] = usageMessage(a);
     setText(r.msgLong, msgLong);
     setText(r.msgShort, msgShort);
-    setHidden(r.msg, state !== 'empty' && state !== 'noquota');
+    setHidden(r.msg, state !== 'empty' && state !== 'noquota' && !credits);
+    const tk = usage?.tokens;
+    setHidden(r.tokens, !tk);
+    if (tk) {
+      setText(r.tokenMonth, tokenShort(tk.month));
+      setText(r.tokenWeek, tokenShort(tk.week));
+      setText(r.tokenDay, tokenShort(tk.day));
+      setTitle(
+        r.tokens,
+        tr('Token 用量（含缓存命中）：30天 {0}、7天 {1}、当天 {2}', [
+          tk.month.toLocaleString(),
+          tk.week.toLocaleString(),
+          tk.day.toLocaleString(),
+        ]),
+      );
+    }
+    const cs = usage?.creditsSpent;
+    setHidden(r.spent, !cs);
+    if (cs) {
+      setText(r.spentMonth, `${creditText(cs.month)}分`);
+      setText(r.spentWeek, `${creditText(cs.week)}分`);
+      setText(r.spentDay, `${creditText(cs.day)}分`);
+      setTitle(
+        r.spent,
+        tr('积分消耗（按请求时间归本地自然日）：30天 {0}、7天 {1}、当天 {2} 积分', [
+          creditText(cs.month),
+          creditText(cs.week),
+          creditText(cs.day),
+        ]),
+      );
+    }
     setHidden(r.how, state === 'noquota' || watchOnly || (a.provider !== undefined && a.provider !== 'claude' && a.provider !== 'codex'));
     r.msg.classList.toggle('is-noquota', state === 'noquota');
     setTitle(r.msg, state === 'noquota' ? codexUsageNote(a, now) : '');
@@ -436,10 +528,21 @@ export class UsageCards {
       if (opus) rows.push([tr('Opus（本周）'), opus.summary]);
       if (sonnet) rows.push([tr('Sonnet（本周）'), sonnet.summary]);
     }
+    if (u?.credits) rows.push([tr('积分余量'), tr('{0} 积分', [Math.floor(u.credits.remaining).toLocaleString()])]);
+    if (u?.tokens) {
+      rows.push([tr('Token · 30天'), u.tokens.month.toLocaleString()]);
+      rows.push([tr('Token · 7天'), u.tokens.week.toLocaleString()]);
+      rows.push([tr('Token · 当天'), u.tokens.day.toLocaleString()]);
+    }
+    if (u?.creditsSpent) {
+      rows.push([tr('积分消耗 · 30天'), tr('{0} 积分', [creditText(u.creditsSpent.month)])]);
+      rows.push([tr('积分消耗 · 7天'), tr('{0} 积分', [creditText(u.creditsSpent.week)])]);
+      rows.push([tr('积分消耗 · 当天'), tr('{0} 积分', [creditText(u.creditsSpent.day)])]);
+    }
     if (u && state === 'noquota') rows.push([tr('额度'), tr('当前无可用额度或余额')]);
-    if (!watchOnly && u && (state !== 'empty' || codex)) {
+    if ((!watchOnly || u?.credits) && u && (state !== 'empty' || codex)) {
       rows.push([tr('来源'), sourceLabel(u)]);
-      rows.push([tr('更新时间'), relativeTime(u.fetchedAt, now)]);
+      rows.push([tr('上次刷新'), relativeTime(u.refreshedAt ?? u.fetchedAt, now)]);
     }
     syncRows(r.tipRows, rows);
 

@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 服务器（Node）和客户端（浏览器）共享的协议。
 // 纯代码：不使用 Node 或 DOM 的 API。
 //
@@ -116,6 +118,30 @@ export interface TaskItem {
   activeForm?: string;
 }
 
+/** 用量拆分：总量 / 本人 / 调用的子智能体，各自含 token 与工作时长。 */
+export interface UsagePart {
+  total: number;
+  day: number;
+  workTotal: number;
+  workDay: number;
+}
+
+/** 按本地会话文件统计的 token 消耗（含缓存命中，与账号级 tokens 口径一致）。 */
+export interface AgentUsage {
+  /** 该会话历史总 token（含调用的子智能体）。 */
+  total: number;
+  /** 该会话当天（本地自然日）token（含调用的子智能体）。 */
+  day: number;
+  /** 历史累计工作时长（分钟，含调用的子智能体）。 */
+  workTotal?: number;
+  /** 当天工作时长（分钟，含调用的子智能体）。 */
+  workDay?: number;
+  /** 本人（不含子智能体）用量；仅在存在子智能体时填充。 */
+  self?: UsagePart;
+  /** 调用的子智能体用量；仅在存在子智能体时填充。 */
+  sub?: UsagePart;
+}
+
 export interface AgentStats {
   toolCalls: number;
   /** 输入 token + 缓存读取 + 缓存创建。 */
@@ -166,9 +192,13 @@ export interface AgentInfo {
   permissionMode?: string;
   startedAt: number;
   lastEventAt: number;
-  /** 状态最后一次变化的时间（epoch ms）。 */
+  /** 状态最后一次变化的时间（epoch ms）；空闲时等于上一次工作结束时间。 */
   statusSince: number;
+  /** 上一次工作结束的真实时间（epoch ms），用于计算空闲时长。 */
+  lastWorkEndAt?: number;
   stats: AgentStats;
+  /** 该 agent 所属会话的 token 用量（按本地会话文件统计，含缓存命中）。 */
+  usage?: AgentUsage;
   /** 用于角色确定性外观的 32 位种子。 */
   seed: number;
   /** 角色编辑器里选中的部件，叠加在 `seed` 生成的外观之上（见 shared/appearance.ts）。 */
@@ -208,6 +238,8 @@ export interface RoomInfo {
   createdAt: number;
   /** 房间的临时视觉效果（在 transcript 中发现的 GitHub 事件；见 shared/github.ts）。 */
   effect?: RoomEffect;
+  /** 房间内全部 agent 的 token 用量之和（含缓存命中）。 */
+  usage?: AgentUsage;
 }
 
 /**
@@ -282,14 +314,23 @@ export interface AccountUsage {
   sevenDay?: UsageWindow;
   sevenDayOpus?: UsageWindow;
   sevenDaySonnet?: UsageWindow;
+  /** WorkBuddy 账户积分余量（来自本机已登录桌面端的只读查询，不是 5 小时/每周百分比窗口）。 */
+  credits?: { remaining: number };
+  /** WorkBuddy 积分消耗（来自本机 session_usage.credit_json，按请求时间归本地自然日；与 tokens 同口径）。 */
+  creditsSpent?: { day: number; week: number; month: number };
+  /** 本地会话文件统计的 token 消耗（含缓存命中；按本地自然日归桶）。 */
+  tokens?: { day: number; week: number; month: number };
   /**
    * 数字的来源（都是工具自己写下的本地文件）：
    * - 'statusline': 实时捕获，由 OfficeCrew 的 mod 写入 ~/.officecrew/usage/<conta>.json
    *   （mod/officecrew，推荐）或由 scripts/statusline-tap.mjs 写入（statusline 的 rate_limits 字段）；
    * - 'cache': 由 Claude Code 自己写入的 `cachedUsageUtilization`（有人运行 /usage 时更新）；
-   * - 'codex': Codex 会话文件中的 `rate_limits`（只有在某个会话运行时才会刷新）。
+   * - 'codex': Codex 会话文件中的 `rate_limits`（只有在某个会话运行时才会刷新）；
+   * - 'claude': Claude 会话文件中的 token 用量（与 Codex 同口径，每 5 分钟刷新）；
+   * - 'workbuddy': 本机 WBIPC 通道只读查询账户积分余量；
+   * - 'trae' / 'doubao' / 'deepseek' / 'cursor': 各自本地会话文件统计（与 Codex 同口径）。
    */
-  source: 'cache' | 'statusline' | 'codex';
+  source: 'cache' | 'statusline' | 'codex' | 'claude' | 'workbuddy' | 'trae' | 'doubao' | 'deepseek' | 'cursor';
   /** 谁实时写入了文件（'statusline'）：Claude Code 中的 OfficeCrew mod，或 statusline tap。 */
   via?: 'mod' | 'tap';
   /**
@@ -299,6 +340,8 @@ export interface AccountUsage {
   noQuota?: boolean;
   /** 数字在源头获取的时间（epoch ms）。 */
   fetchedAt: number;
+  /** 定时刷新卡片数据（token / 积分）的最近时间（epoch ms）；与 fetchedAt 区分，避免把旧套餐百分比伪装成实时。 */
+  refreshedAt?: number;
 }
 
 /** 一个 Claude 账号（一个配置目录：~/.claude、~/.claude-conta2……）或 Codex 账号（一个 CODEX_HOME：~/.codex）。 */

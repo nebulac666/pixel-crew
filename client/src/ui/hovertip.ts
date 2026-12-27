@@ -1,9 +1,12 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 光标下人物的浮动提示：逐帧跟随人物移动。
 import type { UiComponent, UiContext } from './context';
-import { h, setHidden, setText, setVariant } from './dom';
-import { formatDuration } from './format';
+import { h, setHidden, setText, setTitle, setVariant } from './dom';
+import { formatClock, formatDuration } from './format';
 import { shellStage, shellWaitIn, statusLabel } from './model';
 import { providerOf } from './provider';
+import { createUsageMeta, updateUsageMeta } from './usage-meta';
 import {
   createAccountChip,
   createActivityLine,
@@ -30,6 +33,7 @@ export class HoverTip implements UiComponent {
   private mood: HTMLElement;
   private task: HTMLElement;
   private since: HTMLElement;
+  private usage: HTMLElement;
 
   constructor(private ctx: UiContext) {
     this.name = h('strong', { class: 'ui-tip__name' });
@@ -41,6 +45,7 @@ export class HoverTip implements UiComponent {
     this.mood = h('div', { class: 'ui-tip__mood', hidden: true });
     this.task = h('div', { class: 'ui-tip__task', hidden: true });
     this.since = h('span', { class: 'ui-tip__since' });
+    this.usage = createUsageMeta();
     this.el = h(
       'div',
       { class: 'ui-tip', attrs: { 'aria-hidden': 'true' } },
@@ -48,6 +53,7 @@ export class HoverTip implements UiComponent {
       this.task,
       h('div', { class: 'ui-tip__line' }, this.dot, this.status, this.since),
       this.activity,
+      this.usage,
       this.mood,
     );
     ctx.world.onHover((id) => this.setTarget(id));
@@ -103,10 +109,14 @@ export class HoverTip implements UiComponent {
     const title = a.title?.trim();
     setHidden(this.task, !title);
     if (title) setText(this.task, title);
-    const inStatus = now - a.statusSince;
-    setText(this.since, a.statusSince && inStatus >= 60_000 ? tr('{0}前', [formatDuration(inStatus)]) : '');
+    // 空闲时长从「上一次工作结束时间」算起，而不是从轮询发现空闲的时间算起。
+    const since = a.status === 'idle' ? (a.lastWorkEndAt ?? a.statusSince) : a.statusSince;
+    const inStatus = now - since;
+    setText(this.since, since && inStatus >= 60_000 ? tr('{0}前', [formatDuration(inStatus)]) : '');
+    setTitle(this.since, a.status === 'idle' ? tr('上次工作结束于 {0}', [formatClock(since)]) : tr('自 {0} 起', [formatClock(since)]));
     if (wait) updateShellActivityLine(this.activity, wait, now);
     else updateActivityLine(this.activity, a.activity);
+    updateUsageMeta(this.usage, a);
     setHidden(this.mood, !wait);
     if (wait) {
       const stage = shellStage(now - wait.since);

@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // agent 来源（每个工具一个：Claude Code、Codex……）以及服务器其余部分对它们的期望。
 //
 // 每个来源观察自己工具中打开（OPEN）的会话，并喂给 Office（addMain、addActivity……）。服务
@@ -30,8 +32,12 @@ export interface AgentSource {
    */
   start(): void | Promise<void>;
   stop(): void;
+  /** 可选：立即重新读取一次会话集合（新增/删除会话后手动刷新办公室）。 */
+  pollNow?(): void | Promise<void>;
   /** 每个被观察的账号一条记录（snapshot 的 meta.sources 和 /api/health）。 */
   sources(): SourceInfo[];
+  /** 可选：该来源占用房间的固定顺序（cwd -> rank），与项目/空间序号合并。 */
+  roomRanks?(): Map<string, number>;
   /** 本来源中存在的某个 agent 的对话文件；agent 不属于它（或还没有文件）时为 undefined。 */
   transcriptPathOf(agentId: string): string | undefined;
   /**
@@ -94,6 +100,17 @@ export class SourceSet {
         log.warn(tr('智能体数据源 {0}：停止失败（{1}）。', [s.provider, errMsg(err)]));
       }
     }
+  }
+
+  /** 立即同步所有来源的会话集合（新增/删除会话触发刷新）。 */
+  async refresh(): Promise<void> {
+    await Promise.all(this.list.map(async (s) => {
+      try {
+        await s.pollNow?.();
+      } catch (err) {
+        log.warnOnce(`refresh:${s.provider}:${errMsg(err)}`, tr('智能体数据源 {0}：刷新失败（{1}）。', [s.provider, errMsg(err)]));
+      }
+    }));
   }
 
   sources(): SourceInfo[] {

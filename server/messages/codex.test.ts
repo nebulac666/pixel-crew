@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 发往 Codex 的消息：`codex queue`（模拟真实输出的假二进制；绝不使用真正的 Codex）、通过
 // OFFICECREW_CODEX_BIN 或 PATH 找到的二进制，以及带 Codex 投递器的注册表——Node 模式（服务器执行命令，每个代理
 // 一次一条消息）和宿主机辅助程序（轮询/确认）、canMessage、超时，以及它与 Claude Code 插件
@@ -62,10 +64,12 @@ describe('codex queue (binário falso)', () => {
   });
 
   it.runIf(FAKE_CODEX_RUNS)('erro: a 1ª linha do stderr; prazo esgotado; texto com NUL e thread inválido nem rodam', async () => {
-    const run = runner(400);
+    // 给足冷启动余量：第一次 spawn 假二进制（Node 子进程）在 macOS 上可能要 400ms+，
+    // 400ms 会误把正常 stderr 判成超时；2000ms 仍远小于慢分支的 10s，超时判定确定。
+    const run = runner(2000);
     const gone = await run(job({ thread: GONE_THREAD }));
     expect(gone).toEqual({ ok: false, error: expect.stringMatching(/^Error: failed to queue session message: .*no rollout found for thread id 0199aaaa/) });
-    expect(await run(job({ thread: SLOW_THREAD }))).toEqual({ ok: false, error: 'o codex queue não respondeu em 0 s (a mensagem pode ter entrado na fila mesmo assim)' });
+    expect(await run(job({ thread: SLOW_THREAD }))).toEqual({ ok: false, error: 'o codex queue não respondeu em 2 s (a mensagem pode ter entrado na fila mesmo assim)' });
     const before = fakeCodexCalls(log).length;
     expect(await run(job({ text: 'a\u0000b' }))).toEqual({ ok: false, error: 'a mensagem tem caracteres que não dá para mandar ao Codex' });
     expect(await run(job({ thread: 'nome-da-sessao' }))).toEqual({ ok: false, error: 'id de thread do Codex inválido' });

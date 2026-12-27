@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // Claude Code 的 agent 来源（AgentSource 'claude'，见 sources/source.ts）。
 // 观察所有账号中 Claude Code 打开（OPEN）的会话，并喂给 Office：
 // 会话注册表（状态）、会话 transcript（活动、任务、数字）以及
@@ -56,6 +58,8 @@ export interface WatcherOptions {
   isAlive?: (pid: number) => boolean;
   /** 关闭 fs.watch（测试用）。 */
   watch?: boolean;
+  /** 会话增删或 transcript 增长时通知（例如触发用量统计刷新）。 */
+  onChange?: () => void;
 }
 
 /** cwd -> projects/ 中的目录名（所有非字母数字字符都变成 "-"）。 */
@@ -172,6 +176,7 @@ export class ClaudeWatcher implements AgentSource {
   private dirWatchers = new Map<string, FSWatcher>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private kick: ReturnType<typeof setTimeout> | null = null;
+  private changeTimer: ReturnType<typeof setTimeout> | null = null;
   private lastPollAt = 0;
   private prefixChain: Promise<void> = Promise.resolve();
   private readonly now: () => number;
@@ -208,8 +213,10 @@ export class ClaudeWatcher implements AgentSource {
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
     if (this.kick) clearTimeout(this.kick);
+    if (this.changeTimer) clearTimeout(this.changeTimer);
     this.timer = null;
     this.kick = null;
+    this.changeTimer = null;
     for (const w of this.dirWatchers.values()) w.close();
     this.dirWatchers.clear();
     for (const t of this.sessions.values()) this.closeWatchers(t);
@@ -251,6 +258,16 @@ export class ClaudeWatcher implements AgentSource {
     }
   }
 
+  /** 变化后防抖通知外部（用于触发用量统计刷新）。 */
+  private notifyChange(): void {
+    if (!this.opts.onChange || this.stopped || this.changeTimer) return;
+    this.changeTimer = setTimeout(() => {
+      this.changeTimer = null;
+      this.opts.onChange?.();
+    }, 200);
+    this.changeTimer.unref?.();
+  }
+
   /** 加速器：一个 fs.watch 事件会提前下一个周期。 */
   private schedule(): void {
     if (this.kick || this.stopped) return;
@@ -264,6 +281,7 @@ export class ClaudeWatcher implements AgentSource {
 
   poll(boot = false): void {
     this.lastPollAt = this.now();
+    const prevKeys = new Set(this.sessions.keys());
     const seen = new Set<string>();
     for (const acc of this.opts.accounts.entries()) {
       let reader = this.readers.get(acc.dir);
@@ -299,6 +317,7 @@ export class ClaudeWatcher implements AgentSource {
       this.sessions.delete(key);
       this.opts.office.closeMain(key);
     }
+    if (!boot && (seen.size !== prevKeys.size || [...seen].some((k) => !prevKeys.has(k)))) this.notifyChange();
   }
 
   private syncSession(key: string, accountId: string, dir: string, entry: RegistryEntry, boot: boolean): void {
@@ -329,6 +348,12 @@ export class ClaudeWatcher implements AgentSource {
     }
     t.entry = entry;
     this.pumpMain(t);
+    // 与 Codex / WorkBuddy 一致：改名（/rename、custom-title.json、自动标题）与项目移动实时同步。
+    if (t.transcriptPath) {
+      t.customTitleFile = readCustomTitleFile(sessionDirOf(t.transcriptPath)) ?? t.customTitleFile;
+      office.updateDisplayName(key, t.customTitleFile ?? t.state.customTitle ?? t.state.agentName ?? t.state.aiTitle);
+    }
+    office.moveMain(key, entry.cwd);
     this.scanSubagents(t, boot);
     this.pumpSubs(t);
     const now = this.now();
@@ -348,7 +373,8 @@ export class ClaudeWatcher implements AgentSource {
       // 旧 CLI 不写入 "shell"：空闲但有后台 Bash 且没有通知 = 在等 shell。
       if (status === 'idle' && t.shells.hasBackgroundShell(now, SHELL_FALLBACK_MAX_AGE_MS)) status = 'shell';
     }
-    office.setStatus(key, status, st.waitingFor);
+    // 空闲起点取 transcript 中真实的上一轮结束时间，而不是轮询发现时间。
+    office.setStatus(key, status, st.waitingFor, status === 'idle' && t.state.lastAt ? t.state.lastAt : undefined);
     office.fillWorkingActivity(key);
     office.fillShellActivity(key);
   }
@@ -462,7 +488,10 @@ export class ClaudeWatcher implements AgentSource {
         return;
       }
       this.applyMainLines(t, r.lines, true);
-      if (r.lines.length) this.applyMainSummary(t);
+      if (r.lines.length) {
+        this.applyMainSummary(t);
+        this.notifyChange();
+      }
       if (!r.more) break;
     }
   }
@@ -816,7 +845,10 @@ export class ClaudeWatcher implements AgentSource {
           fresh += res.activities.length;
           this.applyResult(t, sub.id, res, true);
         }
-        if (r.lines.length) this.applySubSummary(sub);
+        if (r.lines.length) {
+          this.applySubSummary(sub);
+          this.notifyChange();
+        }
         if (!r.more) break;
       }
       if (office.isSubDone(sub.id)) {

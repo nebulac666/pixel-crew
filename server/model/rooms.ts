@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 办公室的房间：标识（规范化的 cwd）、显示名以及楼里的位置（slot）。
 import { pathKey, segments } from '../path-key';
 
@@ -61,6 +63,28 @@ export class SlotAllocator {
     for (const id of live) {
       if (this.slots.has(id)) continue;
       this.slots.set(id, this.firstFree(now));
+      changed = true;
+    }
+    return changed;
+  }
+
+  /**
+   * 按给定固定顺序分配 slot（用于稳定的办公室排列）：索引即 slot，
+   * 释放的 slot 仍记录冷却，不参与其他用途。
+   */
+  syncOrdered(ids: readonly string[], now: number): boolean {
+    const live = new Set(ids);
+    let changed = false;
+    for (const [id, slot] of [...this.slots]) {
+      if (live.has(id)) continue;
+      this.slots.delete(id);
+      this.freedAt.set(slot, now);
+      changed = true;
+    }
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      if (this.slots.get(id) === i) continue;
+      this.slots.set(id, i);
       changed = true;
     }
     return changed;

@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from '../../../shared/i18n';
 import {
@@ -37,6 +39,7 @@ describe('tempos em chinês simplificado', () => {
     expect(formatDuration(3 * D + 4 * H)).toBe('3 天 4 小时');
     expect(compactDuration(2 * H + 10 * M)).toBe('2时10分');
     expect(formatCountdown(10 * M, 0)).toBe('10 分钟后');
+    expect(relativeTime(0, 5 * M)).toBe('5 分钟前');
     expect(relativeTime(0, 10 * M)).toBe('10 分钟前');
   });
 });

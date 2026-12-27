@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 办公室世界：连接模拟（sim/）、绘制（render/）、相机和输入，
 // 并实现界面使用的 WorldApi 契约。
 import * as artModule from '../art';
@@ -55,7 +57,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const visitMode = !!o.visit;
   const camera = new Camera();
   // 时间流逝进入、跳过或退出时，模拟和绘制会重建（rebuild）。
-  let sim = new Sim(art, () => options, undefined, { visit: visitMode });
+  let sim = new Sim(art, () => options, undefined, { visit: visitMode, restOutside: !visitMode });
   let renderer = new Renderer(canvas, art, sim, camera);
   let overlay = new Overlay(renderer.ctx, sim, renderer, camera);
   let assets: WorldAssets | null = null;
@@ -383,7 +385,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const rebuild = () => {
     // 实时钱包每 5 秒保存一次：不会丢失自上次以来的变化（回放时不保存任何内容）。
     sim.social.wallets.save(Date.now());
-    sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode });
+    sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode, restOutside: !visitMode });
     renderer = new Renderer(canvas, art, sim, camera);
     if (assets) renderer.setAssets(assets);
     if (playback) {

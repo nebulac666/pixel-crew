@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 界面的像素风图标（像素图 -> 边缘锐利的 SVG），与办公区风格一致。
 // 每个 '#' 是一个用 currentColor 绘制的像素；按每个像素 2 屏幕像素渲染。
 
@@ -316,6 +318,19 @@ export const ICONS = {
   city: pixelIcon(['......##..', '..##..##..', '..##.####.', '####.#..#.', '#..#.####.', '####.#..#.', '#..#.####.', '####.#..#.', '##########']),
   /** 办公区（从城市返回的按钮）：带门的大楼。 */
   office: pixelIcon(['..######..', '..#.##.#..', '..######..', '..#.##.#..', '..######..', '..#.##.#..', '..##..##..', '..##..##..', '##########']),
+  /** 刷新办公室：环形箭头。 */
+  refresh: pixelIcon([
+    '..######..',
+    '.##....##.',
+    '##......#.',
+    '#.......##',
+    '#.......#.',
+    '##.....##.',
+    '.##...##..',
+    '..#####...',
+    '.....##...',
+    '....####..',
+  ]),
 } as const;
 
 export type IconKey = keyof typeof ICONS;

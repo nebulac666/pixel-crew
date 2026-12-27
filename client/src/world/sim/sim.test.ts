@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 无 DOM 的模拟集成：快照 -> 人物行走、坐下、关灯并离开。
 import { describe, expect, it } from 'vitest';
 import type { AppearanceParts } from '../../../../shared/appearance';
@@ -783,5 +785,37 @@ describe('espera de shell', () => {
     expect(ana.mode).toBe('shell');
     expect(ana.shellCount).toBe(1);
     expect(ana.pose).toBe('wait');
+  });
+});
+
+describe('非工作小人去休息室/走廊玩（restOutside）', () => {
+  it('idle 不占项目室工位，在休息室或走廊有位置；转 working 后回到工位', () => {
+    const clock = { now: T0 };
+    const sim = new Sim(art, () => ({ ...DEFAULT_WORLD_OPTIONS, liveliness: 'calm' }), null, { restOutside: true });
+    const rooms = [room('/a', 0)];
+    sim.applySnapshot(snap(rooms, [agent('ana', '/a', 'idle'), agent('bia', '/a', 'working')]), clock.now);
+    run(sim, clock, 0.5);
+    const ana = sim.chars.get('ana')!;
+    const bia = sim.chars.get('bia')!;
+    expect(ana.mode).toBe('idle');
+    expect(ana.homeSpot).toBeTruthy();
+    expect(ana.atSpot).toBe(ana.homeSpot);
+    const restSpots = sim.spots;
+    const anaHome = restSpots.get(ana.homeSpot!)!;
+    expect(['core:lounge', 'core:corredor', 'core:copa']).toContain(anaHome.areaId);
+    expect(anaHome.kind).not.toBe('desk');
+    // 工作者仍在项目室桌面
+    expect(bia.homeSpot).toBeTruthy();
+    expect(restSpots.get(bia.homeSpot!)!.areaId).toBe('/a');
+    expect(restSpots.get(bia.homeSpot!)!.kind).toBe('desk');
+
+    // idle -> working：释放休息点，回到项目室工位
+    sim.applySnapshot(snap(rooms, [agent('ana', '/a', 'working'), agent('bia', '/a', 'working')], 2), clock.now);
+    run(sim, clock, 0.5);
+    expect(restSpots.get(ana.homeSpot!)!.areaId).toBe('/a');
+    // working -> idle：释放工位，回到休息室/走廊
+    sim.applySnapshot(snap(rooms, [agent('ana', '/a', 'idle'), agent('bia', '/a', 'working')], 3), clock.now);
+    run(sim, clock, 0.5);
+    expect(['core:lounge', 'core:corredor', 'core:copa']).toContain(restSpots.get(ana.homeSpot!)!.areaId);
   });
 });

@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 解析 Codex 的 rollout（<CODEX_HOME>/sessions/AAAA/MM/DD/rollout-<hora>-<thread>.jsonl）：每一行
 // 更新一个 CodexState（模型、标题、数字、打开的 turn……），并可能产生活动（角色正在
 // 做什么）和信号（turn 开始/结束、套餐用量、GitHub 事件）。
@@ -51,6 +53,16 @@ export function isThreadId(v: unknown): v is string {
 
 export type HistoryMode = 'paginated' | 'legacy';
 
+/** 与 WorkBuddy / Office 的 DISPLAY_NAME_MAX 一致。 */
+export const CODEX_DISPLAY_NAME_MAX = 48;
+
+/** 标题作为小人显示名时的清理与限长（去控制字符、压缩空白、NFC）。 */
+export function cleanCodexDisplayName(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const clean = truncate(raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().normalize('NFC'), CODEX_DISPLAY_NAME_MAX);
+  return clean || undefined;
+}
+
 /** session_meta（rollout 的第 1 行）关于该 thread 所说的一切。 */
 export interface RolloutMeta {
   threadId?: string;
@@ -61,6 +73,8 @@ export interface RolloutMeta {
   historyMode: HistoryMode;
   gitBranch?: string;
   startedAt?: number;
+  /** 会话标题（session_meta.title / thread_name / conversation_title）。 */
+  title?: string;
   /** Codex 的内部 thread（guardian、review、压缩、记忆……）：不进入办公室。 */
   internal: boolean;
   /** 子 agent（spawn_agent）：父 thread，以及已知的关于它的信息。 */
@@ -96,9 +110,10 @@ const INTERNAL_THREAD_SOURCES = new Set(['guardian_review', 'memory_consolidatio
 
 export function parseSessionMeta(payload: Rec, at?: number): RolloutMeta {
   const src = sourceInfo(payload.source);
+  const threadSource = String(payload.thread_source ?? '');
   const meta: RolloutMeta = {
     historyMode: payload.history_mode === 'paginated' ? 'paginated' : 'legacy',
-    internal: src.internal || INTERNAL_THREAD_SOURCES.has(String(payload.thread_source ?? '')),
+    internal: src.internal || INTERNAL_THREAD_SOURCES.has(threadSource),
   };
   const id = str(payload.id);
   const sessionId = str(payload.session_id);
@@ -106,6 +121,10 @@ export function parseSessionMeta(payload: Rec, at?: number): RolloutMeta {
   if (sessionId) meta.sessionId = sessionId;
   const cwd = str(payload.cwd);
   if (cwd) meta.cwd = cwd;
+  const title = cleanCodexDisplayName(
+    str(payload.title) ?? str(payload.thread_name) ?? str(payload.conversation_title) ?? str(payload.display_title),
+  );
+  if (title) meta.title = title;
   const version = str(payload.cli_version);
   if (version) meta.cliVersion = version;
   const branch = str(rec(payload.git)?.branch);
@@ -117,6 +136,9 @@ export function parseSessionMeta(payload: Rec, at?: number): RolloutMeta {
     str(payload.parent_thread_id) ??
     (sessionId && id && sessionId !== id && !meta.internal ? sessionId : undefined);
   if (parent && isThreadId(parent) && parent !== id) meta.parentThreadId = parent;
+  // 真实 rollout 带 thread_source="subagent"：有父级就是子 agent，没有父级则按内部线程排除，
+  // 避免历史子 agent 被误当主会话摆常驻小人。
+  if (threadSource === 'subagent') meta.internal = !meta.parentThreadId;
   const nickname = str(src.spawn ? looseGet(src.spawn, 'agent_nickname') : undefined) ?? str(payload.agent_nickname);
   const role = str(src.spawn ? (looseGet(src.spawn, 'agent_role') ?? looseGet(src.spawn, 'agent_type')) : undefined) ?? str(payload.agent_role);
   if (nickname) meta.agentNickname = truncate(nickname, 40);
@@ -380,8 +402,10 @@ export interface CodexState {
   mode?: HistoryMode;
   model?: string;
   gitBranch?: string;
-  /** 第一条指令（会话标题），已遮掩并截断。 */
+  /** 会话标题（第一条指令或 session_meta 的标题），已清理并限长 48。 */
   title?: string;
+  /** turn_context / session_meta 给出的真实工作目录。 */
+  cwd?: string;
   tasks: TaskItem[];
   stats: AgentStats;
   /** 打开的 turn（task_started 之后没有 task_complete/turn_aborted）；undefined = 没看到 turn 事件。 */
@@ -436,7 +460,6 @@ export interface CodexParseContext {
   activities?: boolean;
 }
 
-const TITLE_MAX = 90;
 const MAX_PENDING = 128;
 /** Codex 注入的、并非你的指令的文本。 */
 const INJECTED = /^<(environment_context|user_instructions|turn_aborted|subagent_notification|user_shell_command_output|collaboration_mode)\b/;
@@ -550,8 +573,11 @@ class RolloutLineParser {
         this.changed();
         return;
       }
-      case 'turn_context':
+      case 'turn_context': {
+        const cwd = pathFromUri(p.cwd);
+        if (cwd) this.s.cwd = cwd;
         return this.model(p.model);
+      }
       case 'event_msg':
         return this.event(p);
       case 'response_item':
@@ -679,7 +705,7 @@ class RolloutLineParser {
     const text = promptText(raw) || (images ? tr('[图片]') : '');
     if (!text) return;
     if (this.s.title === undefined) {
-      this.s.title = truncate(maskSecrets(text.slice(0, 1_000)), TITLE_MAX);
+      this.s.title = cleanCodexDisplayName(maskSecrets(text.slice(0, 1_000)));
       this.changed();
     }
     this.push(describeCodexPrompt(text), { key });

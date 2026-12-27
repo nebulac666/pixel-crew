@@ -1,20 +1,20 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // Codex 的 agent 来源（AgentSource 'codex'，见 sources/source.ts）：CLI `codex` 和桌面应用，二者都写入
 // 同一个 CODEX_HOME。观察每个 Codex 账号打开（OPEN）的会话并喂给 Office；hook 事件
 // （CodexLive，经 POST /api/codex/events）通过 applyHookEvent 到达，提前给出文件尚未反映的内容。
 //
-// 存在性（Codex 不像 Claude Code 那样写会话注册表）：
+// 存在性（与 WorkBuddy 口径一致：最近 30 天内修改过的会话都会进场）：
+// - 最近 CODEX_HISTORY_DAYS 天内有写入的 rollout 都会作为主会话进场，按 session_meta 的
+//   cwd 归房间、首条真实指令命名；已关闭的会话静止为 idle，由实时状态机更新打开中的会话。
 // - 已加载的 thread 有 `thread-writer-locks/<thread>.lock` 文件，只按**存在**判断（轮询；从不
 //   flock）。锁需要有几秒的寿命（LOCK_SETTLE_MS，按文件年龄）：维护操作（归档、重命名、
-//   迁移、压缩）会创建短暂的锁，那不是会话；
+//   迁移、压缩）会创建短暂的锁，那不是会话；崩溃遗留的旧锁（超过 STALE_LOCK_MS）不作为
+//   「打开会话」，但其 30 天内的历史 rollout 仍按上面的口径进场；
 // - thread 的 rollout（按文件名中的 id 找到）给出项目（session_meta 的 cwd）、标题和 agent 在做
 //   什么。有锁但无 rollout = 会话已打开但还空着：Codex 只在第一个 prompt 时才创建文件
 //   （SessionStart hook 也才触发），而锁并不说明目录。没有项目就没有房间：只有 rollout 或
 //   hook 说明 cwd 之后主 agent 才进入（刚打开的 CLI 会随第一条消息出现）；
-// - 没有锁 = 已关闭（与 Claude Code 相同的 1.5 秒宽限）。崩溃遗留的旧锁（Codex 只会在下次
-//   打开时清理它）：锁创建超过 STALE_LOCK_MS、rollout 停止超过 STALE_LOCK_MS（或根本没有
-//   rollout）且没有任何 hook 事件 = 已关闭。rollout 有新的写入（或某个 hook）就重新打开。已知
-//   限制：打开后被遗忘超过 8 小时且毫无新动静的会话也会退出（下次有生命迹象时回来）；
-// - 没有 `thread-writer-locks/` 的版本（或 Docker 中未挂载该目录）：最近 30 分钟内修改过的 rollout；
 // - hook 事件会在 HOOK_PRESENCE_MS 内保持 agent 在场，即使看不到锁；SessionEnd 会关闭（如果锁也
 //   消失了，或在 SESSION_END_GRACE_MS 之后）。
 // 子 agent（spawn_agent）是独立的 thread，带锁和 rollout：session_meta 指向父级。它们在工作期间
@@ -24,7 +24,7 @@
 // 状态：按边界应用（rollout 中的 turn 开始/结束、hook 事件），更新的信息获胜；重读的 rollout 绝不
 // 覆盖更新的 PermissionRequest 带来的 'waiting'。Boot 短且同步（只读大 rollout 的末尾窗口；
 // 开头稍后在后台读取），并在 `finally` 中调用 endBoot。
-import { createReadStream, readdirSync, realpathSync, statSync, watch, type FSWatcher } from 'node:fs';
+import { createReadStream, existsSync, readdirSync, realpathSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import type { AccountUsage, Activity, AgentStatus, SourceInfo } from '../../../shared/types';
 import type { DetectedAccount } from '../../accounts/detect';
@@ -35,7 +35,7 @@ import type { AgentSource } from '../source';
 import { FileTail, LineBuffer, warnOversizedLine } from '../tail';
 import type { TerminalParser } from '../terminal';
 import { codexPlanLabel, detectCodexAccounts } from './accounts';
-import { readLocks, readRolloutHead, rolloutDirs, RolloutIndex, parseRolloutName, LOCKS_DIR, type LockInfo } from './files';
+import { readLocks, readRolloutHead, rolloutDirs, RolloutIndex, parseRolloutName, LOCKS_DIR, SESSIONS_DIR, ARCHIVED_DIR, codexDisplayName, isArchivedRolloutPath, readCodexMetadata, type CodexThreadMeta, type LockInfo } from './files';
 import type { CodexLive } from './live';
 import {
   createCodexState,
@@ -55,6 +55,9 @@ export const LOCK_SETTLE_MS = 3_000;
 export const STALE_LOCK_MS = IDLE_LEAVE_MS;
 /** 没有 `thread-writer-locks/` 时：存在性 = 最近 30 分钟内修改过的 rollout。 */
 export const FALLBACK_RECENT_MS = 30 * 60_000;
+/** 与 WorkBuddy 一致：最近 30 天内修改过的 rollout 会话也进场（可用 OFFICECREW_CODEX_DAYS 调整）。 */
+export const CODEX_HISTORY_DAYS = Math.max(1, Number(process.env.OFFICECREW_CODEX_DAYS) || 30);
+export const CODEX_HISTORY_MS = CODEX_HISTORY_DAYS * 24 * 3600_000;
 /** 一个 hook 事件让 agent 在此时间内保持在场（即使看不到锁）。 */
 export const HOOK_PRESENCE_MS = 60_000;
 /** 锁仍存在时的 SessionEnd：超过此时间后仍然关闭。 */
@@ -102,7 +105,14 @@ export interface CodexSourceOptions {
   tailBytes?: number;
   /** 关闭 fs.watch（测试用）。 */
   watch?: boolean;
+  /** 会话/rollout/元数据变化时通知（例如触发用量统计刷新）。 */
+  onChange?: () => void;
 }
+
+/** 元数据（state_<N>.sqlite / session_index.jsonl / codex.db）的轮询间隔；fs.watch 命中时立即刷新。 */
+const META_POLL_MS = 5_000;
+/** fs.watch 事件通知 onChange 的防抖。 */
+const CHANGE_NOTIFY_MS = 200;
 
 interface CodexAccount {
   id: string;
@@ -116,6 +126,11 @@ interface CodexAccount {
   /** 无锁模式：最近修改的 rollout（thread → mtime），每 10 秒复查。 */
   recent: Map<string, number>;
   recentAt: number;
+  recentDirty: boolean;
+  /** 桌面端/CLI 会话元数据（自定义名、标题、当前 cwd、归档态）。 */
+  meta: Map<string, CodexThreadMeta>;
+  metaAt: number;
+  metaDirty: boolean;
   usage?: AccountUsage;
   plan?: string;
   error?: string;
@@ -177,6 +192,7 @@ export class CodexSource implements AgentSource, CodexLive {
   private dirWatchers = new Map<string, FSWatcher>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private kick: ReturnType<typeof setTimeout> | null = null;
+  private changeTimer: ReturnType<typeof setTimeout> | null = null;
   private lastPollAt = 0;
   private prefixChain: Promise<void> = Promise.resolve();
   private readonly now: () => number;
@@ -213,7 +229,7 @@ export class CodexSource implements AgentSource, CodexLive {
         old.configDir = e.detected.configDir;
         return old;
       }
-      return { id: e.id, dir: e.dir, configDir: e.detected.configDir, index: new RolloutIndex(e.dir, this.now), locks: null, recent: new Map(), recentAt: -Infinity };
+      return { id: e.id, dir: e.dir, configDir: e.detected.configDir, index: new RolloutIndex(e.dir, this.now), locks: null, recent: new Map(), recentAt: -Infinity, recentDirty: true, meta: new Map(), metaAt: -Infinity, metaDirty: true };
     });
   }
 
@@ -224,15 +240,31 @@ export class CodexSource implements AgentSource, CodexLive {
 
   start(): void {
     this.boot();
+    for (const acc of this.accs) this.watchAccountDirs(acc);
     this.timer = setInterval(() => this.safePoll(), this.opts.pollMs ?? 1_000);
     this.timer.unref?.();
+  }
+
+  /** 立即重新读取会话与元数据（/api/refresh 或监听事件）。 */
+  pollNow(): void {
+    for (const acc of this.accs) {
+      acc.metaDirty = true;
+      acc.recentDirty = true;
+      acc.index.invalidate();
+    }
+    this.safePoll();
   }
 
   /** 重建打开会话且不产生通知。同步且简短。 */
   boot(): void {
     this.opts.office.beginBoot();
     try {
-      for (const acc of this.accs) acc.index.scanAll();
+      for (const acc of this.accs) {
+        acc.meta = readCodexMetadata(acc.dir);
+        acc.metaAt = this.now();
+        acc.metaDirty = false;
+        acc.index.scanAll();
+      }
       this.poll(true);
       for (const acc of this.accs) if (!acc.usage) this.seedUsage(acc);
     } finally {
@@ -244,8 +276,10 @@ export class CodexSource implements AgentSource, CodexLive {
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
     if (this.kick) clearTimeout(this.kick);
+    if (this.changeTimer) clearTimeout(this.changeTimer);
     this.timer = null;
     this.kick = null;
+    this.changeTimer = null;
     for (const w of this.dirWatchers.values()) w.close();
     this.dirWatchers.clear();
     for (const t of this.threads.values()) this.unwatch(t);
@@ -299,6 +333,11 @@ export class CodexSource implements AgentSource, CodexLive {
     const now = (this.lastPollAt = this.now());
     const seen = new Set<string>();
     for (const acc of this.accs) {
+      if (boot || acc.metaDirty || now - acc.metaAt >= META_POLL_MS) {
+        acc.meta = readCodexMetadata(acc.dir);
+        acc.metaAt = now;
+        acc.metaDirty = false;
+      }
       const present = this.presentThreads(acc, now);
       for (const [threadId, via] of present) {
         const key = `${acc.id}:${threadId}`;
@@ -318,8 +357,9 @@ export class CodexSource implements AgentSource, CodexLive {
     for (const [key, t] of [...this.threads]) {
       if (seen.has(key)) continue;
       t.missingSince ??= now;
-      if (!boot && now - t.missingSince < CLOSE_AFTER_MISSING_MS) continue;
-      this.leave(t);
+      const deleted = this.isDeleted(t);
+      if (!boot && !deleted && now - t.missingSince < CLOSE_AFTER_MISSING_MS) continue;
+      this.leave(t, deleted ? 0 : undefined);
       this.unwatch(t);
       this.threads.delete(key);
     }
@@ -328,37 +368,56 @@ export class CodexSource implements AgentSource, CodexLive {
   }
 
   /**
-   * 账号中在场的 thread 及其原因：'lock'（锁年龄足够）、'recent'（没有 locks 目录：rollout
-   * 最近修改过）或 'hook'（最近的 hook 事件）。
+   * 账号中在场的 thread 及其原因：'lock'（当前打开的会话）、'recent'（最近 30 天修改过的
+   * rollout，与 WorkBuddy 侧边栏口径一致）或 'hook'（最近的 hook 事件）。
    */
   private presentThreads(acc: CodexAccount, now: number): Map<string, 'lock' | 'recent' | 'hook'> {
     const out = new Map<string, 'lock' | 'recent' | 'hook'>();
+    // 应用内归档/删除（state_<N>.threads.archived）或 rollout 移到 archived_sessions/：立即离场。
+    const deleted = new Set<string>(acc.index.archivedThreads());
+    for (const [id, meta] of acc.meta) if (meta.archived) deleted.add(id);
+    // 与 WorkBuddy 一致：最近 30 天的 rollout 全部进场，按真实 cwd 归房间、真实标题命名；
+    // 打开中的会话仍由 lock/hook 主导实时状态，历史会话静止为 idle。
+    if (acc.recentDirty || now - acc.recentAt >= 10_000) {
+      acc.recentAt = now;
+      acc.recentDirty = false;
+      acc.recent = new Map(acc.index.recentlyModified(CODEX_HISTORY_MS, { includeArchived: false }).map((r) => [r.threadId, r.mtimeMs]));
+    }
+    for (const [threadId, mtime] of acc.recent) {
+      if (deleted.has(threadId)) continue;
+      const t = this.threads.get(`${acc.id}:${threadId}`);
+      // 历史子智能体不摆成常驻小人（与 Claude Code / WorkBuddy 一致）。
+      if (t?.kind === 'sub') continue;
+      const last = Math.max(mtime, t?.lastWriteAt ?? 0);
+      if (now - last <= CODEX_HISTORY_MS) out.set(threadId, 'recent');
+    }
     acc.locks = readLocks(acc.dir);
     if (acc.locks) {
       this.watchDir(`${acc.dir}${sep}${LOCKS_DIR}`);
       for (const lock of acc.locks.values()) {
+        if (deleted.has(lock.threadId)) continue;
         const known = this.threads.get(`${acc.id}:${lock.threadId}`);
-        // 锁太新（维护？）：等一下（约 1 秒的轮询会再查）。已经在办公室中的
-        // 不需要再等。
+        // 锁太新（维护？）：等一下（约 1 秒的轮询会再查）。已经在办公室中的不需要再等。
         if (now - lock.createdAt < LOCK_SETTLE_MS && !known?.inOffice) continue;
+        // 崩溃遗留的旧锁不作为「打开会话」；其 30 天内的历史 rollout 已由 recent 分支进场。
+        if (now - lock.createdAt > STALE_LOCK_MS) continue;
         out.set(lock.threadId, 'lock');
-      }
-    } else {
-      if (now - acc.recentAt >= 10_000) {
-        acc.recentAt = now;
-        acc.recent = new Map(acc.index.recentlyModified(FALLBACK_RECENT_MS).map((r) => [r.threadId, r.mtimeMs]));
-      }
-      for (const [threadId, mtime] of acc.recent) {
-        const t = this.threads.get(`${acc.id}:${threadId}`);
-        const last = Math.max(mtime, t?.lastWriteAt ?? 0);
-        if (now - last <= FALLBACK_RECENT_MS) out.set(threadId, 'recent');
       }
     }
     for (const t of this.threads.values()) {
-      if (t.acc !== acc || out.has(t.threadId)) continue;
+      if (t.acc !== acc || out.has(t.threadId) || deleted.has(t.threadId)) continue;
       if (t.lastHookAt !== undefined && now - t.lastHookAt < HOOK_PRESENCE_MS) out.set(t.threadId, 'hook');
     }
     return out;
+  }
+
+  /** 已确认删除/归档（应用内归档、rollout 被删或移到 archived_sessions/）。 */
+  private isDeleted(t: ThreadTracker): boolean {
+    const meta = t.acc.meta.get(t.threadId);
+    if (meta?.archived) return true;
+    if (t.acc.index.archivedThreads().has(t.threadId)) return true;
+    if (t.rolloutPath && (!existsSync(t.rolloutPath) || isArchivedRolloutPath(t.rolloutPath))) return true;
+    return false;
   }
 
   private newTracker(acc: CodexAccount, threadId: string): ThreadTracker {
@@ -384,6 +443,12 @@ export class CodexSource implements AgentSource, CodexLive {
     this.pump(t, boot);
     this.reconcile(t, now, via);
     if (t.inOffice && t.kind === 'main') {
+      const meta = t.acc.meta.get(t.threadId);
+      // 与 WorkBuddy 一致：已进场会话的自定义名/自动标题与房间归属实时同步。
+      const name = this.displayNameOf(t, meta);
+      if (name) this.opts.office.updateDisplayName(t.key, name);
+      const cwd = this.cwdOf(t, meta);
+      if (cwd) this.opts.office.moveMain(t.key, cwd);
       this.quietCheck(t, now);
       this.opts.office.fillWorkingActivity(t.key);
     }
@@ -393,7 +458,7 @@ export class CodexSource implements AgentSource, CodexLive {
   private reconcile(t: ThreadTracker, now: number, via?: 'lock' | 'recent' | 'hook'): void {
     const want = this.wanted(t, now, via);
     if (!want) {
-      if (t.inOffice) this.leave(t);
+      if (t.inOffice) this.leave(t, this.isDeleted(t) ? 0 : undefined);
       return;
     }
     if (!t.inOffice) this.enter(t, now);
@@ -418,7 +483,7 @@ export class CodexSource implements AgentSource, CodexLive {
     }
     // 没有项目（会话已打开但还没有 prompt，只有锁）时主 agent 没有房间：等 rollout 或
     // hook 说明 cwd。这也会让子 agent 的锁保留到它的 rollout 说明它属于谁。
-    if (t.kind === 'main' && !this.cwdOf(t)) return false;
+    if (t.kind === 'main' && !this.cwdOf(t, t.acc.meta.get(t.threadId))) return false;
     if (t.kind === 'sub') {
       const parent = this.parentKey(t);
       if (!parent || !this.opts.office.has(parent) || this.opts.office.isSubDone(parent) || this.opts.office.get(parent)?.status === 'offline') return false;
@@ -434,15 +499,21 @@ export class CodexSource implements AgentSource, CodexLive {
     return direct;
   }
 
-  /** thread 的已知项目（session_meta 或 hook）。 */
-  private cwdOf(t: ThreadTracker): string | undefined {
-    return t.meta?.cwd ?? t.hookCwd;
+  /** thread 的已知项目（state_<N>.threads.cwd 为权威当前目录，其次 turn_context / session_meta / hook）。 */
+  private cwdOf(t: ThreadTracker, meta?: CodexThreadMeta): string | undefined {
+    return meta?.cwd ?? t.state.cwd ?? t.meta?.cwd ?? t.hookCwd;
+  }
+
+  /** 与 WorkBuddy 的 custom_title || title 对齐，上限 48。 */
+  private displayNameOf(t: ThreadTracker, meta?: CodexThreadMeta): string | undefined {
+    return codexDisplayName(meta, t.meta?.title, t.state.title);
   }
 
   private enter(t: ThreadTracker, now: number): void {
     const office = this.opts.office;
     if (t.kind === 'main') {
-      const cwd = this.cwdOf(t)!;
+      const meta = t.acc.meta.get(t.threadId);
+      const cwd = this.cwdOf(t, meta)!;
       office.addMain({
         id: t.key,
         provider: 'codex',
@@ -450,14 +521,15 @@ export class CodexSource implements AgentSource, CodexLive {
         sessionId: t.threadId,
         cwd,
         role: MAIN_ROLE,
+        displayName: this.displayNameOf(t, meta),
         startedAt: t.meta?.startedAt ?? t.state.firstAt ?? now,
         status: t.status,
         waitingFor: t.waitingFor,
       });
       t.inOffice = office.has(t.key);
       if (!t.inOffice) return;
-      // 在宽限期内重新打开：状态可能在它离开期间发生了变化。
-      office.setStatus(t.key, t.status, t.waitingFor);
+      // 在宽限期内重新打开：状态可能在它离开期间发生了变化；空闲起点取 transcript 的真实时刻。
+      office.setStatus(t.key, t.status, t.waitingFor, t.statusAt || undefined);
     } else {
       const parent = this.parentKey(t)!;
       const added = office.addSub({
@@ -480,14 +552,14 @@ export class CodexSource implements AgentSource, CodexLive {
     this.applySummary(t);
   }
 
-  /** 离开办公室：主 agent 结束；子 agent 交付（如果还没有交付）。 */
-  private leave(t: ThreadTracker): void {
+  /** 离开办公室：主 agent 结束；子 agent 交付（如果还没有交付）。graceMs=0 用于已确认删除。 */
+  private leave(t: ThreadTracker, graceMs?: number): void {
     if (!t.inOffice) return;
     const office = this.opts.office;
     if (t.kind === 'sub') {
       if (!t.subDone) office.completeSub(t.key);
       t.subDone = true;
-    } else office.closeMain(t.key);
+    } else office.closeMain(t.key, graceMs);
     t.inOffice = false;
   }
 
@@ -496,7 +568,7 @@ export class CodexSource implements AgentSource, CodexLive {
     if (!t.inOffice) return;
     const office = this.opts.office;
     if (t.kind === 'main') {
-      office.setStatus(t.key, t.status, t.waitingFor);
+      office.setStatus(t.key, t.status, t.waitingFor, t.statusAt || undefined);
       return;
     }
     if (t.kind !== 'sub') return;
@@ -520,6 +592,14 @@ export class CodexSource implements AgentSource, CodexLive {
     if (now >= t.nextResolveAt) {
       t.nextResolveAt = now + (boot ? 0 : 3_000);
       const path = t.acc.index.find(t.threadId);
+      if (path && isArchivedRolloutPath(path)) {
+        // 会话被归档：不要继续读取 archived_sessions 里的文件，让确认删除逻辑立即离场。
+        this.unwatch(t);
+        delete t.tail;
+        delete t.rolloutPath;
+        t.nextResolveAt = 0;
+        return;
+      }
       if (path && !samePath(path, t.tail?.path)) {
         this.load(t, path);
         return;
@@ -567,6 +647,7 @@ export class CodexSource implements AgentSource, CodexLive {
     t.tail = tail;
     t.rolloutPath = path;
     t.state = createCodexState(head.meta);
+    if (head.meta?.title) t.state.title = head.meta.title;
     if (head.title) t.state.title = head.title;
     t.backlog = [];
     for (let i = 0; i < 64; i++) {
@@ -722,8 +803,19 @@ export class CodexSource implements AgentSource, CodexLive {
   /** 账号用量（连同套餐）：取该账号各会话中最新的。 */
   private pushUsage(acc: CodexAccount, usage: AccountUsage, plan: string | undefined): void {
     if (acc.usage && usage.fetchedAt < acc.usage.fetchedAt) return;
-    acc.usage = usage;
-    this.opts.accounts.setUsage(acc.id, usage);
+    // 保留本地会话统计的 token 数字与 5 分钟刷新时间，避免被旧套餐窗口刷新覆盖或回退。
+    const cur = this.opts.accounts.usageView(acc.id).usage;
+    const tokens = cur?.tokens ?? usage.tokens;
+    const fetchedAt = Math.max(usage.fetchedAt, cur?.fetchedAt ?? 0);
+    const refreshedAt = Math.max(cur?.refreshedAt ?? 0, usage.refreshedAt ?? 0);
+    const merged = {
+      ...usage,
+      ...(tokens ? { tokens } : {}),
+      fetchedAt,
+      ...(refreshedAt ? { refreshedAt } : {}),
+    };
+    acc.usage = merged;
+    this.opts.accounts.setUsage(acc.id, merged);
     this.pushPlan(acc, plan);
   }
 
@@ -790,7 +882,9 @@ export class CodexSource implements AgentSource, CodexLive {
 
   applyHookEvent(account: string | undefined, input: Record<string, unknown>): boolean {
     try {
-      return this.hookEvent(account, input);
+      const ok = this.hookEvent(account, input);
+      if (ok) this.notifyChange();
+      return ok;
     } catch (err) {
       log.warnOnce(`codex-hook:${errMsg(err)}`, tr('Codex：已忽略 hook 事件（{0}）。', [errMsg(err)]));
       return false;
@@ -945,16 +1039,65 @@ export class CodexSource implements AgentSource, CodexLive {
 
   // ---------------------------------------------------------------- fs.watch（加速器）
 
+  /** 变化后防抖通知外部（用于触发用量统计刷新）。 */
+  private notifyChange(): void {
+    if (!this.opts.onChange || this.stopped || this.changeTimer) return;
+    this.changeTimer = setTimeout(() => {
+      this.changeTimer = null;
+      this.opts.onChange?.();
+    }, CHANGE_NOTIFY_MS);
+    this.changeTimer.unref?.();
+  }
+
+  /** 会话目录或元数据变化：作废缓存并安排快速轮询（约 150ms 防抖）。 */
+  private invalidateAccount(acc: CodexAccount, kind: 'sessions' | 'meta'): void {
+    if (kind === 'sessions') {
+      acc.recentDirty = true;
+      acc.index.invalidate();
+    }
+    acc.metaDirty = true;
+    this.schedule();
+    this.notifyChange();
+  }
+
+  /** 监听 CODEX_HOME 下与会话增删、标题/自定义名、归档、cwd 迁移相关的位置。 */
+  private watchAccountDirs(acc: CodexAccount): void {
+    const sessions = join(acc.dir, SESSIONS_DIR);
+    const archived = join(acc.dir, ARCHIVED_DIR);
+    // macOS/Windows 支持 recursive；不支持时退回逐层监听已知日期目录。
+    this.watchPath(sessions, () => this.invalidateAccount(acc, 'sessions'), true);
+    for (const dir of rolloutDirs(acc.dir)) {
+      if (dir !== archived) this.watchPath(dir, () => this.invalidateAccount(acc, 'sessions'));
+    }
+    this.watchPath(archived, () => this.invalidateAccount(acc, 'sessions'));
+    this.watchPath(join(acc.dir, LOCKS_DIR), () => this.invalidateAccount(acc, 'sessions'));
+    // state_<N>.sqlite(-wal)、session_index.jsonl：标题、自定义名、归档与当前 cwd。
+    this.watchPath(acc.dir, (filename) => {
+      if (!filename || /^state_\d+\.sqlite(-wal|-shm)?$/i.test(filename) || filename === 'session_index.jsonl') {
+        this.invalidateAccount(acc, 'meta');
+      }
+    });
+    // sqlite/codex.db(-wal)：local_thread_catalog 的 display_title / cwd。
+    this.watchPath(join(acc.dir, 'sqlite'), (filename) => {
+      if (!filename || /^codex\.db(-wal|-shm)?$/i.test(filename)) this.invalidateAccount(acc, 'meta');
+    });
+  }
+
   private watchDir(dir: string): void {
+    this.watchPath(dir, () => this.schedule());
+  }
+
+  private watchPath(dir: string, onChange: (filename: string | null) => void, recursive = false): void {
     if (!this.useWatch || this.dirWatchers.has(dir)) return;
     try {
-      const w = watch(dir, { persistent: false }, () => this.schedule());
+      const w = watch(dir, { persistent: false, recursive }, (_event, filename) => onChange(filename ? String(filename) : null));
       w.on('error', () => {
         w.close();
         this.dirWatchers.delete(dir);
       });
       this.dirWatchers.set(dir, w);
     } catch {
+      if (recursive) this.watchPath(dir, onChange, false);
       // 无支持：由轮询覆盖
     }
   }
@@ -963,7 +1106,10 @@ export class CodexSource implements AgentSource, CodexLive {
     if (!this.useWatch) return;
     this.unwatch(t);
     try {
-      const w = watch(path, { persistent: false }, () => this.schedule());
+      const w = watch(path, { persistent: false }, () => {
+        this.schedule();
+        this.notifyChange();
+      });
       w.on('error', () => w.close());
       t.watcher = w;
     } catch {

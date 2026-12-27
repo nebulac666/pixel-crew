@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 浏览器中的办公室状态：通过 SSE 接收服务器的快照/feed/通知
 // （URL 带 ?mock=1 时来自本地模拟器）并通知订阅者。
 // 备用源（时间回溯，ui/timelapse.ts）：pushReplay() 发布重建的快照，
@@ -191,6 +193,16 @@ export class OfficeStore {
     if (this.mock) return false;
     const res = await fetch('/api/updates/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     return res.ok;
+  }
+
+  /** 立即同步新增/删除的会话与房间名，并应用返回的最新快照。 */
+  async forceRefresh(): Promise<boolean> {
+    if (this.mock) return false;
+    const res = await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    if (!res.ok) return false;
+    const snap = (await res.json()) as OfficeSnapshot;
+    if (snap && Array.isArray(snap.agents)) this.applySnapshot(snap);
+    return true;
   }
 
   // ---------------------------------------------------------------- 时间回溯

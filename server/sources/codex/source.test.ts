@@ -1,5 +1,8 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // Codex 来源的集成测试：临时 CODEX_HOME（合成的 rollout 和 lock）、AccountsService 以及 Office。
-import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,8 +14,40 @@ import { Office } from '../../model/office';
 import { codexHome, R, SOURCES, threadId } from '../../test/codex-fixtures';
 import { MAX_LINE_BYTES } from '../tail';
 import { CodexSource, scanPrefix, STALE_LOCK_MS } from './source';
+import { codexDisplayName, CODEX_DISPLAY_NAME_MAX, readCodexMetadata } from './files';
 
 setQuiet(true);
+
+const require = createRequire(import.meta.url);
+const { DatabaseSync } = require('node:sqlite') as {
+  DatabaseSync: new (p: string) => { exec(sql: string): void; prepare(sql: string): { run(...args: unknown[]): void }; close(): void };
+};
+
+/** 写一个只读的 state_5.sqlite（与真实 Codex Desktop 的 threads 表同构）。 */
+function writeStateDb(dir: string, rows: Record<string, unknown>[]): void {
+  const db = new DatabaseSync(join(dir, 'state_5.sqlite'));
+  try {
+    db.exec('DROP TABLE IF EXISTS threads; CREATE TABLE threads (id TEXT PRIMARY KEY, name TEXT, title TEXT, cwd TEXT, archived INTEGER DEFAULT 0, archived_at INTEGER, thread_source TEXT)');
+    const insert = db.prepare('INSERT INTO threads (id, name, title, cwd, archived, archived_at, thread_source) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    for (const r of rows) {
+      insert.run(r.id, r.name ?? null, r.title ?? null, r.cwd ?? null, r.archived ?? 0, r.archived_at ?? null, r.thread_source ?? 'user');
+    }
+  } finally {
+    db.close();
+  }
+}
+
+function writeCatalogDb(dir: string, rows: Record<string, unknown>[]): void {
+  mkdirSync(join(dir, 'sqlite'), { recursive: true });
+  const db = new DatabaseSync(join(dir, 'sqlite', 'codex.db'));
+  try {
+    db.exec("CREATE TABLE local_thread_catalog (thread_id TEXT, display_title TEXT, cwd TEXT, source_kind TEXT, source_recency_at REAL)");
+    const insert = db.prepare('INSERT INTO local_thread_catalog (thread_id, display_title, cwd, source_kind, source_recency_at) VALUES (?, ?, ?, ?, ?)');
+    for (const r of rows) insert.run(r.thread_id, r.display_title, r.cwd ?? null, r.source_kind ?? 'vscode', r.source_recency_at ?? 1);
+  } finally {
+    db.close();
+  }
+}
 
 const T = threadId(1);
 const C = threadId(2);
@@ -24,7 +59,7 @@ afterEach(() => {
   cleanups = [];
 });
 
-function setup(opts: { names?: string[]; noLocks?: boolean; env?: (dirs: string[]) => NodeJS.ProcessEnv } = {}) {
+function setup(opts: { names?: string[]; noLocks?: boolean; env?: (dirs: string[]) => NodeJS.ProcessEnv; onChange?: () => void } = {}) {
   const homes = (opts.names ?? ['.codex']).map((n) => codexHome(n));
   const home = homes[0];
   cleanups.push(...homes.map((h) => h.cleanup));
@@ -44,7 +79,7 @@ function setup(opts: { names?: string[]; noLocks?: boolean; env?: (dirs: string[
   });
   late.office = office;
   const dirs = homes.map((h) => h.dir);
-  const source = new CodexSource({ accounts, office, dirs, env: opts.env?.(dirs) ?? {}, home: home.home, now, watch: false });
+  const source = new CodexSource({ accounts, office, dirs, env: opts.env?.(dirs) ?? {}, home: home.home, now, watch: false, onChange: opts.onChange });
   // 在删除文件夹之前停止（之后不会有任何已安排的循环运行）。
   cleanups.unshift(() => source.stop());
   const notices: Notice[] = [];
@@ -61,6 +96,11 @@ function setup(opts: { names?: string[]; noLocks?: boolean; env?: (dirs: string[
     now,
     poll() {
       source.poll();
+      office.tick();
+      notices.push(...office.commit().notices);
+    },
+    pollNow() {
+      source.pollNow();
       office.tick();
       notices.push(...office.commit().notices);
     },
@@ -117,14 +157,14 @@ describe('fonte do Codex: presença pelos locks', () => {
     expect(ctx.agent()?.status).toBe('idle');
     expect(ctx.agent()?.activity?.kind).toBe('done');
 
-    // 没有 lock：关闭（在宽限期之后）。
+    // 没有 lock：不再作为「打开会话」，但 30 天内的历史 rollout 仍以 idle 留在办公室。
     ctx.home.unlock(T);
     ctx.poll();
     expect(ctx.agent()?.status).toBe('idle');
     ctx.advance(2_000);
     ctx.poll();
-    expect(ctx.agent()?.status).toBe('offline');
-    expect(ctx.notices.some((n) => n.text.includes('encerrou'))).toBe(true);
+    expect(ctx.agent()?.status).toBe('idle');
+    expect(ctx.notices.some((n) => n.text.includes('encerrou'))).toBe(false);
   });
 
   it('hook de thread revertido troca o rollout aberto e o caminho do terminal na hora', () => {
@@ -225,7 +265,9 @@ describe('fonte do Codex: presença pelos locks', () => {
 
   it('lock rápido (manutenção) não vira sessão; o que persiste uns segundos, vira', () => {
     const ctx = setup();
-    ctx.home.rollout(T, [R.meta(T, { at: ctx.now() - 3_600_000 }), R.user(T, 't', 'u', 'antiga', ctx.now() - 3_600_000)], { mtime: ctx.now() - 3_600_000 });
+    // 放在 30 天历史窗口之外，单独验证锁的存活阈值。
+    const old = ctx.now() - 40 * 86_400_000;
+    ctx.home.rollout(T, [R.meta(T, { at: old }), R.user(T, 't', 'u', 'antiga', old)], { mtime: old });
     ctx.source.boot();
     ctx.home.lock(T, ctx.now());
     ctx.poll();
@@ -245,13 +287,13 @@ describe('fonte do Codex: presença pelos locks', () => {
     expect(ctx.agent()?.status).toBe('idle');
   });
 
-  it('lock velho de crash (rollout parado há mais de 8 h, sem hook) fica fora; escrita nova reabre', () => {
+  it('lock velho de crash não conta como aberto, mas 30 天内历史 rollout 仍进场；escrita nova reabre', () => {
     const ctx = setup();
     const old = ctx.now() - STALE_LOCK_MS - 3600_000;
     const path = ctx.home.rollout(T, [R.meta(T, { at: old }), R.taskStarted('t', old), R.user(T, 't', 'u', 'oi', old)], { mtime: old });
     ctx.home.lock(T, old);
     ctx.source.boot();
-    expect(ctx.agent()).toBeUndefined();
+    expect(ctx.agent()).toMatchObject({ status: 'idle' });
     ctx.advance(1_000);
     ctx.home.append(path, [R.taskStarted('t2', ctx.now()), R.user(T, 't2', 'u2', 'voltei', ctx.now())]);
     ctx.poll();
@@ -307,13 +349,34 @@ describe('fonte do Codex: presença pelos locks', () => {
     expect(ctx.agents()).toEqual([]);
   });
 
-  it('sem thread-writer-locks/: presença pelo rollout modificado nos últimos 30 min', () => {
+  it('sem thread-writer-locks/: presença pelo rollout modificado nos últimos 30 dias', () => {
     const ctx = setup({ noLocks: true });
-    const old = ctx.now() - 2 * 3600_000;
+    const old = ctx.now() - 40 * 86_400_000;
     ctx.home.rollout(T, [R.meta(T, { at: ctx.now() - 60_000 }), R.user(T, 't', 'u', 'recente', ctx.now() - 60_000)]);
     ctx.home.rollout(C, [R.meta(C, { at: old }), R.user(C, 't', 'u', 'velha', old)], { mtime: old });
     ctx.source.boot();
     expect(ctx.agents().map((a) => a.id)).toEqual([KEY]);
+  });
+
+  it('与 WorkBuddy 一致：最近 30 天的多个历史 rollout 全部进场，按 cwd 归房间、首条指令命名', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    ctx.home.rollout(T, [
+      R.meta(T, { at, cwd: '/projetos/loja' }),
+      R.user(T, 't1', 'u1', '历史任务一', at + 1),
+      R.taskComplete('t1', at + 2),
+    ], { mtime: at + 2 });
+    ctx.home.rollout(C, [
+      R.meta(C, { at, cwd: '/projetos/loja/quant' }),
+      R.user(C, 't2', 'u2', '历史任务二', at + 1),
+      R.taskComplete('t2', at + 2),
+    ], { mtime: at + 2 });
+    ctx.source.boot();
+    expect(ctx.agents().map((a) => [a.title, a.roomId, a.status]).sort()).toEqual([
+      ['历史任务一', '/projetos/loja', 'idle'],
+      ['历史任务二', '/projetos/loja/quant', 'idle'],
+    ].sort());
+    expect(ctx.office.commit().snapshot.rooms.map((r) => r.id).sort()).toEqual(['/projetos/loja', '/projetos/loja/quant']);
   });
 });
 
@@ -389,12 +452,12 @@ describe('fonte do Codex: uso do plano', () => {
     expect(ctx.accounts.list(new Map())[0].usage).toEqual({ source: 'codex', fetchedAt: ctx.now(), noQuota: true });
   });
 
-  it('conta sem sessão aberta: o uso do último rollout (com a idade dele)', () => {
+  it('conta sem sessão aberta: histórico recente entra como idle, uso do último rollout (com a idade dele)', () => {
     const ctx = setup();
     const at = ctx.now() - 2 * 3600_000;
     ctx.home.rollout(T, [R.meta(T, { at }), R.tokens({ input: 1, output: 1, at, rateLimits: { plan: 'plus' } })], { mtime: at });
     ctx.source.boot();
-    expect(ctx.agents()).toEqual([]);
+    expect(ctx.agents()).toMatchObject([{ id: KEY, status: 'idle' }]);
     expect(ctx.accounts.list(new Map())[0]).toMatchObject({ plan: 'Plus', usageStatus: 'stale', usage: { fetchedAt: at } });
   });
 
@@ -622,5 +685,111 @@ describe('scanPrefix do Codex', () => {
       warn.mockRestore();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('Codex 与 WorkBuddy 对齐：命名、增删、移动', () => {
+  it('读取 state_5.threads / session_index / catalog 的标题与归档态，并按 48 字截断', () => {
+    const ctx = setup({ noLocks: true });
+    writeStateDb(ctx.home.dir, [
+      { id: T, name: '股票量化', title: '我要做量化投资', cwd: '/projetos/quant', archived: 0 },
+      { id: C, name: null, title: '长'.repeat(100), cwd: '/projetos/old', archived: 1, archived_at: 1_700_000_000_000 },
+    ]);
+    writeFileSync(join(ctx.home.dir, 'session_index.jsonl'), [
+      JSON.stringify({ id: T, thread_name: '旧标题', updated_at: '2026-12-01T00:00:00Z' }),
+      JSON.stringify({ id: T, thread_name: '新标题', updated_at: '2026-12-02T00:00:00Z' }),
+    ].join('\n') + '\n');
+    writeCatalogDb(ctx.home.dir, [{ thread_id: T, display_title: '目录标题', cwd: '/projetos/from-catalog' }]);
+    const meta = readCodexMetadata(ctx.home.dir);
+    expect(meta.get(T)).toMatchObject({ customTitle: '股票量化', title: '新标题', cwd: '/projetos/quant', archived: false });
+    expect(meta.get(C)?.archived).toBe(true);
+    expect(codexDisplayName(meta.get(T), 'rollout 标题', '首条指令')).toBe('股票量化');
+    expect(codexDisplayName(meta.get(C))?.length).toBe(CODEX_DISPLAY_NAME_MAX);
+    expect(codexDisplayName(undefined, 'session_meta 标题', '首条指令')).toBe('session_meta 标题');
+    expect(codexDisplayName(undefined, undefined, '首条指令')).toBe('首条指令');
+  });
+
+  it('主会话用自定义名进场；改名与 cwd 迁移后实时 updateDisplayName / moveMain 并清理空房间', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/loja' }), R.user(T, 't1', 'u1', '首条指令', at + 1), R.taskComplete('t1', at + 2)], { mtime: at + 2 });
+    writeStateDb(ctx.home.dir, [{ id: T, name: '股票量化', title: '首条指令', cwd: '/projetos/loja' }]);
+    ctx.source.boot();
+    expect(ctx.agent()).toMatchObject({ name: '股票量化', roomId: '/projetos/loja' });
+
+    writeStateDb(ctx.home.dir, [{ id: T, name: '量化主线', title: '首条指令', cwd: '/projetos/loja/quant' }]);
+    ctx.pollNow();
+    expect(ctx.agent()).toMatchObject({ name: '量化主线', roomId: '/projetos/loja/quant' });
+    expect(ctx.office.commit().snapshot.rooms.map((r) => r.id)).toEqual(['/projetos/loja/quant']);
+  });
+
+  it('新 rollout 出现立即进场，无需等 10 秒历史缓存', () => {
+    const ctx = setup({ noLocks: true });
+    ctx.source.boot();
+    expect(ctx.agents()).toEqual([]);
+    const at = ctx.now();
+    ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/novo' }), R.user(T, 't', 'u', '新任务', at + 1), R.taskComplete('t', at + 2)]);
+    ctx.pollNow();
+    expect(ctx.agent()).toMatchObject({ name: '新任务', roomId: '/projetos/novo', status: 'idle' });
+  });
+
+  it('应用内归档（state_5.archived=1）立即 closeMain(id,0) 离场，不留离线幽灵', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/loja' }), R.user(T, 't', 'u', '旧任务', at + 1), R.taskComplete('t', at + 2)], { mtime: at + 2 });
+    writeStateDb(ctx.home.dir, [{ id: T, name: '自定义名', title: '旧任务', cwd: '/projetos/loja', archived: 0 }]);
+    ctx.source.boot();
+    expect(ctx.agent()).toMatchObject({ name: '自定义名' });
+
+    writeStateDb(ctx.home.dir, [{ id: T, name: '自定义名', title: '旧任务', cwd: '/projetos/loja', archived: 1, archived_at: ctx.now() }]);
+    ctx.pollNow();
+    expect(ctx.agent()).toBeUndefined();
+    expect(ctx.office.commit().snapshot.rooms).toEqual([]);
+  });
+
+  it('rollout 移到 archived_sessions/ 或删除时立即离场', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    const path = ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/loja' }), R.user(T, 't', 'u', '归档任务', at + 1), R.taskComplete('t', at + 2)], { mtime: at + 2 });
+    ctx.source.boot();
+    expect(ctx.agent()).toBeDefined();
+    mkdirSync(join(ctx.home.dir, 'archived_sessions'), { recursive: true });
+    renameSync(path, join(ctx.home.dir, 'archived_sessions', `rollout-2026-10-09T09-00-00-${T}.jsonl`));
+    ctx.pollNow();
+    expect(ctx.agent()).toBeUndefined();
+    expect(ctx.office.commit().snapshot.rooms).toEqual([]);
+
+    const path2 = ctx.home.rollout(C, [R.meta(C, { at, cwd: '/projetos/loja' }), R.user(C, 't', 'u', '删除任务', at + 1), R.taskComplete('t', at + 2)], { mtime: at + 2 });
+    ctx.pollNow();
+    expect(ctx.agent(`.codex:${C}`)).toBeDefined();
+    rmSync(path2);
+    ctx.pollNow();
+    expect(ctx.agent(`.codex:${C}`)).toBeUndefined();
+  });
+
+  it('rollout 移到其他日期目录且 cwd 改变时房间跟着迁移并清理旧房间', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    const path = ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/loja' }), R.user(T, 't', 'u', '任务', at + 1), R.taskComplete('t', at + 2)], { mtime: at + 2 });
+    ctx.source.boot();
+    expect(ctx.agent()?.roomId).toBe('/projetos/loja');
+    ctx.home.rollout(T, [R.meta(T, { at: at + 10_000, cwd: '/projetos/novo' }), R.user(T, 't', 'u', '任务', at + 11_000), R.taskComplete('t', at + 12_000)], { date: '2026/10/10', mtime: at + 12_000 });
+    rmSync(path);
+    ctx.pollNow();
+    expect(ctx.agent()?.roomId).toBe('/projetos/novo');
+    expect(ctx.office.commit().snapshot.rooms.map((r) => r.id)).toEqual(['/projetos/novo']);
+  });
+
+  it('thread_source=subagent 的历史 rollout 不误当主会话', () => {
+    const ctx = setup({ noLocks: true });
+    const at = ctx.now() - 2 * 86_400_000;
+    ctx.home.rollout(T, [R.meta(T, { at, cwd: '/projetos/loja' }), R.user(T, 't', 'u', '主线', at + 1), R.taskComplete('t', at + 2)], { mtime: at + 2 });
+    ctx.home.rollout(C, [
+      R.meta(C, { at, sessionId: T, cwd: '/projetos/loja', threadSource: 'subagent', source: SOURCES.sub(T) }),
+      R.user(C, 's', 'su', '子任务', at + 1),
+      R.taskComplete('s', at + 2),
+    ], { mtime: at + 2 });
+    ctx.source.boot();
+    expect(ctx.agents().map((a) => a.id)).toEqual([KEY]);
   });
 });

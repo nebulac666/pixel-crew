@@ -2,17 +2,23 @@
   "name": "officecrew",
   "version": "1.0.0",
   "private": true,
-  "description": "动画虚拟办公室，实时展示你的 Claude Code 代理正在做什么。",
+  "description": "Pixel Crew：把 WorkBuddy / Codex / Claude Code 等 7 款 AI 编程助手变成一间实时像素办公室，含统一 token 口径与每日看板。基于 OfficeCrew（Apache-2.0）改造。",
   "license": "Apache-2.0",
   "author": {
     "name": "musenli",
     "url": "https://github.com/musenli-agent"
   },
+  "contributors": [
+    {
+      "name": "nebulac666",
+      "url": "https://github.com/nebulac666"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/musenli-agent/officecrew.git"
+    "url": "git+https://github.com/nebulac666/pixel-crew.git"
   },
-  "homepage": "https://github.com/musenli-agent/officecrew#readme",
+  "homepage": "https://github.com/nebulac666/pixel-crew#readme",
   "desktopName": "officecrew",
   "type": "module",
   "main": "electron/main.cjs",
@@ -79,7 +85,7 @@
   "build": {
     "appId": "com.officecrew.desktop",
     "productName": "OfficeCrew",
-    "copyright": "Copyright © 2026 musenli",
+    "copyright": "Copyright © 2026 musenli; Pixel Crew modifications © 2026 nebulac666",
     "directories": {
       "output": "release"
     },

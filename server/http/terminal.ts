@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 终端（Server-Sent Events）位于 GET /api/agents/:id/terminal：会话的对话
 // （prompt、回复、工具与结果）由 sources/terminal.ts 从 JSONL transcript 重建。
 // 命名事件：init | append（`data` 是 shared/types.ts 中 TerminalMessage 的内容）。路由
@@ -24,8 +26,10 @@ import { tr } from '../../shared/i18n';
 
 /** 同时打开的终端数上限（每个都自行读取 transcript）。 */
 export const MAX_STREAMS = 8;
-/** 为 `init` 读取 transcript 末尾的多少内容。 */
-export const INIT_TAIL_BYTES = 4 * 1024 * 1024;
+/** 为 `init` 读取 transcript 末尾的多少内容。
+ * WorkBuddy 的 jsonl 含大量工具输出，单会话常达十几 MB；4 MiB 会把较早的真实用户消息截掉，
+ * 看起来像「消息被删了」。32 MiB 覆盖常见会话，`INIT_ENTRIES` 再限制最终条目数。 */
+export const INIT_TAIL_BYTES = 32 * 1024 * 1024;
 /** `init` 中发送的条目数（最新的那些）。 */
 export const INIT_ENTRIES = 500;
 export const POLL_MS = 400;

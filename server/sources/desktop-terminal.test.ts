@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // WorkBuddy / TRAE / 豆包 JSONL 以及 DeepSeek projcache 转成终端对话。
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,6 +33,26 @@ describe('createDesktopTerminalParser', () => {
         { type: 'message', role: 'system', content: [{ type: 'input_text', text: '忽略' }] },
       ]),
     ).toEqual(['user:你好', 'assistant:收到']);
+  });
+
+  it('WorkBuddy: 真实用户指令被 <system-reminder> 包裹时仍保留，不被提醒清理规则连包删掉', () => {
+    expect(
+      texts('workbuddy', [
+        {
+          type: 'message', role: 'user', id: 'u1', timestamp: 2,
+          content: [{ type: 'input_text', text: '<system-reminder data-role="user-context">\n<user_info>OS Version: darwin</user_info>\n<user_query>帮我改办公室</user_query>\n</system-reminder>' }],
+        },
+        {
+          type: 'message', role: 'user', id: 'u2', timestamp: 3,
+          content: [{ type: 'input_text', text: '<task-notification>\n<task-id>abc</task-id>\ncompleted\n</task-notification>' }],
+        },
+        {
+          type: 'message', role: 'user', id: 'u3', timestamp: 4,
+          content: [{ type: 'input_text', text: '<cb_summary>Summary of conversation</cb_summary>' }],
+        },
+        { type: 'message', role: 'assistant', id: 'a1', timestamp: 5, content: [{ type: 'output_text', text: '改好了' }] },
+      ]),
+    ).toEqual(['user:帮我改办公室', 'assistant:改好了']);
   });
 
   it('豆包: role + content 一行一条', () => {
@@ -186,6 +208,29 @@ describe('deepseekTerminalEntries', () => {
       expect(deepseekTerminalEntries(tmp.dir, SID)).toEqual([]);
     } finally {
       tmp.cleanup();
+    }
+  });
+});
+
+describe('WorkBuddy 真实指令与系统通知', () => {
+  it('system-reminder 包裹的 <user_query> 保留真实指令', () => {
+    const p = createDesktopTerminalParser('workbuddy');
+    const raw = '<system-reminder data-role="user-context">\n<current_time>...</current_time>\n</system-reminder>\n<user_query>把恢复UI回去吧</user_query>';
+    const out = p.push(JSON.stringify({ type: 'message', role: 'user', id: 'm1', timestamp: 1_800_000_000_000, content: raw }));
+    expect(out.map((e) => 'text' in e ? e.text : '')).toEqual(['把恢复UI回去吧']);
+  });
+
+  it('历史摘要里引用 <user_query> 也不当成真实消息', () => {
+    const p = createDesktopTerminalParser('workbuddy');
+    const raw = '<conversation_history_summary>\n用户说：if (/<user_query>[\\s\\S]*?<\\/user_query>/.test(raw)) return false;\n</conversation_history_summary>';
+    const out = p.push(JSON.stringify({ type: 'message', role: 'user', id: 'm2', timestamp: 1_800_000_000_000, content: raw }));
+    expect(out).toEqual([]);
+  });
+
+  it('任务通知与队友通知不进入用户消息', () => {
+    const p = createDesktopTerminalParser('workbuddy');
+    for (const raw of ['<task-notification>已完成</task-notification>', '<teammate-message>通知</teammate-message>']) {
+      expect(p.push(JSON.stringify({ type: 'message', role: 'user', id: 'm3', timestamp: 1_800_000_000_000, content: raw }))).toEqual([]);
     }
   });
 });

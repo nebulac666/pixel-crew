@@ -1,4 +1,6 @@
 #!/bin/zsh
+# Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+# Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 # 在完全没有 WorkBuddy 沙箱注入的环境下启动 OfficeCrew。
 # 背景：从 WorkBuddy 会话里启动的进程会继承 NODE_OPTIONS 的 node-language-shim、
 # CODEBUDDY_SANDBOX_BROKER_CAPABILITY 等变量。这些凭证是一次性的，跨天过期后
@@ -44,7 +46,7 @@ exec env -u NODE_OPTIONS \
   OFFICECREW_REMOTE_USER='' \
   OFFICECREW_REMOTE_ALLOW=none \
   OFFICECREW_WORLD=0 \
-  OFFICECREW_TERMINAL=0 \
+  OFFICECREW_TERMINAL=1 \
   OFFICECREW_MENSAGENS=0 \
   OFFICECREW_PTY=0 \
   OFFICECREW_UPDATE_CHECK=0 \

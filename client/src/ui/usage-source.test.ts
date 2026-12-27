@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AccountInfo } from '../../../shared/types';
 import { setLocale } from '../../../shared/i18n';
@@ -23,7 +25,7 @@ describe('cartão de uso de uma conta do Codex', () => {
     const noQuota = codex({ usage: { source: 'codex', noQuota: true, fetchedAt: 0 } });
     expect(cardState(noQuota)).toBe('noquota');
     expect(usageMessage(noQuota)).toEqual(['sem cota', 'sem cota']);
-    expect(codexUsageNote(noQuota, 3 * MIN)).toMatch(/^Na última leitura \(há 3 min\), a conta estava sem cota nem créditos .*Não é 0%/);
+    expect(codexUsageNote(noQuota, 3 * MIN)).toContain('verificado novamente a cada 5 minutos');
     expect(cardState(codex({ usage: { source: 'codex', fiveHour: win, fetchedAt: 0 } }))).toBe('ok');
     expect(cardState(codex({ usage: { source: 'codex', fiveHour: win, fetchedAt: 0 }, usageStatus: 'stale' }))).toBe('stale');
     expect(cardState(codex())).toBe('empty');
@@ -34,14 +36,14 @@ describe('cartão de uso de uma conta do Codex', () => {
     expect(showsUsageAge(codex({ usage: fresh }))).toBe(true);
     expect(showsUsageAge(codex({ usage: { source: 'codex', noQuota: true, fetchedAt: 0 } }))).toBe(true);
     expect(showsUsageAge(codex())).toBe(false);
-    expect(showsUsageAge({ usage: { ...fresh, source: 'statusline' }, usageStatus: 'ok' })).toBe(false);
+    expect(showsUsageAge({ usage: { ...fresh, source: 'statusline' }, usageStatus: 'ok' })).toBe(true);
     expect(showsUsageAge({ usage: { ...fresh, source: 'cache' }, usageStatus: 'stale' })).toBe(true);
-    expect(codexUsageNote(codex({ usage: fresh }), 12 * MIN)).toBe('O Codex só grava o uso enquanto alguma sessão roda: estes números são da última leitura (há 12 min).');
+    expect(codexUsageNote(codex({ usage: fresh }), 12 * MIN)).toBe('');
   });
 
   it('sem números: não há o que instalar; embaixo do nome, o plano (sem e-mail)', () => {
     expect(usageMessage(codex())).toEqual(['sem dados ainda', 'sem dados']);
-    expect(codexUsageNote(codex(), 0)).toBe('Não precisa instalar nada: os números chegam com a próxima sessão do Codex.');
+    expect(codexUsageNote(codex(), 0)).toBe('Sem instalação: verifica automaticamente a cada 5 minutos.');
     expect(usageSubtitle(codex())).toBe('plano Team');
     expect(usageSubtitle(codex({ plan: undefined }))).toBe('Codex');
     // Claude Code：与之前一样。

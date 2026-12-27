@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 帮助（"?"）：状态与图标说明、操作方式、办公区展示的内容、账号与用量，以及 Codex。
 import type { AgentStatus } from '../../../shared/types';
 import type { HelpSection } from './context';
@@ -60,13 +62,25 @@ const GITHUB_HELP: [string, string][] = [
 /** 办公区中的 Codex：与 Claude Code 的不同之处（`这样` 的片段渲染为代码）。 */
 const CODEX_HELP: string[] = [
   tr('在终端或应用中打开 Codex 项目，该项目就会成为一个房间；与同文件夹的 Claude Code 会话共用房间。'),
+  tr('与 WorkBuddy / Claude 一致：最近 30 天内修改过的会话都会占一个小人，按各自项目归房间并显示项目名、用自定义名或自动标题命名；打开中的会话实时更新状态，历史会话空闲在办公室里，改名、删除/归档与项目移动实时同步。子智能体的 token 与工作时长累加到调用它的主会话，交付后立即刷新。三端均按总量（本人 + 调用的子智能体）参与每日看板排名，顶栏按 30天 / 7天 / 当天显示 token 用量。办公室按 Codex、Claude、WorkBuddy 固定顺序排列，各来源内按项目顺序固定。'),
   tr('Codex 智能体的账号标识为空心（边框使用账号颜色），标签和详情中带有 CODEX 徽标。'),
   tr('{0} 未安装 hooks 时，办公室读取 Codex 会话文件：每个步骤会在完成后显示。', [CODEX_LIVE_HINT]),
   tr('在办公室审批：你在此回答或等待时间耗尽后，Codex 才会在终端显示审批请求。不支持“不再询问”和“中断”，拒绝时必须填写原因。'),
   tr('消息会加入会话队列，在 Codex 完成当前工作后作为下一条提示（最多约 10 秒）。Docker 模式需持续运行 `npm run codex:bridge`；Node 模式可直接使用。'),
   tr('Codex 的提问需在 Codex 中回答。'),
-  tr('用量来自 Codex 会话文件，无需安装额外组件，仅在会话运行时更新，所以卡片会显示数据时间（如“12 分钟前”）。“无额度”表示目前没有可用额度或余额。'),
+  tr('用量来自本机会话文件，无需安装额外组件，每 5 分钟自动刷新一次，右上角显示「多久前刷新」（如“5 分钟前”）。“无额度”表示目前没有可用额度或余额。'),
   tr('我的一天：Codex 统计 Token，但不记录费用。'),
+];
+
+/** 办公区中的 WorkBuddy：与 Claude Code / Codex 同样遵守状态、子智能体和活动规则。 */
+const WORKBUDDY_HELP: string[] = [
+  tr('WorkBuddy 侧边栏可见的会话（含自动化每组最新一次运行）各占一个小人，按空间归属房间；会话改名或自动化改名后，小人名字实时同步。'),
+  tr('状态与 Claude Code / Codex 一致：真实指令、推理或工具调用中为「工作中」；AskUserQuestion 等你在终端回答时为「需要你处理」；Bash 超过 10 秒无结果为「等待命令」；助手最终回复完成即为「空闲」，空闲时间从上次工作结束时间算起。'),
+  tr('子智能体像新同事一样进入同一个房间工作，交付结果后离开；与 Claude Code 一致，启动或重开时只让最近 90 秒内写入过、或仍卡在工具调用中的子智能体进场，历史已完成的子智能体不摆出来，只计入统计。'),
+  tr('活动消息、历史总用量 / 当天用量与工作时长均从本机只读会话文件解析，并累加该会话历史启动过的子智能体消耗（交付时立即刷新）；重启后自动回填历史，不会把近期消息删掉。调用过子智能体的小人，用量区显示总量，并分「本人」与「调用的子智能体」两栏显示各自的 token 与工作时长。'),
+  tr('顶栏 WorkBuddy 卡片显示积分余量（来自本机已登录桌面端只读查询，每 5 分钟刷新），并在 token 用量下方按 30天 / 7天 / 当天同列对齐显示积分消耗（直接写「XX分」，按请求时间从本机 session_usage 归到本地自然日）。'),
+  tr('顶栏「每日看板」按总量（本人 + 调用的子智能体）展示历史token、历史工作时间、今日token、今日工作时间四榜排名，前三名有冠亚季军标志；「今日摸鱼榜」列出今日 token 与工作时长均为 0 的小人。'),
+  tr('用 WorkBuddy 终端继续对话；OfficeCrew 只读展示，不向 WorkBuddy 发送消息。'),
 ];
 
 /** 等待结束（服务器用一条 ✅ 或 ❌ 活动标记）。 */
@@ -89,6 +103,7 @@ const SHORTCUTS: [string[], string][] = [
   [['L'], tr('打开或关闭当日回放')],
   [['P'], tr('跳转到下一个可在办公室处理的权限请求或问题')],
   [['M'], tr('我的一天：时间都去哪儿了（工作、等待你处理等）')],
+  [['B'], tr('每日看板：小人总量四榜排名与今日摸鱼榜')],
   [['O', '0'], tr('建筑全景')],
   [['Esc'], tr('先关闭终端搜索，再关闭终端，然后关闭详情面板并取消选择')],
   [['['], tr('显示或隐藏侧栏')],
@@ -163,6 +178,7 @@ export class HelpDialog {
         ),
         this.usageSection(),
         this.codexSection(),
+        this.workbuddySection(),
       ),
     );
     // 点击背景（内容之外）关闭。
@@ -272,6 +288,17 @@ export class HelpDialog {
       h('ul', { class: 'ui-help__list' }, ...CODEX_HELP.map((text) => h('li', {}, ...richText(text)))),
     );
     this.sections.set('codex', el);
+    return el;
+  }
+
+  /** 办公区中的 WorkBuddy（与 Codex 一节并列）。 */
+  private workbuddySection(): HTMLElement {
+    const el = h(
+      'section',
+      { class: 'ui-help__usage' },
+      h('h3', { text: 'WorkBuddy', tabIndex: -1 }),
+      h('ul', { class: 'ui-help__list' }, ...WORKBUDDY_HELP.map((text) => h('li', {}, ...richText(text)))),
+    );
     return el;
   }
 

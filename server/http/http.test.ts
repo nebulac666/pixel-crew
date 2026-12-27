@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +14,7 @@ import { tempDir } from '../test/fixtures';
 import { createApiHandler, type ApiDeps } from './app';
 import { createRequestGuard, hostAllowed, hostnameOf, isLoopbackHost, originAllowed, parseAllowedHosts } from './guard';
 import { Hub } from './sse';
-import { createStaticHandler, IMMUTABLE, REVALIDATE } from './static';
+import { createStaticHandler, IMMUTABLE, NO_STORE, REVALIDATE } from './static';
 
 setQuiet(true);
 
@@ -240,7 +242,7 @@ describe('API HTTP', () => {
     const page = await fetch(`${env.base}/sala/qualquer`);
     expect(page.status).toBe(200);
     expect(await page.text()).toContain('<title>OfficeCrew</title>');
-    expect(page.headers.get('cache-control')).toBe(REVALIDATE);
+    expect(page.headers.get('cache-control')).toBe(NO_STORE);
     expect(page.headers.get('x-frame-options')).toBe('DENY');
     const bundle = await fetch(`${env.base}/bundle/main-abc12345.js`);
     expect(bundle.headers.get('cache-control')).toBe(IMMUTABLE);

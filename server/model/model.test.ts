@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -444,6 +446,16 @@ describe('Office', () => {
     expect(snap.rooms).toEqual([]);
   });
 
+  it('closeMain com graça zero remove imediatamente o agente e a sala vazia', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: '/p/a', role: 'x', startedAt: now(), status: 'idle' });
+    office.addSub({ id: 's1:x', parentId: 'acc:1', sessionId: 's1', role: 'Explore', title: 'Mapear', background: false, startedAt: now() });
+    office.closeMain('acc:1', 0);
+    const snap = office.commit().snapshot;
+    expect(snap.agents).toEqual([]);
+    expect(snap.rooms).toEqual([]);
+  });
+
   it('saiu depois da graça e a sessão volta a ter atividade: a mesma pessoa reaparece', () => {
     const { office, advance, now } = makeOffice();
     office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: '/p/a', role: 'x', startedAt: now(), status: 'idle' });
@@ -854,5 +866,177 @@ describe('Office: personagem do projeto', () => {
     expect(names.character('/p/api')?.owner).toBe('s2');
     office.switchSession('acc:2', 's2b');
     expect(names.character('/p/api')?.owner).toBe('s2b');
+  });
+
+  it('displayName 用真实会话标题当小人名字，标题更新同步，空标题回退随机名', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/api', now()), provider: 'workbuddy', displayName: '量化基金团队组建与交易系统设计' });
+    expect(office.get('acc:1')!.name).toBe('量化基金团队组建与交易系统设计');
+    expect(office.commit().snapshot.agents[0].name).toBe('量化基金团队组建与交易系统设计');
+    office.addMain({ ...main('acc:1', 's1', '/p/api', now()), provider: 'workbuddy', displayName: '新标题：复盘' });
+    expect(office.get('acc:1')!.name).toBe('新标题：复盘');
+    // 标题为空时不改名字
+    office.addMain({ ...main('acc:1', 's1', '/p/api', now()), provider: 'workbuddy', displayName: '  ' });
+    expect(office.get('acc:1')!.name).toBe('新标题：复盘');
+    office.addMain({ ...main('acc:2', 's2', '/p/web', now()), displayName: '' });
+    expect(office.get('acc:2')!.name.length).toBeGreaterThan(0);
+    // Codex 从 applyTranscript 的 title 读会话名字
+    office.addMain({ ...main('.codex:t1', 't1', '/p/codex', now()), provider: 'codex', account: '.codex' });
+    office.applyTranscript('.codex:t1', { title: 'Codex 会话标题', tasks: [], stats: { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 } });
+    expect(office.get('.codex:t1')!.name).toBe('Codex 会话标题');
+  });
+
+  it('空闲时间取 transcript 中上一次工作结束时间，而不是轮询发现时刻', () => {
+    const { office, now } = makeOffice();
+    const lastWorkEnd = now() - 10 * 60_000;
+    office.addMain({ ...main('.workbuddy:s1', 's1', '/p/api', now()), provider: 'workbuddy', status: 'working' });
+    office.setStatus('.workbuddy:s1', 'idle', undefined, lastWorkEnd);
+    expect(office.get('.workbuddy:s1')!.statusSince).toBe(lastWorkEnd);
+    expect(office.get('.workbuddy:s1')!.lastWorkEndAt).toBe(lastWorkEnd);
+    // 未来或非法时刻不采信
+    office.setStatus('.workbuddy:s1', 'working');
+    office.setStatus('.workbuddy:s1', 'idle', undefined, now() + 60_000);
+    expect(office.get('.workbuddy:s1')!.statusSince).toBeGreaterThanOrEqual(now());
+  });
+
+  it('updateDisplayName 同步已进场会话标题，长标题不截断到 24 字，且不覆盖用户自定义角色名', () => {
+    const { office, now } = makeOffice();
+    const title = 'WorkBuddy 每日积分自动领取（WBIPC·macOS）';
+    expect(title.length).toBeGreaterThan(24);
+    office.addMain({ ...main('acc:1', 's1', '/p/api', now()), provider: 'workbuddy', displayName: title });
+    expect(office.get('acc:1')!.name).toBe(title);
+    office.updateDisplayName('acc:1', '会话自动命名后的新标题');
+    expect(office.get('acc:1')!.name).toBe('会话自动命名后的新标题');
+    office.updateDisplayName('acc:1', '   ');
+    expect(office.get('acc:1')!.name).toBe('会话自动命名后的新标题');
+    office.updateDisplayName('acc:missing', '不存在的小人');
+    office.setCharacter('acc:1', { name: '自选角色', seed: 3, parts: {} });
+    office.updateDisplayName('acc:1', '再次变化的标题');
+    expect(office.get('acc:1')!.name).toBe('自选角色');
+  });
+
+  it('按 at 升序维护 recent/history/feed；迟到旧消息不会顶掉新消息，也不重复', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/a', now()), provider: 'workbuddy' });
+    office.addActivity('acc:1', act('m3', now() + 3000, 'prompt'), true);
+    // 迟到补进历史的旧消息（current=false）不改变当前气泡
+    office.addActivity('acc:1', act('m2', now() + 2000, 'prompt'), false);
+    office.addActivity('acc:1', act('m1', now() + 1000, 'prompt'), false);
+    const a = office.get('acc:1')!;
+    expect(a.recent.map((x) => x.id)).toEqual(['m1', 'm2', 'm3']);
+    expect(office.detail('acc:1')!.history.map((x) => x.id)).toEqual(['m1', 'm2', 'm3']);
+    expect(a.activity?.id).toBe('m3');
+    expect(office.recentFeed(10).map((f) => f.id)).toEqual(['m1', 'm2', 'm3']);
+    // 重复写入（含真 activity id 相同）不会重复进历史或 feed
+    office.addActivity('acc:1', act('m2', now() + 2000, 'prompt'), true);
+    expect(office.detail('acc:1')!.history).toHaveLength(3);
+    expect(office.recentFeed(10)).toHaveLength(3);
+  });
+
+  it('RECENT_LIMIT 裁剪按 at 保留最新消息；即使被裁掉也能靠完整历史去重', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/a', now()), provider: 'workbuddy' });
+    const base = now();
+    for (let i = 0; i < 35; i++) office.addActivity('acc:1', act(`m${i}`, base + i * 1000), true);
+    // 迟到的旧消息：不能把最新的 m34 顶出 recent
+    office.addActivity('acc:1', act('late', base - 10_000), false);
+    const recent = office.get('acc:1')!.recent;
+    expect(recent[recent.length - 1].id).toBe('m34');
+    expect(recent.some((x) => x.id === 'late')).toBe(false);
+    expect(office.detail('acc:1')!.history.some((x) => x.id === 'late')).toBe(true);
+    // m0 已被 recent 裁掉，但重复写入仍被 history 拦截，不会进 feed
+    const feedBefore = office.recentFeed(100).length;
+    office.addActivity('acc:1', act('m0', base), true);
+    expect(office.recentFeed(100)).toHaveLength(feedBefore);
+    expect(office.detail('acc:1')!.history.filter((x) => x.id === 'm0')).toHaveLength(1);
+  });
+
+  it('synthDone 不误吞较早的真实 done；连续轮次的合成 done 不互相替换', () => {
+    const { office, advance, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/a', now()), status: 'idle' });
+    office.addActivity('acc:1', act('p1', now(), 'prompt'), true);
+    advance(30_000);
+    office.setStatus('acc:1', 'working');
+    advance(30_000);
+    office.setStatus('acc:1', 'idle');
+    const synth = office.get('acc:1')!.activity!;
+    expect(synth.kind).toBe('done');
+    // 90 秒之前的真实 done 属于更早的一轮，不应被 60 秒窗口替换掉。
+    office.addActivity('acc:1', { ...act('real-old', now() - 90_000, 'done'), text: '旧轮次已完成' }, false);
+    const h = office.detail('acc:1')!.history;
+    expect(h.some((x) => x.id === 'real-old')).toBe(true);
+    expect(h.some((x) => x.id === synth.id)).toBe(true);
+    // 下一轮开始后旧合成标记失效：紧随其后的真实 done 应作为新消息保留，而不是替换旧合成项。
+    advance(1_000);
+    office.setStatus('acc:1', 'working');
+    advance(1_000);
+    office.setStatus('acc:1', 'idle');
+    office.addActivity('acc:1', { ...act('real-new', now(), 'done'), text: '新轮次已完成' }, true);
+    const doneIds = office.detail('acc:1')!.history.filter((x) => x.kind === 'done').map((x) => x.id);
+    expect(doneIds).toEqual(expect.arrayContaining(['real-old', 'real-new', synth.id]));
+    expect(office.get('acc:1')!.activity?.id).toBe('real-new');
+  });
+
+  it('WorkBuddy agent 的 working -> idle 不合成占位“已完成”，真实消息不被挤掉', () => {
+    const { office, advance, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/a', now()), provider: 'workbuddy', status: 'idle' });
+    for (let i = 0; i < 10; i++) {
+      office.setStatus('acc:1', 'working');
+      office.addActivity('acc:1', act(`真实消息${i}`, now(), 'prompt'), true);
+      advance(1_000);
+      office.setStatus('acc:1', 'idle');
+      advance(1_000);
+    }
+    const a = office.get('acc:1')!;
+    expect(a.recent.map((x) => x.id)).toEqual(Array.from({ length: 10 }, (_, i) => `真实消息${i}`));
+    expect(a.recent.every((x) => x.kind === 'prompt')).toBe(true);
+  });
+
+  it('mergeHistory 对 older 自身去重并保持按 at 升序', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/p/a', now()), status: 'idle' });
+    office.addActivity('acc:1', act('cur', now(), 'prompt'), true);
+    office.mergeHistory('acc:1', [act('old1', 10), act('old1', 10), act('old2', 20)]);
+    expect(office.detail('acc:1')!.history.map((x) => x.id)).toEqual(['old1', 'old2', 'cur']);
+  });
+
+  it('moveMain 把会话拖入项目后迁到新房间并清理空掉的旧房间', () => {
+    const { office, now } = makeOffice();
+    office.addMain({ ...main('acc:1', 's1', '/Users/a/WorkBuddy/2026-12-27-11-26-19', now()), provider: 'workbuddy', status: 'idle' });
+    office.addMain({ ...main('acc:2', 's2', '/p/project', now()), provider: 'workbuddy', status: 'idle' });
+    expect(office.commit().snapshot.rooms.map((r) => r.id).sort()).toEqual(
+      ['/Users/a/WorkBuddy/2026-12-27-11-26-19', '/p/project'].sort(),
+    );
+    office.moveMain('acc:1', '/p/project');
+    expect(office.get('acc:1')!.roomId).toBe('/p/project');
+    expect(office.commit().snapshot.rooms.map((r) => r.id)).toEqual(['/p/project']);
+    // 同一房间重复调用不产生额外快照变更
+    office.moveMain('acc:1', '/p/project');
+    expect(office.commit().changed).toBe(false);
+  });
+
+  it('房间按 Codex → Claude → WorkBuddy 固定顺序排列，同来源内按项目顺序', () => {
+    let clock = 2_000_000;
+    const office = new Office({
+      names: new NameStore(null),
+      version: 't',
+      startedAt: clock,
+      accounts: () => [],
+      sources: () => [],
+      accountName: () => undefined,
+      roomOrder: (id) => ({ '/cx/b': 1, '/cx/a': 0, '/wb/z': 1, '/wb/y': 0 })[id],
+      now: () => clock,
+    });
+    // 故意按相反顺序进场
+    office.addMain({ ...main('wb:1', 'w1', '/wb/z', clock), provider: 'workbuddy', status: 'idle' });
+    office.addMain({ ...main('wb:2', 'w2', '/wb/y', clock), provider: 'workbuddy', status: 'idle' });
+    office.addMain({ ...main('cl:1', 'c1', '/cl/one', clock), provider: 'claude', status: 'idle' });
+    office.addMain({ ...main('cx:2', 'x2', '/cx/b', clock), provider: 'codex', status: 'idle' });
+    office.addMain({ ...main('cx:1', 'x1', '/cx/a', clock), provider: 'codex', status: 'idle' });
+    const rooms = office.commit().snapshot.rooms;
+    expect(rooms.map((r) => r.id)).toEqual(['/cx/a', '/cx/b', '/cl/one', '/wb/y', '/wb/z']);
+    expect(rooms.map((r) => r.slot)).toEqual([0, 1, 2, 3, 4]);
+    // 重新 commit 顺序不变
+    expect(office.commit().snapshot.rooms.map((r) => r.id)).toEqual(['/cx/a', '/cx/b', '/cl/one', '/wb/y', '/wb/z']);
   });
 });

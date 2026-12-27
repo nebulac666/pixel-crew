@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // OfficeCrew 服务端：观察所有账号下打开的 Claude Code 会话，
 // 维护办公室模型并通过 SSE 推送。无运行时依赖。
 //   npm run dev    -> tsx server/index.ts --dev（Vite 以 middleware 模式运行，HMR 走同一服务器）
@@ -34,8 +36,19 @@ import { createMessageRoutes } from './messages/http';
 import { MessageRegistry } from './messages/registry';
 import type { CodexLive } from './sources/codex/live';
 import { ClaudeWatcher } from './sources/watcher';
+import { ClaudeHistorySource } from './sources/claude/history';
 import { discoverCodexDirs } from './sources/codex/accounts';
+import { codexRoomNames } from './sources/codex/files';
 import { CodexHistory } from './sources/codex/history';
+import { WorkBuddyHistory } from './sources/workbuddy/history';
+import { WorkBuddyLive } from './sources/workbuddy/live';
+import { WorkBuddyCredits } from './sources/workbuddy/credits';
+import { watchWorkBuddyDb } from './sources/workbuddy/db-watch';
+import { workBuddyDbPath, workBuddyRoomNames, workBuddyRoomOrder } from './sources/workbuddy-room-names';
+import { defaultDesktopUsageDirs, invalidateDesktopUsageCache, watchDesktopUsage } from './sources/desktop-usage';
+import { invalidateUsageCache, TokenUsagePoller } from './sources/token-usage';
+import { applyUsageToSnapshot, collectUsage } from './sources/usage-aggregate';
+import type { AgentStats, AgentUsage } from '../shared/types';
 import { LOCAL_ACCOUNTS, LocalDesktopSource } from './sources/local-desktop';
 import { currentHost } from './host/host';
 import { discoverDesktopDirs } from './sources/desktop-dirs';
@@ -124,6 +137,7 @@ const accounts = new AccountsService({
 const office = new Office({
   names,
   roomAlias: (path) => roomAliases.get(path),
+  roomOrder: (id) => roomRanks.get(id),
   version: config.version,
   // dev 模式下 Vite 直接从源码提供客户端：没有可比较的 build。
   build: config.dev ? undefined : createBuildReader(config.rootDir),
@@ -138,14 +152,78 @@ const office = new Office({
   updates: () => updates.status(),
   world: () => world?.meta() ?? { enabled: false, configured: false, state: 'off' },
 });
-// agent 数据源，每个工具一个（sources/source.ts）：Claude Code 的，以及排在它之后的 Codex 的（存在 Codex
-// 目录时；OFFICECREW_CODEX=0 关闭），它的历史记录放在下面的 HistorySet 里，账号由它自己
-// 注册（accounts.setProviderAccounts）。`codex` 还接收 Codex hooks 的事件（CodexLive）。
-const claude = new ClaudeWatcher({ accounts, office, inDocker: config.inDocker });
-const agents = new SourceSet([claude]);
+
+// WorkBuddy / Codex 的房间显示名来自各自的项目/空间表（spaces.name、projects.name），真实 cwd 不变。
+// 用户手动重命名（rooms.json 的 aliases）始终优先；这里只更新 defaults 与固定顺序。
+const appliedRoomNames = new Map<string, string>();
+const roomRanks = new Map<string, number>();
+async function refreshWorkBuddyRoomNames(): Promise<void> {
+  let changed = false;
+  const root = discoverWorkbuddyDir(config.toolEnv, config.home);
+  if (root) {
+    const db = workBuddyDbPath(root);
+    const names = await workBuddyRoomNames(db);
+    const orders = await workBuddyRoomOrder(db);
+    for (const [path, name] of names) {
+      if (appliedRoomNames.get(path) === name) continue;
+      appliedRoomNames.set(path, name);
+      roomAliases.setDefault(path, name);
+      changed = true;
+    }
+    for (const [path, order] of orders) {
+      if (roomRanks.get(path) === order) continue;
+      roomRanks.set(path, order);
+      changed = true;
+    }
+  }
+  if (codexDirs.length) {
+    for (const dir of codexDirs) {
+      for (const [path, { name, position }] of codexRoomNames(dir)) {
+        if (appliedRoomNames.get(path) !== name) {
+          appliedRoomNames.set(path, name);
+          roomAliases.setDefault(path, name);
+          changed = true;
+        }
+        if (roomRanks.get(path) !== position) {
+          roomRanks.set(path, position);
+          changed = true;
+        }
+      }
+    }
+  }
+  for (const [path, rank] of claudeHistory.roomRanks()) {
+    if (roomRanks.get(path) !== rank) {
+      roomRanks.set(path, rank);
+      changed = true;
+    }
+  }
+  // 其余来源（Cursor / TRAE CN / 豆包 / DeepSeek）按各自固定分层顺序补齐房间排序。
+  for (const src of late.agents?.all() ?? []) {
+    for (const [path, rank] of src.roomRanks?.() ?? []) {
+      if (roomRanks.get(path) !== rank) {
+        roomRanks.set(path, rank);
+        changed = true;
+      }
+    }
+  }
+  if (changed) late.office?.refreshRoomNames();
+}
+// agent 数据源，每个工具一个（sources/source.ts）：Claude Code 的实时来源与 30 天历史来源，
+// 以及排在它之后的 Codex 的（存在 Codex 目录时；OFFICECREW_CODEX=0 关闭），
+// 它的历史记录放在下面的 HistorySet 里，账号由它自己注册（accounts.setProviderAccounts）。
+// `codex` 还接收 Codex hooks 的事件（CodexLive）。
+const claude = new ClaudeWatcher({ accounts, office, inDocker: config.inDocker, onChange: () => scheduleUsageRefresh() });
+const claudeHistory = new ClaudeHistorySource({ accounts, office, dirs: config.claudeDirs, onChange: () => scheduleUsageRefresh() });
+const agents = new SourceSet([claude, claudeHistory]);
 const codexDirs = config.codex ? discoverCodexDirs(config.toolEnv, config.home) : [];
-const codex = codexDirs.length ? new CodexSource({ accounts, office, dirs: codexDirs, env: config.toolEnv, home: config.home }) : undefined;
+const codex = codexDirs.length
+  ? new CodexSource({ accounts, office, dirs: codexDirs, env: config.toolEnv, home: config.home, onChange: () => scheduleUsageRefresh() })
+  : undefined;
 if (codex) agents.add(codex);
+void refreshWorkBuddyRoomNames();
+// 与会话轮询同样的 5 秒节奏：新建空间/会话、改标题后房间名立即跟着刷新。
+const roomNamesTimer = setInterval(() => void refreshWorkBuddyRoomNames(), 5_000);
+roomNamesTimer.unref();
 const addLocalDesktop = (
   provider: 'workbuddy' | 'trae' | 'doubao',
   desktopDir: string | undefined,
@@ -166,15 +244,15 @@ const addLocalDesktop = (
       short: entries[i].detected.short,
       color: entries[i].detected.color,
     });
-    agents.add(new LocalDesktopSource(provider, desktopDir, accounts, office, workspaceStorage, traeEvents, { skipRegister: true, account: meta(0) }));
-    agents.add(new LocalDesktopSource(provider, cliDir, accounts, office, undefined, undefined, { skipRegister: true, account: meta(1) }));
+    agents.add(new LocalDesktopSource(provider, desktopDir, accounts, office, workspaceStorage, traeEvents, { skipRegister: true, account: meta(0), onChange: () => scheduleUsageRefresh() }));
+    agents.add(new LocalDesktopSource(provider, cliDir, accounts, office, undefined, undefined, { skipRegister: true, account: meta(1), onChange: () => scheduleUsageRefresh() }));
     return;
   }
   if (desktopDir) {
-    agents.add(new LocalDesktopSource(provider, desktopDir, accounts, office, workspaceStorage, traeEvents));
+    agents.add(new LocalDesktopSource(provider, desktopDir, accounts, office, workspaceStorage, traeEvents, { onChange: () => scheduleUsageRefresh() }));
     return;
   }
-  agents.add(new LocalDesktopSource(provider, cliDir!, accounts, office, undefined, undefined, { account: CLI_ACCOUNTS[provider] }));
+  agents.add(new LocalDesktopSource(provider, cliDir!, accounts, office, undefined, undefined, { account: CLI_ACCOUNTS[provider], onChange: () => scheduleUsageRefresh() }));
 };
 const workbuddyDir = !config.inDocker ? discoverWorkbuddyDir(config.toolEnv, config.home) : undefined;
 const workbuddyCliDir = !config.inDocker ? discoverDesktopCliDir('workbuddy', config.toolEnv, config.home, workbuddyDir) : undefined;
@@ -189,7 +267,7 @@ if (deepseekDir) {
   agents.add(new LocalDesktopSource('deepseek', deepseekDir, accounts, office));
 }
 const cursorDir = !config.inDocker ? discoverCursorDir(config.toolEnv, config.home) : undefined;
-const cursor = cursorDir ? new CursorSource(cursorDir, accounts, office, config.home) : undefined;
+const cursor = cursorDir ? new CursorSource(cursorDir, accounts, office, config.home, () => scheduleUsageRefresh()) : undefined;
 if (cursor) agents.add(cursor);
 // Codex hooks 的事件（POST /api/codex/events，mod/officecrew-codex/hook.mjs）：送入实时的 Codex 数据源
 // （CodexLive）；没有它时（没有 Codex 目录或 OFFICECREW_CODEX=0），该路由返回 {ok: false}。
@@ -200,6 +278,39 @@ late.agents = agents;
 const hub = new Hub(office, {
   canAnswer: (req) => (isRemoteRequest(req) ? !!config.remote?.allow.has('permissions') : isLoopbackHost(req.headers.host)),
 });
+// WorkBuddy 新增/删除会话会立刻写 workbuddy.db：监听变化即时同步房间名、会话集合与 SSE 快照，
+// 不必等 5 秒轮询；监听失败时不影响原有轮询。
+if (workbuddyDir) {
+  let syncing = false;
+  const stopWorkBuddyWatch = watchWorkBuddyDb(join(workbuddyDir, 'workbuddy.db'), () => {
+    if (syncing) return;
+    syncing = true;
+    void (async () => {
+      try {
+        await refreshWorkBuddyRoomNames();
+        await agents.refresh();
+        hub.flush();
+        scheduleUsageRefresh();
+      } finally {
+        syncing = false;
+      }
+    })();
+  });
+  process.on('exit', stopWorkBuddyWatch);
+}
+// 与 WorkBuddy / Codex / Claude 一致：TRAE CN / 豆包 / DeepSeek / Cursor 的会话或元数据变化
+// 立即同步办公室集合与用量，不必等 5 秒轮询或 5 分钟用量周期。
+const desktopUsageDirs = defaultDesktopUsageDirs(process.env, config.home);
+const stopDesktopWatch = watchDesktopUsage(desktopUsageDirs, () => {
+  void (async () => {
+    try {
+      await agents.refresh();
+      hub.flush();
+      scheduleUsageRefresh();
+    } catch { /* 忽略瞬时读失败的监听事件 */ }
+  })();
+});
+process.on('exit', stopDesktopWatch);
 // “我的一天”：每秒采样一次办公室并持久化到 <dataDir>/stats/（见 history/daystats.ts）。
 const stats = new DayStatsService({ dir: join(config.dataDir, 'stats'), snapshot: () => hub.current() });
 stats.load();
@@ -254,6 +365,65 @@ const history = config.terminal
   ? new HistorySet([new SessionHistory({ accounts: () => accounts.entries(), openAgentOf: (acc, sid) => openMainAgent(office.list(), acc, sid) })])
   : undefined;
 if (history && codex) history.add(new CodexHistory({ accounts: () => accounts.entriesOf('codex'), openAgentOf: (acc, sid) => openMainAgent(office.list(), acc, sid) }));
+if (history && workbuddyDir) history.add(new WorkBuddyHistory({ accounts: () => accounts.entriesOf('workbuddy'), openAgentOf: (acc, sid) => openMainAgent(office.list(), acc, sid) }));
+if (workbuddyDir) new WorkBuddyLive({ office, accounts: () => accounts.entriesOf('workbuddy'), onChange: () => scheduleUsageRefresh() }).start();
+if (workbuddyDir) new WorkBuddyCredits(accounts).start();
+const tokenPoller = new TokenUsagePoller(accounts);
+tokenPoller.start();
+// 按会话与房间汇总历史总 / 当天 token（与账号级共用 5 分钟只读扫描缓存）。
+// 房间按真实 cwd 汇总该工作空间下全部历史会话（含已删除/归档），不只看当前在场小人。
+let sessionUsage = new Map<string, AgentUsage>();
+let roomUsage = new Map<string, AgentUsage>();
+let sessionStats = new Map<string, AgentStats>();
+let subSessionUsage = new Map<string, AgentUsage>();
+hub.setDecorator((snap) => applyUsageToSnapshot(snap, sessionUsage, roomUsage, sessionStats, subSessionUsage));
+let usageBusy = false;
+let usagePending = false;
+let usageDebounce: ReturnType<typeof setTimeout> | undefined;
+let lastUsageTriggerAt = 0;
+const USAGE_DEBOUNCE_MS = 1_500;
+/** WorkBuddy DB 与 Codex rollout/元数据变化时防抖刷新用量（持续写入也不会反复全量扫描）。 */
+function scheduleUsageRefresh(): void {
+  if (usageDebounce) return;
+  const wait = lastUsageTriggerAt
+    ? Math.max(USAGE_DEBOUNCE_MS, lastUsageTriggerAt + USAGE_DEBOUNCE_MS - Date.now())
+    : USAGE_DEBOUNCE_MS;
+  usageDebounce = setTimeout(() => {
+    usageDebounce = undefined;
+    lastUsageTriggerAt = Date.now();
+    void refreshSessionUsage();
+  }, wait);
+  usageDebounce.unref?.();
+}
+const refreshSessionUsage = async (): Promise<void> => {
+  if (usageBusy) {
+    usagePending = true;
+    return;
+  }
+  usageBusy = true;
+  try {
+    do {
+      usagePending = false;
+      invalidateUsageCache();
+      invalidateDesktopUsageCache();
+      // 账号级与会话级共用同一次扫描：先刷新账号用量，collectUsage 直接命中缓存。
+      await tokenPoller.refresh();
+      const all = await collectUsage();
+      sessionUsage = all.sessions;
+      roomUsage = all.rooms;
+      sessionStats = all.stats;
+      subSessionUsage = all.subSessions;
+      hub.flush(true);
+    } while (usagePending);
+  } catch (err) {
+    log.warnOnce(`session-usage:${errMsg(err)}`, tr('会话用量统计失败（{0}）。', [errMsg(err)]));
+  } finally {
+    usageBusy = false;
+  }
+};
+void refreshSessionUsage();
+const sessionUsageTimer = setInterval(() => void refreshSessionUsage(), 5 * 60_000);
+sessionUsageTimer.unref?.();
 if (history && cursorDir) {
   history.add(
     new CursorHistory({
@@ -408,6 +578,14 @@ const ticker = setInterval(() => {
 }, 250);
 
 const api = createApiHandler({
+  // 手动刷新办公室：立即同步房间名与所有会话来源（新增/删除会话、跨端删除未同步时），
+  // 并直接推送最新快照给所有已打开的页面。
+  refresh: async () => {
+    await refreshWorkBuddyRoomNames();
+    await agents.refresh();
+    await refreshSessionUsage();
+    return hub.flush();
+  },
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
     if (!path) return undefined;
@@ -634,6 +812,9 @@ function shutdown(signal: string): void {
   shuttingDown = true;
   log.info(tr('正在关闭（{0}）…', [signal]));
   clearInterval(ticker);
+  clearInterval(sessionUsageTimer);
+  if (usageDebounce) clearTimeout(usageDebounce);
+  tokenPoller.stop();
   stats.stop();
   agents.stop();
   accounts.stop();

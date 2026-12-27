@@ -1,3 +1,5 @@
+> **上游原始文档（已过时）**：本文件来自 OfficeCrew 1.0.0，功能说明与安装地址以仓库根目录的 README.md 为准。
+
 <p align="center">
   <img src="client/public/assets/brand/logo-mark@4x.png" width="96" alt="Logo de OfficeCrew : un petit immeuble en pixel art" />
 </p>

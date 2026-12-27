@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 详情抽屉（右侧）：选中的 agent 或房间。Codex 的 agent：显示「Codex」徽标、它自己的文案（在哪里
 // 回答、终端、用批准策略取代权限模式、没有成本）以及 Codex hooks 的提示。
 import type { Activity, AgentInfo, FeedItem, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
@@ -16,7 +18,6 @@ import {
   formatTokens,
   formatUSD,
   permissionLabel,
-  plural,
   prettyModel,
   relativeTime,
   shortPath,
@@ -49,6 +50,7 @@ import { TERMINAL_UNAVAILABLE_HINT, type TerminalControl } from './terminal';
 import { Movable } from './movable';
 import type { PtyControl } from './pty';
 import { richText } from './usage';
+import { createUsageMeta, updateUsageMeta } from './usage-meta';
 import {
   createAccountChip,
   createProgress,
@@ -264,6 +266,7 @@ class AgentView {
   private timelineShown = TIMELINE_STEP;
   private stats: KvList<StatKey>;
   private social: SocialSection;
+  private usage: HTMLElement;
   readonly character: CharacterEditor;
   private sessionValue: HTMLElement;
   private linesPlus: HTMLElement;
@@ -377,6 +380,7 @@ class AgentView {
     this.msgSec.el.classList.add('ui-sec--msg');
     this.social = new SocialSection(ctx);
     this.perm = new PermissionCard(ctx);
+    this.usage = createUsageMeta();
 
     this.tasksBar = createProgress(tr('任务进度'));
     const tasksList = h('ul', { class: 'ui-tasks' });
@@ -427,6 +431,7 @@ class AgentView {
       this.title,
       this.gone,
       statusRow,
+      this.usage,
       this.termBtn,
       this.termWhy,
       this.alert,
@@ -586,16 +591,17 @@ class AgentView {
 点击查看房间`, [room.path]) : '');
     setHidden(this.gone, !!live);
     this.el.classList.toggle('is-gone', !live);
+    updateUsageMeta(this.usage, a);
 
     // 状态（卡在长命令上的人显示为「等待 shell」，与办公区一致）。
     const wait = live ? shellWaitIn(a, this.ctx.store.snapshot?.agents ?? [], now) : null;
     const status = wait ? 'shell' : a.status;
     updateStatusDot(this.dot, status);
     setText(this.statusText, statusLabel(status));
-    // 卡在长命令上：「自」是命令的开始时间（服务器的状态仍是 'working'）。
-    const since = wait?.foreground ? wait.since : a.statusSince;
+    // 卡在长命令上：「自」是命令的开始时间；空闲时「自」是上一次工作结束时间。
+    const since = wait?.foreground ? wait.since : a.status === 'idle' ? (a.lastWorkEndAt ?? a.statusSince) : a.statusSince;
     setText(this.statusSince, relativeTime(since, now));
-    setTitle(this.statusSince, tr('自 {0} 起｜Desde {0}', [formatClock(since)]));
+    setTitle(this.statusSince, a.status === 'idle' && !wait ? tr('上次工作结束于 {0}', [formatClock(since)]) : tr('自 {0} 起｜Desde {0}', [formatClock(since)]));
     const following = this.ctx.world.getOptions().followSelected;
     setAttr(this.followBtn, 'aria-pressed', String(following));
     this.followBtn.classList.toggle('is-on', following);
@@ -675,7 +681,8 @@ class AgentView {
       const subs = sortByUrgency((this.ctx.store.snapshot?.agents ?? []).filter((s) => s.parentId === a.id));
       setText(this.teamSec.title, tr('子智能体'));
       setText(this.teamSec.extra, subs.length ? String(subs.length) : '');
-      setText(this.teamEmpty, a.stats.subagents ? tr('当前没有运行中的子智能体（此会话共 {0} 个）。', [plural(a.stats.subagents, tr('已启动'), tr('已启动｜disparados'))]) : tr('尚未启动子智能体。'));
+      // 没有启动过时也按实际数量显示「0 个」，不再插入 plural 的「已启动」造成「27 已启动 个」。
+      setText(this.teamEmpty, tr('当前没有运行中的子智能体（此会话共 {0} 个）。', [a.stats.subagents ?? 0]));
       setHidden(this.teamEmpty, subs.length > 0);
       this.team.sync(subs);
     } else {
@@ -871,6 +878,8 @@ class RoomView {
   private agents: KeyedList<AgentInfo>;
   private agentsSec: ReturnType<typeof section>;
   private agentsEmpty: HTMLElement;
+  private usage: HTMLElement;
+  private usageSec: ReturnType<typeof section>;
   private tasksSec: ReturnType<typeof section>;
   private tasksBar: HTMLElement;
   private tasks: KeyedList<{ task: TaskItem; owner: string; key: string }>;
@@ -926,6 +935,9 @@ class RoomView {
     });
 
     this.tasksBar = createProgress(tr('房间任务进度'));
+    this.usage = createUsageMeta();
+    this.usageSec = section(tr('用量'), this.usage);
+    setHidden(this.usageSec.el, true);
     const tasksList = h('ul', { class: 'ui-tasks' });
     this.tasksSec = section(tr('任务'), this.tasksBar, tasksList);
     this.tasks = new KeyedList(tasksList, { key: (t) => t.key, create: createTaskItem, update: (li, t) => updateTaskItem(li, t.task, t.owner) });
@@ -947,6 +959,7 @@ class RoomView {
       h('div', { class: 'ui-status' }, accsEl, h('span', { class: 'ui-status__actions' }, this.newBtn, centerBtn)),
       this.newMsg,
       this.agentsSec.el,
+      this.usageSec.el,
       this.tasksSec.el,
       this.feedSec.el,
     );
@@ -1002,6 +1015,7 @@ class RoomView {
     setText(this.agentsSec.extra, agents.length ? String(agents.length) : '');
     setHidden(this.agentsEmpty, agents.length > 0);
     this.agents.sync(ordered);
+    setHidden(this.usageSec.el, !updateUsageMeta(this.usage, r));
 
     const tp = aggregateTasks(agents);
     setHidden(this.tasksSec.el, tp.total === 0);

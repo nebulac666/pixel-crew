@@ -1,3 +1,5 @@
+// Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
+// Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 // 办公室模型：agent（真实的与演示用的）、房间、feed 和通知。
 // 数据源观察器（sources/watcher.ts）调用各个变更方法；SSE hub
 // 调用 commit()（带节流）来取得新快照、feed 和待发通知。
@@ -23,7 +25,7 @@ import type {
   TaskItem,
   UpdateStatus,
 } from '../../shared/types';
-import { SHELL_WAIT_TOOL, SPECIAL, type ShellOutcome } from '../../shared/activity';
+import { SHELL_WAIT_TOOL, SPECIAL, truncate, type ShellOutcome } from '../../shared/activity';
 import { nameKey, type AppearanceParts } from '../../shared/appearance';
 import { filterMergedDemo, isKeptDemoFeed, isKeptDemoNotice } from '../../shared/demo/merge';
 import { DemoSimulator } from '../../shared/demo/simulator';
@@ -60,6 +62,8 @@ export interface OfficeDeps {
   names: NameStore;
   /** 用户为该文件夹对应房间选择的名字（model/room-aliases.ts），如果有。 */
   roomAlias?: (path: string) => string | undefined;
+  /** 同一来源内房间的固定顺序（数字越小越靠前，例如 Codex projects.position / WorkBuddy spaces.sort_order）。 */
+  roomOrder?: (roomId: string, path: string) => number | undefined;
   version: string;
   /** 当前提供的客户端 build（见 OfficeSnapshot.meta.build）；dev 模式和测试中缺省。 */
   build?: () => string | undefined;
@@ -90,6 +94,8 @@ export interface OfficeDeps {
 /** transcript 对 agent 已知的内容（一次性应用）。 */
 export interface TranscriptSummary {
   title?: string;
+  /** 可选的会话显示名（覆盖随机名；若省略，Codex 用 title）。 */
+  displayName?: string;
   tasks: TaskItem[];
   stats: AgentStats;
   model?: string;
@@ -108,6 +114,8 @@ export interface MainInput {
   sessionId: string;
   cwd: string;
   role: string;
+  /** 会话显示名（真实会话标题）；空或缺失时回退到随机抽取的角色名。 */
+  displayName?: string;
   startedAt: number;
   status: AgentStatus;
   waitingFor?: string;
@@ -180,6 +188,25 @@ function cloneAgent(a: AgentInfo): AgentInfo {
   return c;
 }
 
+/** 真实会话标题作为小人显示名：规范化、去控制字符、限长；无效时回退到原来的随机名。 */
+/** 会话标题作为小人显示名时的上限（角色名仍是 NAME_MAX=24）。 */
+const DISPLAY_NAME_MAX = 48;
+
+function cleanDisplayName(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const clean = truncate(raw.replace(/[\u0000-\u001f\u007f]/g, ' ').normalize('NFC'), DISPLAY_NAME_MAX);
+  return clean || undefined;
+}
+
+/** 按 at 升序插入（同时间保持到达顺序），避免迟到写入打乱消息顺序。 */
+function insertByAt(list: readonly Activity[], activity: Activity): Activity[] {
+  const out = list.slice();
+  let i = out.length;
+  while (i > 0 && out[i - 1].at > activity.at) i--;
+  out.splice(i, 0, activity);
+  return out;
+}
+
 /**
  * 正在使用的名字，比较时忽略大小写和 Unicode 形式：pickName 和 NameStore.assign 只调用 `has`，所以
  * 当 "ana" 被某个房间选走时，"Ana"（已保存的或来自名字池）也算被占用。
@@ -197,6 +224,11 @@ class NameSet extends Set<string> {
 }
 
 const byStart = (a: ShellJob, b: ShellJob) => a.startedAt - b.startedAt || a.id.localeCompare(b.id);
+
+/** 办公室固定顺序：Codex → Claude → WorkBuddy → Cursor → TRAE CN → 豆包工作 → DeepSeek。 */
+const PROVIDER_ORDER: Record<string, number> = {
+  codex: 0, claude: 1, workbuddy: 2, cursor: 3, trae: 4, doubao: 5, deepseek: 6,
+};
 
 export class Office {
   private agents = new Map<string, AgentRecord>();
@@ -257,7 +289,7 @@ export class Office {
     this.booting = false;
     const sorted = this.bootFeed.sort((a, b) => a.activity.at - b.activity.at).slice(-FEED_LIMIT);
     this.bootFeed = [];
-    this.feed = [...this.feed, ...sorted].slice(-FEED_LIMIT);
+    this.feed = [...this.feed, ...sorted].sort((a, b) => a.activity.at - b.activity.at).slice(-FEED_LIMIT);
     // 服务端启动时就已经在等你的人会得到“需要你”气泡
     // （启动期间不合成任何内容；不发通知，因为这不是新消息）。
     for (const rec of this.agents.values()) {
@@ -310,7 +342,7 @@ export class Office {
   }
 
   recentFeed(n: number): FeedItem[] {
-    return this.feed.slice(-n);
+    return [...this.feed].sort((a, b) => a.activity.at - b.activity.at).slice(-n);
   }
 
   isDemo(): boolean {
@@ -321,12 +353,15 @@ export class Office {
 
   addMain(p: MainInput): void {
     const now = this.now();
+    const displayName = cleanDisplayName(p.displayName);
     const existing = this.agents.get(p.id);
     if (existing) {
       // 宽限期内、或仍显示为离线时又有聊天/任务：取消离开，同一个人回来。
       const returning = existing.removeAt !== undefined || existing.info.status === 'offline';
       delete existing.removeAt;
       if (p.role) existing.info.role = p.role;
+      // 会话标题更新时同步小人名字；用户在编辑器里手动选定角色后不再覆盖。
+      if (displayName && !existing.info.custom) existing.info.name = displayName;
       this.setStatus(p.id, p.status, p.waitingFor);
       if (returning) {
         const acc = this.deps.accountName(p.account);
@@ -343,7 +378,9 @@ export class Office {
     }
     const roomId = normalizeCwd(p.cwd);
     this.ensureRoom(roomId, now);
-    const chosen = this.roomCharacter(roomId, p.id, p.sessionId);
+    // 有真实会话标题时直接用它当显示名，不让房间角色/名字池的随机中文名盖掉；
+    // 标题为空才走原来的随机角色逻辑。
+    const chosen = displayName ? undefined : this.roomCharacter(roomId, p.id, p.sessionId);
     // 同一个会话在另一个进程里被接管（例如“Assumir aqui”）时保留名字，即使旧进程
     // 还在离开办公室的过程中。
     const person = chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
@@ -351,7 +388,7 @@ export class Office {
       id: p.id,
       kind: 'main',
       roomId,
-      name: person.name,
+      name: displayName ?? person.name,
       look: person.look,
       role: p.role,
       sessionId: p.sessionId,
@@ -400,18 +437,64 @@ export class Office {
     this.markDirty();
   }
 
-  setStatus(id: string, status: AgentStatus, waitingFor?: string): void {
+  /** 已进场会话的标题变化（自动命名或用户重命名）实时同步到小人显示名。 */
+  updateDisplayName(id: string, raw: string | undefined): void {
+    const rec = this.agents.get(id);
+    if (!rec) return;
+    const name = cleanDisplayName(raw);
+    if (!name || rec.info.custom || rec.info.name === name) return;
+    rec.info.name = name;
+    this.markDirty();
+  }
+
+  /**
+   * 会话被拖入/移出项目空间后，把小人迁到新的真实房间，并清理空掉的旧房间。
+   * 不改写 transcript 或 cwd；只是把显示位置对齐 WorkBuddy 当前的归属。
+   */
+  moveMain(id: string, cwd: string): void {
+    const rec = this.agents.get(id);
+    if (!rec || rec.info.kind !== 'main') return;
+    const now = this.now();
+    const nextRoom = normalizeCwd(cwd);
+    const oldRoom = rec.info.roomId;
+    if (oldRoom === nextRoom) return;
+    this.ensureRoom(nextRoom, now);
+    rec.info.roomId = nextRoom;
+    const occupied = new Set([...this.agents.values()].map((r) => r.info.roomId));
+    if (!occupied.has(oldRoom)) this.rooms.delete(oldRoom);
+    this.recomputeRoomNames();
+    this.notice('arrive', id, 'info', tr('🚚 {0} 搬到了 {1}', [rec.info.name, this.roomName(nextRoom)]), nextRoom);
+    this.markDirty();
+  }
+
+  /** `at` = transcript 中真实的状态变化时刻（用于空闲时间从「上一次工作结束」计算，而不是轮询发现时刻）。 */
+  setStatus(id: string, status: AgentStatus, waitingFor?: string, at?: number): void {
     const rec = this.agents.get(id);
     if (!rec) return;
     const info = rec.info;
     const prev = info.status;
     const reason = status === 'waiting' ? (waitingFor ?? tr('在终端回答｜responder no terminal')) : undefined;
-    if (prev === status && info.waitingFor === reason) return;
     const now = this.now();
+    const realAt = typeof at === 'number' && at > 0 && at <= now ? at : now;
+    if (prev === status && info.waitingFor === reason) {
+      // 已进场时就是 idle：首次回填或收到更晚的工作结束时刻，仍要纠正空闲起点。
+      if (status === 'idle' && realAt !== now && (info.lastWorkEndAt === undefined || realAt > info.lastWorkEndAt)) {
+        info.lastWorkEndAt = realAt;
+        info.statusSince = realAt;
+        this.markDirty();
+      }
+      return;
+    }
     if (prev !== status) {
       info.status = status;
-      info.statusSince = now;
+      info.statusSince = realAt;
+      if (status === 'idle') info.lastWorkEndAt = realAt;
+    } else if (status === 'idle' && info.lastWorkEndAt === undefined) {
+      info.lastWorkEndAt = realAt;
+      info.statusSince = realAt;
     }
+    // 进入新一轮（不再是 idle）后，上一轮的“已完成”合成标记失效，不能被后来到达的真实消息替换。
+    if (status !== 'idle') delete rec.synthDone;
     if (reason) info.waitingFor = reason;
     else delete info.waitingFor;
     const room = this.roomName(info.roomId);
@@ -446,7 +529,10 @@ export class Office {
     if (prev === 'working' && status === 'idle') {
       const cur = info.activity;
       const interrupted = cur?.kind === 'wait' && cur.text === SPECIAL.interrupted().text;
-      if (!this.booting && cur?.kind !== 'done' && !interrupted) {
+      // WorkBuddy 的活动里只有真实用户消息，合成“已完成”占位气泡会把真实消息挤掉。
+      if (!this.booting && cur?.kind !== 'done' && !interrupted && info.provider !== 'workbuddy') {
+        // 先清掉上一轮的合成标记，否则下一轮的合成 done 会被 addActivity 当作真实 done 去替换旧标记。
+        delete rec.synthDone;
         const act: Activity = { id: `${id}#done:${++this.seq}`, at: now, ...SPECIAL.turnDone(rec.turnStart ? now - rec.turnStart : undefined) };
         if (rec.turnStart) act.durationMs = now - rec.turnStart;
         this.addActivity(id, act, true);
@@ -571,7 +657,8 @@ export class Office {
     return out;
   }
 
-  closeMain(id: string): void {
+  /** graceMs=0 用于已确认删除的会话：立即离场，不留 20 秒离线幽灵。 */
+  closeMain(id: string, graceMs = OFFLINE_GRACE_MS): void {
     const rec = this.agents.get(id);
     if (!rec || rec.info.status === 'offline') return;
     const now = this.now();
@@ -582,7 +669,7 @@ export class Office {
     // shell 随会话一起结束。
     delete info.shells;
     delete rec.shellWait;
-    rec.removeAt = now + OFFLINE_GRACE_MS;
+    rec.removeAt = now + Math.max(0, graceMs);
     // 仍在场的子 agent 一起离开。
     for (const sub of this.descendants(id)) {
       delete sub.info.shells;
@@ -593,6 +680,7 @@ export class Office {
       sub.removeAt = Math.min(sub.removeAt ?? Infinity, rec.removeAt);
     }
     this.notice('leave', id, 'info', tr('🚪 {0} 结束了会话', [info.name]), info.roomId);
+    if (rec.removeAt <= now) this.pruneRemoved(now);
     this.markDirty();
   }
 
@@ -686,10 +774,16 @@ export class Office {
       else info[k] = v;
       changed = true;
     };
-    if (info.kind === 'main') set('title', t.title);
+    if (info.kind === 'main') {
+      set('title', t.title);
+      // Codex 等来源通过 transcript 提供会话标题：没有自定义角色时让小人显示会话名字。
+      const dn = cleanDisplayName(t.displayName ?? (info.provider === 'codex' ? t.title : undefined));
+      if (!info.custom && dn) set('name', dn);
+    }
     set('tasks', t.tasks.map((x) => ({ ...x })));
     set('stats', { ...t.stats });
-    set('model', t.model);
+    // 只读到部分 transcript 时不要把已解析出的模型抹掉；换模型时新值会覆盖旧值。
+    if (t.model) set('model', t.model);
     set('gitBranch', t.gitBranch);
     set('permissionMode', t.permissionMode);
     if (info.kind === 'sub' && t.firstAt !== undefined && t.firstAt < info.startedAt) {
@@ -711,11 +805,15 @@ export class Office {
     const rec = this.agents.get(id);
     if (!rec) return;
     const info = rec.info;
-    // 来自 transcript 的“已完成”替换掉我们根据状态变化合成的那个。
-    if (activity.kind === 'done' && rec.synthDone && activity.at - rec.synthDone.at < 60_000) {
-      const synthId = rec.synthDone.id;
+    // 来自 transcript 的“已完成”替换掉我们根据状态变化合成的那个：
+    // 只在合成项仍在、且时间相近（正负 60 秒）时替换，避免用 60 秒单向窗口误吞真实历史消息。
+    const synth = rec.synthDone;
+    if (activity.kind === 'done' && synth
+      && Math.abs(activity.at - synth.at) <= 60_000
+      && rec.history.some((a) => a.id === synth.id && a.kind === 'done')) {
+      const synthId = synth.id;
       const replaced: Activity = { ...activity, id: synthId };
-      const swap = (list: Activity[]) => list.map((a) => (a.id === synthId ? replaced : a));
+      const swap = (list: Activity[]) => list.map((a) => (a.id === synthId ? replaced : a)).sort((a, b) => a.at - b.at);
       info.recent = swap(info.recent);
       rec.history = swap(rec.history);
       if (info.activity?.id === synthId) info.activity = replaced;
@@ -723,16 +821,18 @@ export class Office {
       this.markDirty();
       return;
     }
-    // 重读被重写过的 transcript：不重复历史里已有的内容。
-    if (info.recent.some((a) => a.id === activity.id)) return;
+    // 重读被重写过的 transcript：recent 裁剪后仍要去完整历史查重，否则同一条真实消息会重复进历史/feed。
+    if (info.recent.some((a) => a.id === activity.id) || rec.history.some((a) => a.id === activity.id)) return;
     if (activity.kind !== 'done') delete rec.synthDone;
-    info.recent = [...info.recent, activity].slice(-RECENT_LIMIT);
-    rec.history.push(activity);
+    // 先按 at 升序插入，再保留最新的 RECENT_LIMIT/HISTORY_LIMIT：
+    // 迟到的旧消息不会把较新的真实消息顶掉，recent 与 history 始终按时间升序。
+    info.recent = insertByAt(info.recent, activity).slice(-RECENT_LIMIT);
+    rec.history = insertByAt(rec.history, activity);
     if (rec.history.length > HISTORY_LIMIT) rec.history.splice(0, rec.history.length - HISTORY_LIMIT);
     if (current || !info.activity) info.activity = activity;
     if (activity.at > info.lastEventAt) info.lastEventAt = activity.at;
-    // 新的指令开启一个轮次（“Concluiu em X”的基准）。
-    if (activity.kind === 'prompt') rec.turnStart = activity.at;
+    // 新的指令开启一个轮次（“Concluiu em X”的基准）；迟到的旧 prompt 不能把基准拉回去。
+    if (activity.kind === 'prompt' && (!rec.turnStart || activity.at >= rec.turnStart)) rec.turnStart = activity.at;
     // `filler`（只用来填充角色气泡）永远不进 feed。
     if (!opts.filler) {
       const item: FeedItem = {
@@ -758,9 +858,19 @@ export class Office {
     const rec = this.agents.get(id);
     if (!rec || !older.length) return;
     const seen = new Set(rec.history.map((a) => a.id));
-    const add = older.filter((a) => !seen.has(a.id));
+    const add: Activity[] = [];
+    for (const a of older) if (!seen.has(a.id)) { seen.add(a.id); add.push(a); }
     if (!add.length) return;
-    rec.history = [...add, ...rec.history].sort((a, b) => a.at - b.at).slice(-HISTORY_LIMIT);
+    rec.history = [...rec.history, ...add].sort((a, b) => a.at - b.at).slice(-HISTORY_LIMIT);
+    // 快照里的 recent 也按时间补齐（不改变当前气泡、不发通知），让回填后的小人活动列表完整。
+    const seenRecent = new Set(rec.info.recent.map((a) => a.id));
+    const forRecent = add.filter((a) => !seenRecent.has(a.id));
+    if (forRecent.length) {
+      rec.info.recent = insertByAt(rec.info.recent, forRecent[0]);
+      for (let i = 1; i < forRecent.length; i++) rec.info.recent = insertByAt(rec.info.recent, forRecent[i]);
+      rec.info.recent = rec.info.recent.slice(-RECENT_LIMIT);
+    }
+    this.markDirty();
   }
 
   // ---------------------------------------------------------------- 权限请求（server/permissions）
@@ -941,6 +1051,13 @@ export class Office {
       this.pendingNotices.push(...notices);
       if (r.changed || feed.length || notices.length) this.markDirty();
     }
+    // 庆祝结束 / 警报过期：快照下发时不再带该效果
+    if (this.effects.prune(now)) this.markDirty();
+    this.pruneRemoved(now);
+  }
+
+  /** 清理到期的离线 agent 及因此空掉的房间。 */
+  private pruneRemoved(now: number): void {
     let removed = false;
     for (const [id, rec] of this.agents) {
       if (rec.removeAt !== undefined && now >= rec.removeAt) {
@@ -948,8 +1065,6 @@ export class Office {
         removed = true;
       }
     }
-    // 庆祝结束 / 警报过期：快照下发时不再带该效果
-    if (this.effects.prune(now)) this.markDirty();
     if (removed) {
       const occupied = new Set([...this.agents.values()].map((r) => r.info.roomId));
       for (const id of [...this.rooms.keys()]) if (!occupied.has(id)) this.rooms.delete(id);
@@ -982,17 +1097,42 @@ export class Office {
     const demo = this.demoSnap ? filterMergedDemo(realAccounts, this.demoSnap) : undefined;
     const entries = new Map(this.rooms);
     for (const r of demo?.rooms ?? []) entries.set(r.id, { path: r.path, createdAt: r.createdAt });
-    this.slots.sync(entries.keys(), now);
-    const rooms: RoomInfo[] = [...entries]
-      .map(([id, r]) => ({
+    // 房间顺序不再取决于哪个数据源先轮询到：按来源优先级（Codex > Claude > WorkBuddy），
+    // 同一来源内按项目/空间的固定顺序，再按房间名兜底，slot 即展示顺序。
+    const providerRank = (roomId: string): number => {
+      let rank = 3;
+      for (const a of realAgents) {
+        if (a.roomId !== roomId || a.status === 'offline') continue;
+        const r = PROVIDER_ORDER[a.provider ?? 'claude'] ?? 3;
+        if (r < rank) rank = r;
+      }
+      return rank;
+    };
+    const orderedIds = [...entries.keys()].sort((a, b) => {
+      const pa = providerRank(a);
+      const pb = providerRank(b);
+      if (pa !== pb) return pa - pb;
+      const oa = this.deps.roomOrder?.(a, entries.get(a)!.path);
+      const ob = this.deps.roomOrder?.(b, entries.get(b)!.path);
+      if (oa !== undefined || ob !== undefined) {
+        const ra = oa ?? Number.MAX_SAFE_INTEGER;
+        const rb = ob ?? Number.MAX_SAFE_INTEGER;
+        if (ra !== rb) return ra - rb;
+      }
+      return this.roomName(a).localeCompare(this.roomName(b), 'zh-Hans-CN') || a.localeCompare(b);
+    });
+    this.slots.syncOrdered(orderedIds, now);
+    const rooms: RoomInfo[] = orderedIds.map((id) => {
+      const r = entries.get(id)!;
+      return {
         id,
         name: this.roomName(id),
         path: r.path,
         slot: this.slots.slotOf(id) ?? 0,
         seed: hash32(id),
         createdAt: r.createdAt,
-      }))
-      .sort((a, b) => a.slot - b.slot);
+      };
+    });
     // 庆祝/警报（GitHub 事件）：来自真实房间或 demo 房间
     for (const room of rooms) {
       const effect = this.effects.get(room.id, now) ?? demo?.rooms.find((r) => r.id === room.id)?.effect;

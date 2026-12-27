@@ -67,8 +67,8 @@ qui a une session ouverte reçoit sa salle le long du couloir. En haut, les comp
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/agent-details.png" alt="Panneau de détails d'un agent avec ses tâches, ses sous-agents, sa chronologie et ses statistiques" /></td>
-    <td width="50%"><img src="docs/screenshots/night.png" alt="Le bureau la nuit, avec les lampadaires allumés et les salles éclairées" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/agent-details.png" alt="Panneau de détails d'un agent avec ses tâches, ses sous-agents, sa chronologie et ses statistiques" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/night.png" alt="Le bureau la nuit, avec les lampadaires allumés et les salles éclairées" /></td>
   </tr>
   <tr>
     <td><b>Détails de l'agent :</b> activité en cours, tâches avec leur progression, sous-agents, chronologie et statistiques.</td>
@@ -78,7 +78,7 @@ qui a une session ouverte reçoit sa salle le long du couloir. En haut, les comp
 
 <table>
   <tr>
-    <td width="42%"><img src="docs/screenshots/collab.png" alt="Un sous-agent remet son résultat à l'agent principal pendant qu'une autre agente demande la permission" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/collab.png" alt="Un sous-agent remet son résultat à l'agent principal pendant qu'une autre agente demande la permission" /></td>
     <td width="58%">
       <b>La collaboration bien visible.</b> Les sous-agents sont des collègues avec leur propre nom et un badge : ils
       arrivent par l'ascenseur, travaillent dans la salle du projet et, une fois leur travail terminé, vont remettre le
@@ -102,7 +102,7 @@ qui a une session ouverte reçoit sa salle le long du couloir. En haut, les comp
       commande se termine, il se lève et fête ça avec des confettis — ou récolte un nuage de pluie si elle a échoué.
       Dans la liste latérale et dans les détails, un chronomètre indique depuis combien de temps chaque commande tourne.
     </td>
-    <td width="42%"><img src="docs/screenshots/shell-wait.png" alt="Un agent mange du pop-corn à son bureau, avec un sablier au-dessus de la tête et la bulle « Lancer la suite de tests · 1 min » ; au rang de devant, une collègue attend depuis plus longtemps, avec une toile d'araignée sur sa chaise et le terminal qui affiche la progression" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/shell-wait.png" alt="Un agent mange du pop-corn à son bureau, avec un sablier au-dessus de la tête et la bulle « Lancer la suite de tests · 1 min » ; au rang de devant, une collègue attend depuis plus longtemps, avec une toile d'araignée sur sa chaise et le terminal qui affiche la progression" /></td>
   </tr>
 </table>
 
@@ -114,11 +114,11 @@ l'immeuble ne garde pas de trous et rétrécit tout seul.
 
 | 1. La salle est montée, encore éteinte | 2. Quelqu'un allume la lumière et tout le monde travaille | 3. Le dernier sort et éteint la lumière | 4. La salle devient un jardin |
 | --- | --- | --- | --- |
-| ![Salle en cours de montage : les meubles apparaissent et la lumière est éteinte](docs/screenshots/lifecycle-1.png) | ![Salle éclairée avec trois agents qui travaillent à leur bureau](docs/screenshots/lifecycle-2.png) | ![Salle avec la lumière éteinte et les meubles encore en place, après le départ de tout le monde](docs/screenshots/lifecycle-3.png) | ![Le terrain de la salle transformé en jardin](docs/screenshots/lifecycle-4.png) |
+| ![Salle en cours de montage : les meubles apparaissent et la lumière est éteinte](docs/upstream/screenshots/lifecycle-1.png) | ![Salle éclairée avec trois agents qui travaillent à leur bureau](docs/upstream/screenshots/lifecycle-2.png) | ![Salle avec la lumière éteinte et les meubles encore en place, après le départ de tout le monde](docs/upstream/screenshots/lifecycle-3.png) | ![Le terrain de la salle transformé en jardin](docs/upstream/screenshots/lifecycle-4.png) |
 
 <table>
   <tr>
-    <td width="34%"><img src="docs/screenshots/mobile.png" alt="OfficeCrew sur un téléphone, avec l'utilisation des comptes en haut" /></td>
+    <td width="34%"><img src="docs/upstream/screenshots/mobile.png" alt="OfficeCrew sur un téléphone, avec l'utilisation des comptes en haut" /></td>
     <td>
       <b>Aussi sur téléphone.</b> L'interface s'adapte aux petits écrans : l'utilisation des comptes reste en haut, la
       liste des salles devient un panneau coulissant et les détails s'ouvrent de bas en haut. Pour autoriser l'accès
@@ -409,8 +409,8 @@ les activités et les animations des agents. Le cycle jour/nuit reste une option
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Le bureau avec le thème Noël : sapins avec des cadeaux dans les coins des salles, guirlandes et lumières aux murs, tapis rouges et personnages en bonnet" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Le bureau avec le thème Halloween : citrouilles et fantômes à la place des plantes, toiles d'araignée et chauves-souris aux murs, tapis violets et personnages déguisés" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-christmas.png" alt="Le bureau avec le thème Noël : sapins avec des cadeaux dans les coins des salles, guirlandes et lumières aux murs, tapis rouges et personnages en bonnet" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-halloween.png" alt="Le bureau avec le thème Halloween : citrouilles et fantômes à la place des plantes, toiles d'araignée et chauves-souris aux murs, tapis violets et personnages déguisés" /></td>
   </tr>
 </table>
 
@@ -632,8 +632,8 @@ transcripts les appels (`gh pr create`, `gh pr merge`, `git push`, `gh run watch
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/github-party.png" alt="La salle app-mobile en fête : des confettis tombent, la banderole dorée « PR #12 mergée ! » et Jéssica debout, les bras levés, avec une étoile au-dessus de la tête" /></td>
-    <td width="50%"><img src="docs/screenshots/github-alarm.png" alt="La salle data-pipeline en alarme : sol rougeâtre, banderole rouge « CI en échec (feat/checkout) », gyrophares dans les coins du haut et une bulle « ! » rouge à côté d'Ícaro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-party.png" alt="La salle app-mobile en fête : des confettis tombent, la banderole dorée « PR #12 mergée ! » et Jéssica debout, les bras levés, avec une étoile au-dessus de la tête" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-alarm.png" alt="La salle data-pipeline en alarme : sol rougeâtre, banderole rouge « CI en échec (feat/checkout) », gyrophares dans les coins du haut et une bulle « ! » rouge à côté d'Ícaro" /></td>
   </tr>
 </table>
 
@@ -807,13 +807,13 @@ vous les activez ; frapper à la porte (**Me prévenir quand on frappe à la por
 ou en cliquant, la carte de chaque immeuble montre étages, agents et état, et la minicarte est dans le coin ; en pause
 ou hors du monde, votre immeuble reste éteint, mais vous pouvez vous promener dans la ville. En mode démonstration
 (`?mock=1&world=approved&scene=city`, seulement des immeubles et des personnes fictifs) :
-[la ville](docs/screenshots/world-cidade.png) et [la carte d'un immeuble](docs/screenshots/world-cartao.png).
+[la ville](docs/upstream/screenshots/world-cidade.png) et [la carte d'un immeuble](docs/upstream/screenshots/world-cartao.png).
 
 **Visites.** Près de la porte d'un immeuble, **Entrer (E)** vous fait entrer : le bureau du propriétaire en direct, avec
 des salles aux noms fictifs et les agents dans leur statut du moment, en lecture seule (ni terminal, ni messages, ni
 permissions, et rien du travail) ; un immeuble fermé aux visites ne se voit que de l'extérieur. Sur le vôtre, vous voyez
 « N visiteurs en ce moment » (seulement le nombre, jamais qui). En mode démonstration :
-[la visite](docs/screenshots/world-visita.png) et [le panneau de la visite](docs/screenshots/world-visita-painel.png).
+[la visite](docs/upstream/screenshots/world-visita.png) et [le panneau de la visite](docs/upstream/screenshots/world-visita-painel.png).
 
 **Social.** Dans la ville, sans aucun texte libre : **L** aime l'immeuble près de la porte, **G** ouvre la roue des
 salutations (phrases toutes faites, traduites pour qui les lit) et **K** frappe à la porte de ceux qui l'acceptent ; la
@@ -822,8 +822,8 @@ HB-XXXX ») ou à n'importe quel immeuble allumé. À l'intérieur d'un immeuble
 l'accueil (un par immeuble et par jour). Sur la place, le thermomètre de l'objectif hebdomadaire de la ville et, quand
 il est atteint, un feu d'artifice. Au bureau, la puce « ❤️ N aujourd'hui » et la carte « Pendant votre absence » avec
 les visites, les j'aime et les tampons laissés à l'accueil (jamais qui) ; les personnes bloquées sont dans **Bloqués**,
-avec **Débloquer**. En mode démonstration : [la roue des salutations](docs/screenshots/world-social.png) et
-[la place avec le feu d'artifice](docs/screenshots/world-praca.png).
+avec **Débloquer**. En mode démonstration : [la roue des salutations](docs/upstream/screenshots/world-social.png) et
+[la place avec le feu d'artifice](docs/upstream/screenshots/world-praca.png).
 
 **Pause, quitter, supprimer.** **Pause** éteint l'immeuble tout de suite et garde le lot (après 30 jours en pause, il
 disparaît de la carte ; 30 jours plus tard, il est retiré). **Quitter le monde** retire l'immeuble et libère le lot ; le
@@ -858,9 +858,9 @@ ordinateur (par exemple, dans Docker, publié sur le port 4848) :
   jeu (sinon il répond `421`).
 
 À quoi ressemble la section, en mode démonstration (`?mock=1&world=logged_out`, `waiting` ou `approved` ; en
-portugais) : [sans compte](docs/screenshots/world-sem-conta.png), [liste d'attente](docs/screenshots/world-lista-de-espera.png),
-[personnage](docs/screenshots/world-personagem.png), [Votre immeuble](docs/screenshots/world-predio.png) et
-[ce qui a été envoyé](docs/screenshots/world-enviado.png).
+portugais) : [sans compte](docs/upstream/screenshots/world-sem-conta.png), [liste d'attente](docs/upstream/screenshots/world-lista-de-espera.png),
+[personnage](docs/upstream/screenshots/world-personagem.png), [Votre immeuble](docs/upstream/screenshots/world-predio.png) et
+[ce qui a été envoyé](docs/upstream/screenshots/world-enviado.png).
 
 ## Comment ça marche
 
@@ -1253,7 +1253,7 @@ quand la commande se termine — ou quand vous envoyez une nouvelle demande à q
 on m'appelle ! 🏃 ») et retourne en courant à son bureau.
 
 <p align="center">
-  <img src="docs/screenshots/social-lounge.gif" width="816" alt="Le salon de OfficeCrew avec trois groupes en même temps : trois collègues sur le canapé regardent le foot à la télé (l'écran fait clignoter GOL), une partie de ping-pong avec des supporters et un duel sur les bornes d'arcade avec des provocations dans les bulles" />
+  <img src="docs/upstream/screenshots/social-lounge.gif" width="816" alt="Le salon de OfficeCrew avec trois groupes en même temps : trois collègues sur le canapé regardent le foot à la télé (l'écran fait clignoter GOL), une partie de ping-pong avec des supporters et un duel sur les bornes d'arcade avec des provocations dans les bulles" />
 </p>
 
 ### Les activités de groupe
@@ -1271,16 +1271,16 @@ on m'appelle ! 🏃 ») et retourne en courant à son bureau.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/social-rps.png" alt="Chifoumi à l'accueil : Lia fête ça avec une pièce au-dessus de la tête et la bulle « Gagné ! », des pièces volent de Bruna (dépitée, avec l'icône de la pierre) vers elle, « +20 » et « −20 » flottent, et Iara regarde derrière" /></td>
-    <td width="50%"><img src="docs/screenshots/social-kitchen.png" alt="Pause à la cuisine : quatre collègues assis à la longue table avec du café, avec les bulles « Ça va marcher ! » et « Hahaha »" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-rps.png" alt="Chifoumi à l'accueil : Lia fête ça avec une pièce au-dessus de la tête et la bulle « Gagné ! », des pièces volent de Bruna (dépitée, avec l'icône de la pierre) vers elle, « +20 » et « −20 » flottent, et Iara regarde derrière" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-kitchen.png" alt="Pause à la cuisine : quatre collègues assis à la longue table avec du café, avec les bulles « Ça va marcher ! » et « Hahaha »" /></td>
   </tr>
   <tr>
     <td><b>Chifoumi avec des pièces en jeu.</b> La mise dépend de la personnalité (les amateurs de paris misent gros, les radins misent peu) et ne dépasse jamais le solde de celui qui en a le moins.</td>
     <td><b>Pause à la cuisine.</b> Ceux qui parlent le plus sont les plus sociables ; les réactions dépendent du sujet (fou rire pour une blague, 👀 pour un potin).</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/social-mirror.png" alt="Deux collègues devant les lavabos des toilettes en train de se préparer, avec leurs visages reflétés dans les miroirs et la bulle « Tu assures ! »" /></td>
-    <td><img src="docs/screenshots/social-drawer.png" alt="Section Vie sociale dans les détails de l'agent : « Regarde une série à la télé avec Bruna et Iara », 115 pièces, 1 victoire et 0 défaite, les traits Coquetterie et Économie, la réplique culte, les amitiés, les rivalités avec le score et le relevé" /></td>
+    <td><img src="docs/upstream/screenshots/social-mirror.png" alt="Deux collègues devant les lavabos des toilettes en train de se préparer, avec leurs visages reflétés dans les miroirs et la bulle « Tu assures ! »" /></td>
+    <td><img src="docs/upstream/screenshots/social-drawer.png" alt="Section Vie sociale dans les détails de l'agent : « Regarde une série à la télé avec Bruna et Iara », 115 pièces, 1 victoire et 0 défaite, les traits Coquetterie et Économie, la réplique culte, les amitiés, les rivalités avec le score et le relevé" /></td>
   </tr>
   <tr>
     <td><b>Au miroir.</b> Les coquets passent aux toilettes dès qu'ils le peuvent — et apparaissent dans le reflet.</td>

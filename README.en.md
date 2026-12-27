@@ -1,4 +1,4 @@
-<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and MODIFICATIONS.md. -->
+<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
   <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew logo: a pixel-art office building" />
@@ -53,7 +53,7 @@ npm run build
 
 Open **<http://127.0.0.1:8181>**.
 
-- `./start-clean.sh` clears sandbox-injected environment variables and detaches from the terminal so the server stays up; `npm start` also works.
+- `./start-clean.sh` clears sandbox-injected environment variables, ideal for launching from sandboxed AI tools; wrap it with double fork + setsid to detach from the terminal, or just run `npm start`.
 - Docker: `npm run docker:up` (mounts only detected tool directories, read-only).
 - No real sessions yet? `OFFICECREW_DEMO=1 npm run dev` shows synthetic data.
 
@@ -146,7 +146,7 @@ Server `server/` (Node built-ins, zero runtime dependencies), client `client/`, 
 **Pixel Crew stands on the shoulders of giants.** This is an independent modified fork of [OfficeCrew](https://github.com/musenli-agent/officecrew) by musenli (Apache-2.0), itself derived from [Habblaud](https://github.com/marmottajr/habblaud) by Márcio Junior (MIT). The original project created the pixel office, social simulation, terminal and cross-tool framework; Pixel Crew rewrites **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work and DeepSeek** into a unified admission, usage and real-time sync layer, and adds history providers and daily leaderboards for all seven.
 
 - Upstream `LICENSE` (Apache-2.0), `NOTICE` and `licenses/` third-party attributions (xterm.js, Pixelify Sans) are preserved in full
-- Every modified file carries a prominent `Modified 2026 by nebulac666 for Pixel Crew` notice; the complete list is in [MODIFICATIONS.md](MODIFICATIONS.md)
+- Every modified file carries a prominent `Modified 2026 by nebulac666 for Pixel Crew` notice; the complete list is in [MODIFICATIONS.md](docs/MODIFICATIONS.md)
 - Internal identifiers (`officecrew` package name, `OFFICECREW_*` env vars, Docker service name) are kept for upstream script compatibility; Pixel Crew is an independent project, not affiliated with or endorsed by the original authors
 
 <p align="center">

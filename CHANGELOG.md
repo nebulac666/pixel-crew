@@ -2,7 +2,7 @@
 
 这里记录 Pixel Crew 每个版本更新了什么（从 1.0.0 起）。每个版本在本文件中都有对应的章节，章节内容会成为
 [GitHub release](https://github.com/nebulac666/pixel-crew/releases) 的发布说明（`npm run release`），Pixel Crew 会在
-**设置 › 关于 › 查看更新内容** 中打开它。上游 Habblaud 的版本记录见 [CHANGELOG.habblaud.md](CHANGELOG.habblaud.md)。
+**设置 › 关于 › 查看更新内容** 中打开它。上游 Habblaud 的版本记录见 [CHANGELOG.md](docs/upstream/CHANGELOG.md)。
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/pt-BR/)：修复问题升最后一位（0.2.**1**），新增功能升中间一位（0.**3**.0）。
@@ -57,7 +57,7 @@
 
 - 项目身份归到 musenli：`package.json`、Claude 插件和 marketplace 的作者改为 musenli；桌面包版权与「设置 › 关于」同步。
   README 按 OfficeCrew 自己的产品来写；Habblaud 迁移说明挪到 `docs/from-habblaud.md`，上游版本记录归档到
-  `CHANGELOG.habblaud.md`。`LICENSE` / `NOTICE` 里的 Habblaud MIT 署名保持不变。
+  `docs/upstream/CHANGELOG.md`。`LICENSE` / `NOTICE` 里的 Habblaud MIT 署名保持不变。
 
 - `LICENSE` / `NOTICE` 只保留合规必须的声明：Apache-2.0 全文、上游 Habblaud 的 MIT 版权与许可原文，以及打进发行包的
   xterm / Pixelify Sans 署名。去掉「非官方」「商标」「fork 基线」以及本机读取目录等不属于许可证要求的段落。
@@ -175,7 +175,7 @@
 - **简体中文：** 界面、活动、帮助和服务端消息均已翻译；可在设置中选择，自动识别 `zh-CN`/`zh-SG`/`zh-Hans`，日期和数字采用中文格式。服务端可通过
   `OFFICECREW_LANG=zh-CN` 设置。World 使用公共协议接受的语言（中文界面对应英文）。
 
-上游 Habblaud 的版本记录见 [CHANGELOG.habblaud.md](CHANGELOG.habblaud.md)。
+上游 Habblaud 的版本记录见 [CHANGELOG.md](docs/upstream/CHANGELOG.md)。
 
 [未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.0

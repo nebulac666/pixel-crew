@@ -66,8 +66,8 @@ las salas y los agentes; abajo, el feed de actividad.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/agent-details.png" alt="Panel de detalles de un agente con tareas, subagentes, línea de tiempo y estadísticas" /></td>
-    <td width="50%"><img src="docs/screenshots/night.png" alt="La oficina de noche, con los faroles encendidos y las salas iluminadas" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/agent-details.png" alt="Panel de detalles de un agente con tareas, subagentes, línea de tiempo y estadísticas" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/night.png" alt="La oficina de noche, con los faroles encendidos y las salas iluminadas" /></td>
   </tr>
   <tr>
     <td><b>Detalles del agente:</b> actividad actual, tareas con su progreso, subagentes, línea de tiempo y estadísticas.</td>
@@ -77,7 +77,7 @@ las salas y los agentes; abajo, el feed de actividad.
 
 <table>
   <tr>
-    <td width="42%"><img src="docs/screenshots/collab.png" alt="Subagente entregando el resultado al agente principal mientras otra agente pide permiso" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/collab.png" alt="Subagente entregando el resultado al agente principal mientras otra agente pide permiso" /></td>
     <td width="58%">
       <b>Colaboración a la vista.</b> Los subagentes son compañeros con nombre propio y gafete: llegan por el ascensor,
       trabajan en la sala del proyecto y, al terminar, van hasta el agente que los llamó a entregarle el resultado (📦)
@@ -100,7 +100,7 @@ las salas y los agentes; abajo, el feed de actividad.
       lluvia si falló. En la lista lateral y en los detalles, un cronómetro muestra cuánto tiempo lleva cada comando en
       ejecución.
     </td>
-    <td width="42%"><img src="docs/screenshots/shell-wait.png" alt="Agente comiendo palomitas en su escritorio, con un reloj de arena sobre la cabeza y el globo 'Ejecutar la suite de pruebas · 1 min'; en la fila de adelante, una compañera lleva más tiempo esperando, con telarañas en la silla y la terminal mostrando el progreso" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/shell-wait.png" alt="Agente comiendo palomitas en su escritorio, con un reloj de arena sobre la cabeza y el globo 'Ejecutar la suite de pruebas · 1 min'; en la fila de adelante, una compañera lleva más tiempo esperando, con telarañas en la silla y la terminal mostrando el progreso" /></td>
   </tr>
 </table>
 
@@ -112,11 +112,11 @@ solo.
 
 | 1. La sala se monta, todavía a oscuras | 2. Alguien enciende la luz y todos trabajan | 3. El último sale y apaga la luz | 4. La sala se convierte en jardín |
 | --- | --- | --- | --- |
-| ![Sala montándose, con los muebles apareciendo y la luz apagada](docs/screenshots/lifecycle-1.png) | ![Sala iluminada con tres agentes trabajando en sus escritorios](docs/screenshots/lifecycle-2.png) | ![Sala con la luz apagada y los muebles todavía en su lugar, después de que todos salieron](docs/screenshots/lifecycle-3.png) | ![El lote de la sala convertido en jardín](docs/screenshots/lifecycle-4.png) |
+| ![Sala montándose, con los muebles apareciendo y la luz apagada](docs/upstream/screenshots/lifecycle-1.png) | ![Sala iluminada con tres agentes trabajando en sus escritorios](docs/upstream/screenshots/lifecycle-2.png) | ![Sala con la luz apagada y los muebles todavía en su lugar, después de que todos salieron](docs/upstream/screenshots/lifecycle-3.png) | ![El lote de la sala convertido en jardín](docs/upstream/screenshots/lifecycle-4.png) |
 
 <table>
   <tr>
-    <td width="34%"><img src="docs/screenshots/mobile.png" alt="OfficeCrew en el celular, con el uso de las cuentas arriba" /></td>
+    <td width="34%"><img src="docs/upstream/screenshots/mobile.png" alt="OfficeCrew en el celular, con el uso de las cuentas arriba" /></td>
     <td>
       <b>También en el celular.</b> La interfaz se adapta a pantallas pequeñas: el uso de las cuentas queda arriba, la
       lista de salas se convierte en un panel deslizable y los detalles se abren de abajo hacia arriba. Mira cómo
@@ -405,8 +405,8 @@ las actividades y las animaciones de los agentes. El ciclo día/noche sigue sien
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Oficina con el tema Navidad: árboles con regalos en las esquinas de las salas, guirnaldas y luces en las paredes, alfombras rojas y personajes con gorro" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Oficina con el tema Halloween: calabazas y fantasmas en lugar de las plantas, telarañas y murciélagos en las paredes, alfombras moradas y personajes disfrazados" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-christmas.png" alt="Oficina con el tema Navidad: árboles con regalos en las esquinas de las salas, guirnaldas y luces en las paredes, alfombras rojas y personajes con gorro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-halloween.png" alt="Oficina con el tema Halloween: calabazas y fantasmas en lugar de las plantas, telarañas y murciélagos en las paredes, alfombras moradas y personajes disfrazados" /></td>
   </tr>
 </table>
 
@@ -630,8 +630,8 @@ los transcripts las llamadas (`gh pr create`, `gh pr merge`, `git push`, `gh run
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/github-party.png" alt="Sala app-mobile de fiesta: confeti cayendo, la pancarta dorada '¡PR #12 fusionado!' y Jéssica de pie con los brazos en alto y una estrella sobre la cabeza" /></td>
-    <td width="50%"><img src="docs/screenshots/github-alarm.png" alt="Sala data-pipeline en alarma: suelo rojizo, pancarta roja 'CI falló (feat/checkout)', luces giratorias en las esquinas de arriba y un globo '!' rojo junto a Ícaro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-party.png" alt="Sala app-mobile de fiesta: confeti cayendo, la pancarta dorada '¡PR #12 fusionado!' y Jéssica de pie con los brazos en alto y una estrella sobre la cabeza" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-alarm.png" alt="Sala data-pipeline en alarma: suelo rojizo, pancarta roja 'CI falló (feat/checkout)', luces giratorias en las esquinas de arriba y un globo '!' rojo junto a Ícaro" /></td>
   </tr>
 </table>
 
@@ -798,14 +798,14 @@ a la puerta (**Avisarme cuando toquen a la puerta**) también solo si lo activas
 **Ciudad.** El botón **Mundo**, en la barra superior, cambia la oficina por la ciudad: se camina con flechas/WASD o
 haciendo clic, la tarjeta de cada edificio muestra pisos, agentes y estado, y el minimapa queda en la esquina; en pausa o
 fuera del mundo, tu edificio queda apagado, pero puedes pasear por la ciudad. En el modo demostración
-(`?mock=1&world=approved&scene=city`, solo edificios y personas ficticios): [la ciudad](docs/screenshots/world-cidade.png)
-y [la tarjeta de un edificio](docs/screenshots/world-cartao.png).
+(`?mock=1&world=approved&scene=city`, solo edificios y personas ficticios): [la ciudad](docs/upstream/screenshots/world-cidade.png)
+y [la tarjeta de un edificio](docs/upstream/screenshots/world-cartao.png).
 
 **Visitas.** Cerca de la puerta de un edificio, **Entrar (E)** te lleva adentro: la oficina del dueño en vivo, con salas
 de nombres ficticios y los agentes en su estado de ahora, solo para mirar (sin terminal, mensajes ni permisos, y nada
 del trabajo); un edificio cerrado a visitas solo se ve por fuera. En el tuyo ves "N visitantes ahora" (solo el número,
-nunca quién). En el modo demostración: [la visita](docs/screenshots/world-visita.png) y
-[el panel de la visita](docs/screenshots/world-visita-painel.png).
+nunca quién). En el modo demostración: [la visita](docs/upstream/screenshots/world-visita.png) y
+[el panel de la visita](docs/upstream/screenshots/world-visita-painel.png).
 
 **Social.** En la ciudad, sin ningún texto libre: **L** da me gusta al edificio junto a la puerta, **G** abre la rueda
 de saludos (frases listas, traducidas para quien las lee) y **K** toca a la puerta de quien lo acepta; la tarjeta de
@@ -814,7 +814,7 @@ cualquier edificio encendido. Dentro de un edificio, **Me gusta** y **Dejar un s
 por día). En la plaza, el termómetro de la meta semanal de la ciudad y, cuando se alcanza, fuegos artificiales. En la
 oficina, el chip "❤️ N hoy" y la tarjeta "Mientras no estabas" con las visitas, los me gusta y los sellos dejados en la
 recepción (nunca quién); a quien bloqueaste lo ves en **Bloqueados**, con **Desbloquear**. En el modo demostración:
-[la rueda de saludos](docs/screenshots/world-social.png) y [la plaza con los fuegos](docs/screenshots/world-praca.png).
+[la rueda de saludos](docs/upstream/screenshots/world-social.png) y [la plaza con los fuegos](docs/upstream/screenshots/world-praca.png).
 
 **Pausar, salir, eliminar.** **Pausar** apaga el edificio en el acto y guarda el lote (con 30 días en pausa, desaparece
 del mapa; 30 días después, se retira). **Salir del mundo** retira el edificio y libera el lote; la cuenta y el personaje
@@ -848,9 +848,9 @@ propia computadora (por ejemplo, en Docker, publicado en el puerto 4848):
   no, responde `421`).
 
 Cómo se ve la sección, en el modo demostración (`?mock=1&world=logged_out`, `waiting` o `approved`; en portugués):
-[sin cuenta](docs/screenshots/world-sem-conta.png), [lista de espera](docs/screenshots/world-lista-de-espera.png),
-[personaje](docs/screenshots/world-personagem.png), [Tu edificio](docs/screenshots/world-predio.png) y
-[lo que se envió](docs/screenshots/world-enviado.png).
+[sin cuenta](docs/upstream/screenshots/world-sem-conta.png), [lista de espera](docs/upstream/screenshots/world-lista-de-espera.png),
+[personaje](docs/upstream/screenshots/world-personagem.png), [Tu edificio](docs/upstream/screenshots/world-predio.png) y
+[lo que se envió](docs/upstream/screenshots/world-enviado.png).
 
 ## Cómo funciona
 
@@ -1238,7 +1238,7 @@ termina (o cuando le envías una solicitud nueva a alguien), avisa al grupo ("¡
 a su escritorio.
 
 <p align="center">
-  <img src="docs/screenshots/social-lounge.gif" width="816" alt="Salón de OfficeCrew con tres rondas al mismo tiempo: tres compañeros en el sofá viendo fútbol en la TV (la pantalla parpadea GOL), un partido de ping-pong con público animando y un duelo en las máquinas arcade con provocaciones en los globos" />
+  <img src="docs/upstream/screenshots/social-lounge.gif" width="816" alt="Salón de OfficeCrew con tres rondas al mismo tiempo: tres compañeros en el sofá viendo fútbol en la TV (la pantalla parpadea GOL), un partido de ping-pong con público animando y un duelo en las máquinas arcade con provocaciones en los globos" />
 </p>
 
 ### Las rondas
@@ -1256,16 +1256,16 @@ a su escritorio.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/social-rps.png" alt="Piedra, papel o tijera en la recepción: Lia celebra con una moneda sobre la cabeza y el globo '¡Gané!', las monedas vuelan de Bruna (enojada, con el ícono de piedra) hacia ella, '+20' y '−20' flotando, e Iara mira detrás" /></td>
-    <td width="50%"><img src="docs/screenshots/social-kitchen.png" alt="Charla en la cocina: cuatro compañeros sentados a la mesa larga con café, con los globos '¡Va a salir bien!' y 'Jajaja'" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-rps.png" alt="Piedra, papel o tijera en la recepción: Lia celebra con una moneda sobre la cabeza y el globo '¡Gané!', las monedas vuelan de Bruna (enojada, con el ícono de piedra) hacia ella, '+20' y '−20' flotando, e Iara mira detrás" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-kitchen.png" alt="Charla en la cocina: cuatro compañeros sentados a la mesa larga con café, con los globos '¡Va a salir bien!' y 'Jajaja'" /></td>
   </tr>
   <tr>
     <td><b>Piedra, papel o tijera por monedas.</b> La apuesta sale de la personalidad (quien es de apuestas apuesta fuerte, quien es tacaño apuesta poco) y nunca supera el saldo de quien tiene menos.</td>
     <td><b>Charla en la cocina.</b> Quien más habla es quien es más sociable; las reacciones dependen del tema (carcajadas con el chiste, 👀 con el chisme).</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/social-mirror.png" alt="Dos compañeras frente a los lavabos del baño arreglándose, con las caras reflejadas en los espejos y el globo '¡Estás arrasando!'" /></td>
-    <td><img src="docs/screenshots/social-drawer.png" alt="Sección Vida social en los detalles del agente: 'Viendo una telenovela en la tele con Bruna e Iara', 115 monedas, 1 victoria y 0 derrotas, los rasgos Vanidad y Ahorro, la muletilla, amistades, rivalidades con el marcador y los movimientos" /></td>
+    <td><img src="docs/upstream/screenshots/social-mirror.png" alt="Dos compañeras frente a los lavabos del baño arreglándose, con las caras reflejadas en los espejos y el globo '¡Estás arrasando!'" /></td>
+    <td><img src="docs/upstream/screenshots/social-drawer.png" alt="Sección Vida social en los detalles del agente: 'Viendo una telenovela en la tele con Bruna e Iara', 115 monedas, 1 victoria y 0 derrotas, los rasgos Vanidad y Ahorro, la muletilla, amistades, rivalidades con el marcador y los movimientos" /></td>
   </tr>
   <tr>
     <td><b>En el espejo.</b> Quien es de vanidad pasa por el baño siempre que puede, y aparece reflejado.</td>

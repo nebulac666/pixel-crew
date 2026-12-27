@@ -129,7 +129,31 @@ for (const p of README_LANGS) {
 }
 expect(!VAGUE.test(pkg.description), 'package.json description 含模糊省略列举（应直接写明七端）');
 
-console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据`);
+// 8) 文档中的本地相对链接/图片路径必须能解析到真实文件（防止目录整理后断链）
+const DOC_FILES = [
+  ...README_LANGS, 'CHANGELOG.md', 'CONTRIBUTING.md', 'NOTICE', 'AGENTS.md', 'CLAUDE.md',
+  'docs/from-habblaud.md', 'docs/MODIFICATIONS.md',
+  'docs/world/termos.md', 'docs/world/privacidade.md',
+  ...['en', 'es', 'fr', 'pt-BR'].map((l) => `docs/upstream/README.${l}.md`),
+];
+let linkCount = 0;
+for (const p of DOC_FILES) {
+  const text = read(p);
+  const re = /(?:\]\(|src="|href=")(?!https?:\/\/|#|mailto:)([^)"'#?]+)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const target = m[1].trim();
+    if (!target || target.startsWith('/')) continue;
+    linkCount++;
+    const base = p.slice(0, p.lastIndexOf('/') + 1);
+    const ok = [join(ROOT, base, target), join(ROOT, target)].some(
+      (full) => statSync(full, { throwIfNoEntry: false })?.isFile(),
+    );
+    if (!ok) failures.push(`${p} 本地链接指向不存在的文件: ${target}`);
+  }
+}
+
+console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据 + ${linkCount} 条文档本地链接`);
 console.log(`允许保留：${allowed.length} 处归属注释/UA 标识；技术标识：${techHits} 处（不改动）`);
 if (failures.length) {
   console.error(`\n品牌门禁失败（${failures.length} 项）：`);

@@ -65,8 +65,8 @@ agentes; embaixo, o feed de atividade.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/agent-details.png" alt="Gaveta de detalhes de um agente com tarefas, subagentes, linha do tempo e estatísticas" /></td>
-    <td width="50%"><img src="docs/screenshots/night.png" alt="O escritório à noite, com postes acesos e salas iluminadas" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/agent-details.png" alt="Gaveta de detalhes de um agente com tarefas, subagentes, linha do tempo e estatísticas" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/night.png" alt="O escritório à noite, com postes acesos e salas iluminadas" /></td>
   </tr>
   <tr>
     <td><b>Detalhes do agente:</b> atividade atual, tarefas com progresso, subagentes, linha do tempo e estatísticas.</td>
@@ -76,7 +76,7 @@ agentes; embaixo, o feed de atividade.
 
 <table>
   <tr>
-    <td width="42%"><img src="docs/screenshots/collab.png" alt="Subagente entregando o resultado ao agente principal enquanto outra agente pede permissão" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/collab.png" alt="Subagente entregando o resultado ao agente principal enquanto outra agente pede permissão" /></td>
     <td width="58%">
       <b>Colaboração à vista.</b> Subagentes são colegas com nome próprio e crachá: chegam pelo elevador, trabalham na
       sala do projeto e, ao terminar, vão até o agente que os chamou entregar o resultado (📦) antes de ir embora.<br /><br />
@@ -97,7 +97,7 @@ agentes; embaixo, o feed de atividade.
       25 min cochila. Quando o comando termina, levanta e comemora com confete — ou ganha uma nuvem de chuva, se
       falhou. Na lista lateral e nos detalhes, um cronômetro mostra há quanto tempo cada comando está rodando.
     </td>
-    <td width="42%"><img src="docs/screenshots/shell-wait.png" alt="Agente comendo pipoca na mesa, com uma ampulheta sobre a cabeça e o balão 'Rodar a suíte de testes · 1 min'; na fileira da frente, uma colega espera há mais tempo, com teia de aranha na cadeira e o terminal mostrando o progresso" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/shell-wait.png" alt="Agente comendo pipoca na mesa, com uma ampulheta sobre a cabeça e o balão 'Rodar a suíte de testes · 1 min'; na fileira da frente, uma colega espera há mais tempo, com teia de aranha na cadeira e o terminal mostrando o progresso" /></td>
   </tr>
 </table>
 
@@ -108,11 +108,11 @@ ela, e o endereço antigo apaga e é desmontado. Assim o prédio não fica com b
 
 | 1. A sala é montada, ainda apagada | 2. Alguém acende a luz e todos trabalham | 3. O último sai e apaga a luz | 4. A sala vira jardim |
 | --- | --- | --- | --- |
-| ![Sala sendo montada, com os móveis aparecendo e a luz apagada](docs/screenshots/lifecycle-1.png) | ![Sala acesa com três agentes trabalhando nas mesas](docs/screenshots/lifecycle-2.png) | ![Sala com a luz apagada e os móveis ainda no lugar, depois que todos saíram](docs/screenshots/lifecycle-3.png) | ![O lote da sala transformado em jardim](docs/screenshots/lifecycle-4.png) |
+| ![Sala sendo montada, com os móveis aparecendo e a luz apagada](docs/upstream/screenshots/lifecycle-1.png) | ![Sala acesa com três agentes trabalhando nas mesas](docs/upstream/screenshots/lifecycle-2.png) | ![Sala com a luz apagada e os móveis ainda no lugar, depois que todos saíram](docs/upstream/screenshots/lifecycle-3.png) | ![O lote da sala transformado em jardim](docs/upstream/screenshots/lifecycle-4.png) |
 
 <table>
   <tr>
-    <td width="34%"><img src="docs/screenshots/mobile.png" alt="OfficeCrew no celular, com o uso das contas no topo" /></td>
+    <td width="34%"><img src="docs/upstream/screenshots/mobile.png" alt="OfficeCrew no celular, com o uso das contas no topo" /></td>
     <td>
       <b>Também no celular.</b> A interface se adapta a telas pequenas: o uso das contas fica no topo, a lista de
       salas vira uma gaveta e os detalhes abrem de baixo para cima. Veja como liberar o acesso pela rede local em
@@ -390,8 +390,8 @@ as atividades e as animações dos agentes. O ciclo dia/noite continua sendo uma
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Escritório no tema Natal: árvores com presentes nos cantos das salas, guirlandas e luzes nas paredes, tapetes vermelhos e personagens de gorro" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Escritório no tema Halloween: abóboras e fantasmas no lugar das plantas, teias e morcegos nas paredes, tapetes roxos e personagens fantasiados" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-christmas.png" alt="Escritório no tema Natal: árvores com presentes nos cantos das salas, guirlandas e luzes nas paredes, tapetes vermelhos e personagens de gorro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-halloween.png" alt="Escritório no tema Halloween: abóboras e fantasmas no lugar das plantas, teias e morcegos nas paredes, tapetes roxos e personagens fantasiados" /></td>
   </tr>
 </table>
 
@@ -599,8 +599,8 @@ transcripts as chamadas (`gh pr create`, `gh pr merge`, `git push`, `gh run watc
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/github-party.png" alt="Sala app-mobile em festa: confete caindo, a faixa dourada 'PR #12 mergeado!' e Jéssica de pé com os braços para cima e uma estrela sobre a cabeça" /></td>
-    <td width="50%"><img src="docs/screenshots/github-alarm.png" alt="Sala data-pipeline em alarme: chão avermelhado, faixa vermelha 'CI falhou (feat/checkout)', giroflex nos cantos de cima e um balão '!' vermelho ao lado de Ícaro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-party.png" alt="Sala app-mobile em festa: confete caindo, a faixa dourada 'PR #12 mergeado!' e Jéssica de pé com os braços para cima e uma estrela sobre a cabeça" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-alarm.png" alt="Sala data-pipeline em alarme: chão avermelhado, faixa vermelha 'CI falhou (feat/checkout)', giroflex nos cantos de cima e um balão '!' vermelho ao lado de Ícaro" /></td>
   </tr>
 </table>
 
@@ -765,14 +765,14 @@ milhão…), nunca o número nem o custo, e dá para desligar; placar e compacta
 **Cidade.** O botão **Mundo**, na barra do topo, troca o escritório pela cidade: anda-se com setas/WASD ou clicando, o
 cartão de cada prédio mostra andares, agentes e estado, e o minimapa fica no canto; pausado ou fora do mundo, o seu
 prédio fica apagado, mas dá para andar pela cidade. No modo demonstração (`?mock=1&world=approved&scene=city`, só
-prédios e pessoas fictícios): [a cidade](docs/screenshots/world-cidade.png) e
-[o cartão de um prédio](docs/screenshots/world-cartao.png).
+prédios e pessoas fictícios): [a cidade](docs/upstream/screenshots/world-cidade.png) e
+[o cartão de um prédio](docs/upstream/screenshots/world-cartao.png).
 
 **Visitas.** Perto da porta de um prédio, **Entrar (E)** leva para dentro: o escritório do dono ao vivo, com as salas de
 nomes fictícios e os agentes no status de agora, só para ver (nada de terminal, mensagens ou permissões, e nada do
 trabalho); prédio fechado a visitas só se vê por fora. No seu, você vê "N visitantes agora" (só a contagem, nunca quem).
-No modo demonstração: [a visita](docs/screenshots/world-visita.png) e
-[o painel da visita](docs/screenshots/world-visita-painel.png).
+No modo demonstração: [a visita](docs/upstream/screenshots/world-visita.png) e
+[o painel da visita](docs/upstream/screenshots/world-visita-painel.png).
 
 **Social.** Na cidade, sem nenhum texto livre: **L** curte o prédio perto da porta, **G** abre a roda de cumprimentos
 (frases prontas, traduzidas para quem lê) e **K** bate na porta de quem aceita; o cartão de cada pessoa tem
@@ -780,8 +780,8 @@ Cumprimentar, Bloquear e Denunciar, e o minimapa leva a um prédio pelo código 
 qualquer. Dentro de um prédio, **Curtir** e **Deixar um carimbo** na portaria (um por prédio por dia). Na praça, o
 termômetro da meta da semana da cidade e, quando ela bate, fogos. No escritório, o chip "❤️ N hoje" e o cartão "Enquanto
 você estava fora" com as visitas, os likes e os carimbos deixados na portaria (nunca quem); quem você bloqueou fica em
-**Bloqueados**, com **Desbloquear**. No modo demonstração: [a roda de cumprimentos](docs/screenshots/world-social.png) e
-[a praça com os fogos](docs/screenshots/world-praca.png).
+**Bloqueados**, com **Desbloquear**. No modo demonstração: [a roda de cumprimentos](docs/upstream/screenshots/world-social.png) e
+[a praça com os fogos](docs/upstream/screenshots/world-praca.png).
 
 **Pausar, sair, excluir.** **Pausar** apaga o prédio na hora e guarda o lote (com 30 dias pausado, ele some do mapa; 30
 dias depois, é retirado). **Sair do mundo** retira o prédio e libera o lote; a conta e o personagem continuam, e voltar
@@ -814,9 +814,9 @@ computador (por exemplo, em Docker, publicado na porta 4848):
   `421`).
 
 Como a seção fica, no modo demonstração (`?mock=1&world=logged_out`, `waiting` ou `approved`):
-[sem conta](docs/screenshots/world-sem-conta.png), [lista de espera](docs/screenshots/world-lista-de-espera.png),
-[personagem](docs/screenshots/world-personagem.png), [Seu prédio](docs/screenshots/world-predio.png) e
-[o que foi enviado](docs/screenshots/world-enviado.png).
+[sem conta](docs/upstream/screenshots/world-sem-conta.png), [lista de espera](docs/upstream/screenshots/world-lista-de-espera.png),
+[personagem](docs/upstream/screenshots/world-personagem.png), [Seu prédio](docs/upstream/screenshots/world-predio.png) e
+[o que foi enviado](docs/upstream/screenshots/world-enviado.png).
 
 ## Como funciona
 
@@ -1191,7 +1191,7 @@ para uma roda (sozinho, continua na pipoca) e leva a ampulheta junto; quando o c
 um pedido novo para alguém —, ele avisa a turma ("Opa, me chamaram! 🏃") e corre de volta para a mesa.
 
 <p align="center">
-  <img src="docs/screenshots/social-lounge.gif" width="816" alt="Lounge do OfficeCrew com três rodas ao mesmo tempo: três colegas no sofá vendo futebol na TV (a tela pisca GOL), uma partida de pingue-pongue com torcida e um duelo nos fliperamas com provocações nos balões" />
+  <img src="docs/upstream/screenshots/social-lounge.gif" width="816" alt="Lounge do OfficeCrew com três rodas ao mesmo tempo: três colegas no sofá vendo futebol na TV (a tela pisca GOL), uma partida de pingue-pongue com torcida e um duelo nos fliperamas com provocações nos balões" />
 </p>
 
 ### As rodas
@@ -1209,16 +1209,16 @@ um pedido novo para alguém —, ele avisa a turma ("Opa, me chamaram! 🏃") e 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/social-rps.png" alt="Jokenpô na recepção: Lia comemora com uma moeda sobre a cabeça e o balão 'Ganhei!', moedinhas voam de Bruna (chateada, com o ícone de pedra) para ela, '+20' e '−20' flutuando, e Iara assiste atrás" /></td>
-    <td width="50%"><img src="docs/screenshots/social-kitchen.png" alt="Papo na copa: quatro colegas sentados à mesa comprida com café, com os balões 'Vai dar certo!' e 'Hahaha'" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-rps.png" alt="Jokenpô na recepção: Lia comemora com uma moeda sobre a cabeça e o balão 'Ganhei!', moedinhas voam de Bruna (chateada, com o ícone de pedra) para ela, '+20' e '−20' flutuando, e Iara assiste atrás" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-kitchen.png" alt="Papo na copa: quatro colegas sentados à mesa comprida com café, com os balões 'Vai dar certo!' e 'Hahaha'" /></td>
   </tr>
   <tr>
     <td><b>Jokenpô valendo moedinhas.</b> A aposta sai da personalidade (quem é de apostas aposta alto, quem é pão-duro aposta pouco) e nunca passa do saldo de quem tem menos.</td>
     <td><b>Papo na copa.</b> Quem fala mais é quem é mais sociável; as reações dependem do assunto (gargalhada na piada, 👀 na fofoca).</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/social-mirror.png" alt="Duas colegas diante das pias do banheiro se arrumando, com os rostos refletidos nos espelhos e o balão 'Tá arrasando!'" /></td>
-    <td><img src="docs/screenshots/social-drawer.png" alt="Seção Vida social nos detalhes do agente: 'Vendo novela na TV com Bruna e Iara', 115 moedinhas, 1 vitória e 0 derrotas, os traços Vaidade e Economia, o bordão, amizades, rivalidades com o placar e o extrato" /></td>
+    <td><img src="docs/upstream/screenshots/social-mirror.png" alt="Duas colegas diante das pias do banheiro se arrumando, com os rostos refletidos nos espelhos e o balão 'Tá arrasando!'" /></td>
+    <td><img src="docs/upstream/screenshots/social-drawer.png" alt="Seção Vida social nos detalhes do agente: 'Vendo novela na TV com Bruna e Iara', 115 moedinhas, 1 vitória e 0 derrotas, os traços Vaidade e Economia, o bordão, amizades, rivalidades com o placar e o extrato" /></td>
   </tr>
   <tr>
     <td><b>No espelho.</b> Quem é de vaidade passa no banheiro sempre que pode — e aparece refletido.</td>

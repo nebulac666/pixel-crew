@@ -1,4 +1,4 @@
-<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and MODIFICATIONS.md. -->
+<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
   <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Logo de Pixel Crew : un petit immeuble en pixel art" />
@@ -53,7 +53,7 @@ npm run build
 
 Ouvrez **<http://127.0.0.1:8181>**.
 
-- `./start-clean.sh` nettoie les variables temporaires injectées par le sandbox et détache le service du terminal, idéal depuis un outil IA en sandbox ; `npm start` fonctionne aussi.
+- `./start-clean.sh` nettoie les variables temporaires injectées par le sandbox, idéal depuis un outil IA en sandbox ; pour détacher le service du terminal, lancez-le avec un double fork + setsid. `npm start` fonctionne aussi.
 - Docker : `npm run docker:up` (monte uniquement les répertoires détectés, en lecture seule).
 - Aucune session réelle ? `OFFICECREW_DEMO=1 npm run dev` affiche des données simulées.
 
@@ -146,7 +146,7 @@ Serveur `server/` (modules natifs Node, zéro dépendance d'exécution), client 
 **Pixel Crew se tient sur les épaules de géants.** Ce projet est un fork indépendant modifié de [OfficeCrew](https://github.com/musenli-agent/officecrew) par musenli (Apache-2.0), lui-même issu de [Habblaud](https://github.com/marmottajr/habblaud) par Márcio Junior (MIT). Le projet d'origine a créé le bureau pixelé, la simulation sociale, le terminal et le cadre multi-outils ; Pixel Crew réécrit **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work et DeepSeek** dans une couche unifiée d'admission, d'usage et de synchronisation en direct, et ajoute des history providers et classements quotidiens pour les sept.
 
 - `LICENSE` (Apache-2.0), `NOTICE` et `licenses/` (xterm.js, Pixelify Sans) sont conservés intégralement
-- Chaque fichier modifié porte la mention `Modified 2026 by nebulac666 for Pixel Crew` ; liste complète dans [MODIFICATIONS.md](MODIFICATIONS.md)
+- Chaque fichier modifié porte la mention `Modified 2026 by nebulac666 for Pixel Crew` ; liste complète dans [MODIFICATIONS.md](docs/MODIFICATIONS.md)
 - Les identifiants internes (`officecrew`, `OFFICECREW_*`, nom du service Docker) sont conservés pour compatibilité ; Pixel Crew est un projet indépendant, sans lien avec les auteurs originaux
 
 <p align="center">

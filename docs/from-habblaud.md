@@ -16,4 +16,4 @@ npm run docker:up
 - **远程：** `git remote set-url origin https://github.com/musenli-agent/officecrew.git`
 - 更名之前的 `settings.json` 备份文件名仍带 `habblaud-backup`。
 
-上游版本记录见 [CHANGELOG.habblaud.md](../CHANGELOG.habblaud.md)。许可证署名见 [LICENSE](../LICENSE) 与 [NOTICE](../NOTICE)。
+上游版本记录见 [CHANGELOG.md](upstream/CHANGELOG.md)。许可证署名见 [LICENSE](../LICENSE) 与 [NOTICE](../NOTICE)。

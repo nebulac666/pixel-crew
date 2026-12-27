@@ -1,4 +1,4 @@
-<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and MODIFICATIONS.md. -->
+<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
   <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Logo de Pixel Crew: un pequeño edificio en pixel art" />
@@ -146,7 +146,7 @@ Servidor `server/` (módulos nativos de Node, cero dependencias de runtime), cli
 **Pixel Crew se apoya en hombros de gigantes.** Este es un fork independiente modificado de [OfficeCrew](https://github.com/musenli-agent/officecrew), de musenli (Apache-2.0), derivado a su vez de [Habblaud](https://github.com/marmottajr/habblaud), de Márcio Junior (MIT). El proyecto original creó la oficina pixelada, la simulación social, el terminal y la estructura multiherramienta; Pixel Crew reescribe **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work y DeepSeek** en una capa unificada de entrada, uso y sincronización en vivo, y añade history providers y rankings diarios para las siete.
 
 - Se conservan íntegros `LICENSE` (Apache-2.0), `NOTICE` y `licenses/` (xterm.js, Pixelify Sans)
-- Cada archivo modificado lleva el aviso `Modified 2026 by nebulac666 for Pixel Crew`; lista completa en [MODIFICATIONS.md](MODIFICATIONS.md)
+- Cada archivo modificado lleva el aviso `Modified 2026 by nebulac666 for Pixel Crew`; lista completa en [MODIFICATIONS.md](docs/MODIFICATIONS.md)
 - Se mantienen identificadores internos (`officecrew`, `OFFICECREW_*`, nombre del servicio Docker) por compatibilidad; Pixel Crew es un proyecto independiente, sin vínculo con los autores originales
 
 <p align="center">

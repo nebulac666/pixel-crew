@@ -1,4 +1,4 @@
-<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and MODIFICATIONS.md. -->
+<!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
   <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew 图标：一栋像素风小楼" />
@@ -146,7 +146,7 @@ npm run build      # 构建 dist/
 **Pixel Crew 站在巨人的肩膀上。** 本项目是 [OfficeCrew](https://github.com/musenli-agent/officecrew)（作者 musenli，Apache-2.0）的独立改造分支，并承袭自 [Habblaud](https://github.com/marmottajr/habblaud)（作者 Márcio Junior，MIT）。原项目搭好了像素办公室、社交模拟、终端与跨工具框架；Pixel Crew 在此基础上将 **WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek** 重写为统一口径的实时统计与同步适配，并补齐七端历史提供者与每日看板。
 
 - 完整保留上游 `LICENSE`（Apache-2.0）、`NOTICE` 与 `licenses/` 第三方许可（xterm.js、Pixelify Sans 等）
-- 所有修改过的文件均带有显著 `Modified 2026 by nebulac666 for Pixel Crew` 声明，完整清单见 [MODIFICATIONS.md](MODIFICATIONS.md)
+- 所有修改过的文件均带有显著 `Modified 2026 by nebulac666 for Pixel Crew` 声明，完整清单见 [MODIFICATIONS.md](docs/MODIFICATIONS.md)
 - 保留内部技术标识（`officecrew` 包名、`OFFICECREW_*` 环境变量、Docker 服务名）以确保上游脚本兼容；对外品牌独立为 Pixel Crew，与上游官方无关
 
 <p align="center">

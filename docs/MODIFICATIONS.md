@@ -11,7 +11,7 @@ nebulac666 for Pixel Crew" notice. The complete list follows.
 
 - `.claude-plugin/marketplace.json`
 - `CHANGELOG.md`
-- `MODIFICATIONS.md`
+- `docs/MODIFICATIONS.md`
 - `README.en.md`
 - `README.md`
 - `client/art-preview.html`

@@ -66,8 +66,8 @@ and agents; at the bottom, the activity feed.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/agent-details.png" alt="Details drawer of an agent with tasks, subagents, timeline and stats" /></td>
-    <td width="50%"><img src="docs/screenshots/night.png" alt="The office at night, with streetlights on and lit rooms" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/agent-details.png" alt="Details drawer of an agent with tasks, subagents, timeline and stats" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/night.png" alt="The office at night, with streetlights on and lit rooms" /></td>
   </tr>
   <tr>
     <td><b>Agent details:</b> current activity, tasks with progress, subagents, timeline and stats.</td>
@@ -77,7 +77,7 @@ and agents; at the bottom, the activity feed.
 
 <table>
   <tr>
-    <td width="42%"><img src="docs/screenshots/collab.png" alt="Subagent delivering the result to the main agent while another agent asks for permission" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/collab.png" alt="Subagent delivering the result to the main agent while another agent asks for permission" /></td>
     <td width="58%">
       <b>Collaboration in plain sight.</b> Subagents are coworkers with their own names and badges: they arrive by elevator, work in
       the project's room and, when they finish, walk over to the agent that called them to deliver the result (📦) before leaving.<br /><br />
@@ -98,7 +98,7 @@ and agents; at the bottom, the activity feed.
       25 min it dozes off. When the command finishes, it stands up and celebrates with confetti — or gets a rain cloud, if
       it failed. In the sidebar list and in the details, a timer shows how long each command has been running.
     </td>
-    <td width="42%"><img src="docs/screenshots/shell-wait.png" alt="Agent eating popcorn at its desk, with an hourglass over its head and the bubble 'Run the test suite · 1 min'; in the front row, a coworker has been waiting longer, with cobwebs on the chair and the terminal showing progress" /></td>
+    <td width="42%"><img src="docs/upstream/screenshots/shell-wait.png" alt="Agent eating popcorn at its desk, with an hourglass over its head and the bubble 'Run the test suite · 1 min'; in the front row, a coworker has been waiting longer, with cobwebs on the chair and the terminal showing progress" /></td>
   </tr>
 </table>
 
@@ -110,11 +110,11 @@ shrinks on its own.
 
 | 1. The room is set up, still dark | 2. Someone turns on the lights and everyone works | 3. The last one leaves and turns off the lights | 4. The room becomes a garden |
 | --- | --- | --- | --- |
-| ![Room being set up, with the furniture appearing and the lights off](docs/screenshots/lifecycle-1.png) | ![Lit room with three agents working at their desks](docs/screenshots/lifecycle-2.png) | ![Room with the lights off and the furniture still in place, after everyone left](docs/screenshots/lifecycle-3.png) | ![The room's lot turned into a garden](docs/screenshots/lifecycle-4.png) |
+| ![Room being set up, with the furniture appearing and the lights off](docs/upstream/screenshots/lifecycle-1.png) | ![Lit room with three agents working at their desks](docs/upstream/screenshots/lifecycle-2.png) | ![Room with the lights off and the furniture still in place, after everyone left](docs/upstream/screenshots/lifecycle-3.png) | ![The room's lot turned into a garden](docs/upstream/screenshots/lifecycle-4.png) |
 
 <table>
   <tr>
-    <td width="34%"><img src="docs/screenshots/mobile.png" alt="OfficeCrew on a phone, with account usage at the top" /></td>
+    <td width="34%"><img src="docs/upstream/screenshots/mobile.png" alt="OfficeCrew on a phone, with account usage at the top" /></td>
     <td>
       <b>On your phone too.</b> The interface adapts to small screens: account usage stays at the top, the room list
       becomes a drawer and the details open from the bottom up. See how to allow access over the local network in
@@ -394,8 +394,8 @@ activities and animations. The day/night cycle is still a separate option.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Office with the Christmas theme: trees with presents in the corners of the rooms, wreaths and lights on the walls, red rugs and characters in Santa hats" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Office with the Halloween theme: pumpkins and ghosts in place of the plants, cobwebs and bats on the walls, purple rugs and characters in costume" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-christmas.png" alt="Office with the Christmas theme: trees with presents in the corners of the rooms, wreaths and lights on the walls, red rugs and characters in Santa hats" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/seasonal-halloween.png" alt="Office with the Halloween theme: pumpkins and ghosts in place of the plants, cobwebs and bats on the walls, purple rugs and characters in costume" /></td>
   </tr>
 </table>
 
@@ -605,8 +605,8 @@ calls in the transcripts (`gh pr create`, `gh pr merge`, `git push`, `gh run wat
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/github-party.png" alt="The app-mobile room partying: confetti falling, the golden banner 'PR #12 merged!' and Jéssica standing with her arms up and a star over her head" /></td>
-    <td width="50%"><img src="docs/screenshots/github-alarm.png" alt="The data-pipeline room on alert: reddish floor, red banner 'CI failed (feat/checkout)', rotating beacons in the top corners and a red '!' bubble next to Ícaro" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-party.png" alt="The app-mobile room partying: confetti falling, the golden banner 'PR #12 merged!' and Jéssica standing with her arms up and a star over her head" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/github-alarm.png" alt="The data-pipeline room on alert: reddish floor, red banner 'CI failed (feat/checkout)', rotating beacons in the top corners and a red '!' bubble next to Ícaro" /></td>
   </tr>
 </table>
 
@@ -776,14 +776,14 @@ on; knocks on the door (**Let me know when someone knocks**) only if you turn it
 **City.** The **World** button in the top bar swaps the office for the city: walk with the arrows/WASD or by clicking,
 each building's card shows floors, agents and status, and the minimap sits in the corner; paused or out of the world,
 your building stays dark, but you can still walk around the city. In demo mode (`?mock=1&world=approved&scene=city`,
-only fictional buildings and people): [the city](docs/screenshots/world-cidade.png) and
-[a building's card](docs/screenshots/world-cartao.png).
+only fictional buildings and people): [the city](docs/upstream/screenshots/world-cidade.png) and
+[a building's card](docs/upstream/screenshots/world-cartao.png).
 
 **Visits.** Near a building's door, **Enter (E)** takes you inside: the owner's live office, with rooms under made-up
 names and the agents in their current status, view only (no terminal, messages or permissions, and nothing about the
 work); a building closed to visits can only be seen from outside. On yours, you see "N visitors now" (only the count,
-never who). In demo mode: [the visit](docs/screenshots/world-visita.png) and
-[the visit panel](docs/screenshots/world-visita-painel.png).
+never who). In demo mode: [the visit](docs/upstream/screenshots/world-visita.png) and
+[the visit panel](docs/upstream/screenshots/world-visita-painel.png).
 
 **Social.** In the city, with no free text anywhere: **L** likes the building by the door, **G** opens the greeting
 wheel (ready-made phrases, translated for whoever reads them) and **K** knocks on the door of owners who accept it; each
@@ -792,8 +792,8 @@ any lit building. Inside a building, **Like** and **Leave a stamp** at the front
 square, the thermometer of the city's weekly goal and, when it's reached, fireworks. In the office, the "❤️ N today"
 chip and the "While you were away" card with the visits, likes and stamps left at the front desk (never who); people you
 blocked are listed in **Blocked**, with **Unblock**. In demo mode:
-[the greeting wheel](docs/screenshots/world-social.png) and
-[the square with the fireworks](docs/screenshots/world-praca.png).
+[the greeting wheel](docs/upstream/screenshots/world-social.png) and
+[the square with the fireworks](docs/upstream/screenshots/world-praca.png).
 
 **Pause, leave, delete.** **Pause** turns the building off right away and keeps the lot (after 30 days paused, it
 disappears from the map; 30 days later, it's removed). **Leave the world** removes the building and frees the lot; the
@@ -827,9 +827,9 @@ example, in Docker, published on port 4848):
   (otherwise it answers `421`).
 
 How the section looks, in demo mode (`?mock=1&world=logged_out`, `waiting` or `approved`; in Portuguese):
-[no account](docs/screenshots/world-sem-conta.png), [waitlist](docs/screenshots/world-lista-de-espera.png),
-[character](docs/screenshots/world-personagem.png), [Your building](docs/screenshots/world-predio.png) and
-[what was sent](docs/screenshots/world-enviado.png).
+[no account](docs/upstream/screenshots/world-sem-conta.png), [waitlist](docs/upstream/screenshots/world-lista-de-espera.png),
+[character](docs/upstream/screenshots/world-personagem.png), [Your building](docs/upstream/screenshots/world-predio.png) and
+[what was sent](docs/upstream/screenshots/world-enviado.png).
 
 ## How it works
 
@@ -1205,7 +1205,7 @@ for a hangout (alone, it sticks with the popcorn) and takes the hourglass along;
 a new request to someone — it lets the group know ("Oops, they're calling me! 🏃") and runs back to its desk.
 
 <p align="center">
-  <img src="docs/screenshots/social-lounge.gif" width="816" alt="OfficeCrew lounge with three hangouts at once: three coworkers on the couch watching soccer on TV (the screen flashes GOL), a ping-pong match with fans and an arcade duel with trash talk in the bubbles" />
+  <img src="docs/upstream/screenshots/social-lounge.gif" width="816" alt="OfficeCrew lounge with three hangouts at once: three coworkers on the couch watching soccer on TV (the screen flashes GOL), a ping-pong match with fans and an arcade duel with trash talk in the bubbles" />
 </p>
 
 ### The hangouts
@@ -1223,16 +1223,16 @@ a new request to someone — it lets the group know ("Oops, they're calling me! 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/social-rps.png" alt="Rock-paper-scissors in the lobby: Lia celebrates with a coin over her head and the bubble 'I won!', coins fly from Bruna (upset, with the rock icon) to her, '+20' and '−20' floating, and Iara watches from behind" /></td>
-    <td width="50%"><img src="docs/screenshots/social-kitchen.png" alt="Kitchen chat: four coworkers sitting at the long table with coffee, with the bubbles 'It'll work out!' and 'Hahaha'" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-rps.png" alt="Rock-paper-scissors in the lobby: Lia celebrates with a coin over her head and the bubble 'I won!', coins fly from Bruna (upset, with the rock icon) to her, '+20' and '−20' floating, and Iara watches from behind" /></td>
+    <td width="50%"><img src="docs/upstream/screenshots/social-kitchen.png" alt="Kitchen chat: four coworkers sitting at the long table with coffee, with the bubbles 'It'll work out!' and 'Hahaha'" /></td>
   </tr>
   <tr>
     <td><b>Rock-paper-scissors for coins.</b> The bet comes from the personality (betting lovers bet big, penny-pinchers bet little) and never goes over the balance of whoever has less.</td>
     <td><b>Kitchen chat.</b> Whoever is more sociable talks more; the reactions depend on the topic (a big laugh at a joke, 👀 at gossip).</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/social-mirror.png" alt="Two coworkers at the bathroom sinks freshening up, with their faces reflected in the mirrors and the bubble 'You're killing it!'" /></td>
-    <td><img src="docs/screenshots/social-drawer.png" alt="Social life section in the agent's details: 'Watching a soap opera on TV with Bruna and Iara', 115 coins, 1 win and 0 losses, the Vanity and Thrift traits, the catchphrase, friendships, rivalries with the score and the statement" /></td>
+    <td><img src="docs/upstream/screenshots/social-mirror.png" alt="Two coworkers at the bathroom sinks freshening up, with their faces reflected in the mirrors and the bubble 'You're killing it!'" /></td>
+    <td><img src="docs/upstream/screenshots/social-drawer.png" alt="Social life section in the agent's details: 'Watching a soap opera on TV with Bruna and Iara', 115 coins, 1 win and 0 losses, the Vanity and Thrift traits, the catchphrase, friendships, rivalries with the score and the statement" /></td>
   </tr>
   <tr>
     <td><b>At the mirror.</b> Vanity lovers stop by the restroom whenever they can — and show up reflected.</td>

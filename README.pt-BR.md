@@ -53,7 +53,7 @@ npm run build
 
 Abra **<http://127.0.0.1:8181>**.
 
-- `./start-clean.sh` limpa variáveis temporárias injetadas pelo sandbox e rota o serviço em detached, ideal para iniciar dentro de ferramentas de IA com sandbox; `npm start` também funciona.
+- `./start-clean.sh` limpa as variáveis temporárias injetadas pelo sandbox, ideal para iniciar dentro de ferramentas de IA com sandbox; para rodar o serviço desacoplado do terminal, inicie-o com duplo fork + setsid. `npm start` também funciona.
 - Docker: `npm run docker:up` (monta somente os diretórios detectados, somente leitura).
 - Sem sessões reais ainda? `OFFICECREW_DEMO=1 npm run dev` mostra dados simulados.
 

@@ -53,7 +53,7 @@ npm run build
 
 打开 **<http://127.0.0.1:8181>**。
 
-- `./start-clean.sh` 会清掉沙箱注入的临时变量，并以 detached 方式脱离当前终端常驻，适合在带沙箱的 AI 工具里启动；也可以直接 `npm start`。
+- `./start-clean.sh` 会清掉沙箱注入的临时变量，适合在带沙箱的 AI 工具里启动；要脱离当前终端常驻，用双 fork + setsid 包裹启动即可，也可以直接 `npm start`。
 - 想用 Docker：`npm run docker:up`（只挂载检测到的工具目录，只读）。
 - 本机还没有真实会话：`OFFICECREW_DEMO=1 npm run dev` 先看模拟效果。
 

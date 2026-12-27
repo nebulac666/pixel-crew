@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/node-%E2%89%A522.12-5fa04e?logo=node.js&logoColor=white" />
+  <img alt="Node.js 22.15+" src="https://img.shields.io/badge/node-%E2%89%A522.15-5fa04e?logo=node.js&logoColor=white" />
   <img alt="零运行时依赖" src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-f08a3c" />
   <img alt="七端统一" src="https://img.shields.io/badge/%E7%BB%9F%E4%B8%80%E9%80%82%E9%85%8D-7%20%E7%AB%AF-8e44ad" />
   <img alt="Apache-2.0 许可" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
@@ -41,7 +41,7 @@ Pixel Crew 只读这些工具本来就会写下的本机会话文件，把它们
 
 ## 60 秒跑起来
 
-**需要**：Node.js ≥ 22.12（内置 `node:sqlite`），macOS / Linux / Windows；本机至少用过上面任意一款工具。
+**需要**：Node.js ≥ 22.15（内置 `node:sqlite`），macOS / Linux / Windows；本机至少用过上面任意一款工具。
 
 ```bash
 git clone https://github.com/nebulac666/pixel-crew.git

@@ -27,7 +27,7 @@
   "type": "module",
   "main": "electron/main.cjs",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "scripts": {
     "dev": "tsx watch --clear-screen=false --exclude './client/**' server/index.ts --dev",

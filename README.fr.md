@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/node-%E2%89%A522.12-5fa04e?logo=node.js&logoColor=white" />
+  <img alt="Node.js 22.15+" src="https://img.shields.io/badge/node-%E2%89%A522.15-5fa04e?logo=node.js&logoColor=white" />
   <img alt="Zéro dépendance d'exécution" src="https://img.shields.io/badge/d%C3%A9pendances%20runtime-0-f08a3c" />
   <img alt="Sept outils unifiés" src="https://img.shields.io/badge/unifi%C3%A9-7%20outils-8e44ad" />
   <img alt="Licence Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
@@ -41,7 +41,7 @@ Pixel Crew lit uniquement les fichiers de session locaux que ces outils écriven
 
 ## Démarrez en 60 secondes
 
-**Prérequis** : Node.js ≥ 22.12 (`node:sqlite` intégré), macOS / Linux / Windows et au moins un des outils ci-dessus utilisé localement.
+**Prérequis** : Node.js ≥ 22.15 (`node:sqlite` intégré), macOS / Linux / Windows et au moins un des outils ci-dessus utilisé localement.
 
 ```bash
 git clone https://github.com/nebulac666/pixel-crew.git

@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: "weekly"
     ignore:
-      # 这些类型定义跟随 Pixel Crew 支持的最低 Node 版本（engines: >=22.12）。若用更新版本的类型，
+      # 这些类型定义跟随 Pixel Crew 支持的最低 Node 版本（engines: >=22.15）。若用更新版本的类型，
       # typecheck 就会放过该版本中并不存在的 API。请手动升级，并与 engines 和 CI 一起改动。
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

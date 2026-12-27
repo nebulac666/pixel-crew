@@ -19,7 +19,7 @@
   <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white" />
   <img alt="零运行时依赖" src="https://img.shields.io/badge/runtime%20dependencies-0-f08a3c" />
   <img alt="七端统一" src="https://img.shields.io/badge/unified-7%20tools-8e44ad" />
-  <img alt="五种界面语言" src="https://img.shields.io/badge/interface-ZH%20EN%20ES%20FR%20PT-4aa8e8" />
+  <span style="display:inline-block;border-radius:3px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;font-size:11px;line-height:20px;vertical-align:middle;white-space:nowrap"><span style="display:inline-block;padding:0 6px;background-color:#555;color:#fff">interface</span><span style="display:inline-block;padding:0 6px;background-color:#4aa8e8;color:#fff">ZH · EN · ES · FR · PT</span></span>
 </p>
 
 <p align="center">

@@ -116,13 +116,18 @@ function main(argv: string[]): void {
     return;
   }
 
-  const dir = mkdtempSync(join(tmpdir(), 'officecrew-release-'));
+  const remote = run('git', ['remote', 'get-url', 'origin']);
+  const match = remote.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/);
+  if (!match) fail(`无法从 origin 解析 GitHub 仓库：${remote}`);
+  const repo = match[1];
+
+  const dir = mkdtempSync(join(tmpdir(), 'pixel-crew-release-'));
   try {
     const file = join(dir, 'notas.md');
     writeFileSync(file, `${notes}\n`);
     run('git', ['tag', '-a', tag, '-m', `Pixel Crew ${tag}`]);
     run('git', ['push', 'origin', tag]);
-    const url = run('gh', ['release', 'create', tag, '--verify-tag', '--title', `Pixel Crew ${tag}`, '--notes-file', file]);
+    const url = run('gh', ['release', 'create', tag, '--repo', repo, '--verify-tag', '--title', `Pixel Crew ${tag}`, '--notes-file', file]);
     console.log(`✓ Release publicada: ${url}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });

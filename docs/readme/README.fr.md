@@ -19,7 +19,7 @@
   <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white" />
   <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-0-f08a3c" />
   <img alt="Seven tools unified" src="https://img.shields.io/badge/unified-7%20tools-8e44ad" />
-  <img alt="Interface in Simplified Chinese, English, Spanish, French and Portuguese" src="https://img.shields.io/badge/interface-ZH%20%C2%B7%20EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT-4aa8e8" />
+  <img alt="Interface in Simplified Chinese, English, Spanish, French and Portuguese" src="https://img.shields.io/badge/interface-ZH%20EN%20ES%20FR%20PT-4aa8e8" />
 </p>
 
 <p align="center">

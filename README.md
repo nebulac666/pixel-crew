@@ -1,7 +1,7 @@
 <!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
-  <img src="client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew 标志：像素风办公楼" />
+  <img src="https://raw.githubusercontent.com/nebulac666/pixel-crew/e1639db9e52bffc8a37ae483b9a04af8e9fcddcd/client/public/assets/brand/logo-mark@4x.png" width="104" alt="Pixel Crew 标志：像素风办公楼" />
 </p>
 
 <h1 align="center">Pixel Crew</h1>

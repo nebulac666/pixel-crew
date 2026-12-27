@@ -1,6 +1,6 @@
 {
   "name": "pixel-crew",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Pixel Crew：把 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek 变成一间实时像素办公室，含统一 token 口径与每日看板。基于 OfficeCrew（Apache-2.0）改造。",
   "license": "Apache-2.0",

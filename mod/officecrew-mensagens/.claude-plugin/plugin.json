@@ -1,7 +1,7 @@
 {
   "name": "officecrew-mensagens",
   "displayName": "Pixel Crew：通过办公室发消息",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "把你在 Pixel Crew 中输入的消息（代理面板或终端）送达 Claude Code 会话，就像你亲自在终端里输入的一样。",
   "author": {
     "name": "nebulac666",

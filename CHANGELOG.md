@@ -9,6 +9,25 @@ GitHub release 的发布说明（`npm run release`），Pixel Crew 在 **设置 
 
 暂无未发布变更。
 
+## [1.0.1] - 2026-12-28
+
+### 修复
+
+- **DeepSeek 帮助口径**：帮助面板及英语 / 西班牙语 / 法语 / 葡萄牙语词典中的「8 小时内有活动进场」统一改为「最近 30 天内有活动进场」，与代码及五语言 README 一致。
+- **World 配置说明**：源码注释与类型说明去除预置服务端地址，明确需同时设置 `OFFICECREW_WORLD=1` 与有效的 `OFFICECREW_WORLD_URL`。
+- **锁定文件与更新日志**：`package-lock.json` 包名称改为 `pixel-crew`，替换上游遗留的 `CHANGELOG.md`（原含旧版本口径与上游发布说明）。
+
+### 文档与截图
+
+- **五语言 README 完整对齐**：以中文 README 为唯一基准同步 English / Español / Français / Português，补齐新增功能、修正已修改功能、删除已取消功能，并逐项说明七端差异；多语言 README 归入 `docs/readme/`。
+- **项目自拍截图**：新增 `scripts/shots.mjs` 与 `scripts/world-shots.mjs`，实拍 31 张 Pixel Crew 自有截图并替换上游旧品牌图片，五语言 README 全部引用。
+- **独立品牌**：移除用户可见的上游外链与失效语言徽章，合规归属声明仅保留于 `LICENSE`、`NOTICE`、`docs/MODIFICATIONS.md` 与源码归属注释。
+
+### 稳定性与门禁
+
+- **CI**：改用 `.nvmrc` 的 Node 22.23.2，最低版本提升至 22.15（满足 `node:sqlite` 与 `zstdCompressSync`），并恢复工作流中的多语言与品牌完整性门禁。
+- **校验**：`brand-audit.mjs` 增加全级别标题锚点与本地链接完整性校验（269 条链接）；稳定 `watchWorkBuddyDb` 在高并发下的文件监听测试。
+
 ## [1.0.0] - 2026-12-28
 
 ### 新增
@@ -26,5 +45,6 @@ GitHub release 的发布说明（`npm run release`），Pixel Crew 在 **设置 
 
 - 独立品牌 **Pixel Crew / nebulac666**，基于 OfficeCrew（Apache-2.0）改造；合规归属声明仅保留于 `LICENSE`、`NOTICE`、`docs/MODIFICATIONS.md` 与源码归属注释。
 
-[未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.0...HEAD
+[未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.1
 [1.0.0]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.0

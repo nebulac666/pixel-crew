@@ -1,7 +1,7 @@
 {
   "name": "officecrew",
   "displayName": "Pixel Crew",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "把会话接入 Pixel Crew：为办公室记录套餐用量（5 小时与每周），在其他会话需要你时于提示符下方提醒，并添加 /officecrew 命令。",
   "author": {
     "name": "nebulac666",

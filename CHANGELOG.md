@@ -9,7 +9,7 @@
 
 ## [未发布]
 
-- 五语言 README 按本项目实际功能补齐为完整文档（各约 290 行、14 个章节、40 个环境变量、安装/可选集成/交互/数据口径/配置速查/工作原理/隐私/故障排查），品牌门禁新增文档完整性检查，防止再次缩水。
+- 五语言 README 按本项目实际功能补齐为完整文档（各 526–527 行、19 个章节、45 个环境变量）：补回「办公室长什么样」「社交生活」「Pixel Crew World」「免责声明」四章，以及手机 HTTPS 访问、Docker 挂载、插件安装参数与旧方式、逐项交互操作、API 路由表、逐项安全边界、13 条折叠排查详述；品牌门禁把完整性门槛提高至 >=450 行 / >=18 章节 / >=44 环境变量，并校验目录锚点，防止再次缩水。
 - 修复 `server/sources/workbuddy/db-watch.test.ts` 在高并发下的偶发失败：固定 200 ms 等待改为轮询（最多 2 秒），并移除与 macOS FSEvents 保守触发冲突的「无关文件零触发」断言（文件名过滤由 `isWorkBuddyDbFile` 纯函数测试覆盖）。
 - 整理仓库目录与上游归档：移除无引用的 `start-local.command`、过时的 `docs/from-habblaud.md`、30 张上游归档截图及 `docs/upstream/` 上游文档归档；四语言 README 统一移入 `docs/readme/`（根目录保留中文首页 `README.md`）；五语言 README、CHANGELOG 与 World 条款中的上游外链改为纯文字署名，各项说明以本仓库内容为准；`CLAUDE.md` 收敛为 `@AGENTS.md`，清理旧 World 葡语/英语提示；修正 `NOTICE` 的修改清单路径，品牌门禁改为严格按文档目录校验相对链接，并增加遗留文件回退与用户可见文档外链检查。
 - 补齐五语言 README（简体中文 / English / Português / Español / Français）与顶部切换入口，重写首屏介绍并逐一列出 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek；顶栏像素字模与全部 `docs/screenshots/` 截图中的旧品牌字样改为 PixelCrew；帮助面板补齐 Cursor、TRAE CN、豆包工作、DeepSeek 独立章节；品牌门禁新增顶栏点阵与 README 多语言检查。

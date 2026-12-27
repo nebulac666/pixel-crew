@@ -114,7 +114,7 @@ const updates = new UpdateChecker({
 });
 updates.load();
 // Pixel Crew World（server/world/）：本机上的账号与角色。默认关闭；显式设置 OFFICECREW_WORLD=1
-// 与 OFFICECREW_WORLD_URL（默认 server.officecrew.com）后才连接世界服务端。在用户创建账号并登录之前，
+// 与 OFFICECREW_WORLD_URL（无预置服务端地址）后才连接世界服务端。在用户创建账号并登录之前，
 // 不会有任何数据离开本机；OFFICECREW_WORLD=0 会隐藏全部内容
 // （路由返回 404，界面上也不显示）；OFFICECREW_WORLD_URL 被拒绝时该功能保持关闭。
 const worldStore = new WorldSettingsStore(join(config.dataDir, 'world.json'));

@@ -23,8 +23,8 @@
 //    已不再生效。
 // 4. 运行 `docker compose up -d --build`，等待 /api/health 并显示 URL。
 // 5. 最后说明 Pixel Crew World 是否开启（OFFICECREW_WORLD_URL 来自环境变量或 .env，按服务端的方式
-//    校验）以及指向哪个服务端；没有该变量时默认开启并指向 server.officecrew.com（"(默认)"），
-//    OFFICECREW_WORLD=0 则全部关闭。
+//    校验）以及指向哪个服务端；没有该变量时 World 保持关闭（无预置服务端地址），
+//    需 OFFICECREW_WORLD=1 与有效的 OFFICECREW_WORLD_URL 才开启。
 // 6. 在“已经”安装了其他版本 mod 的账户上更新 Pixel Crew 的 mod（在
 //    更新 Pixel Crew 之后）：重新读取本目录的 marketplace，并用每个账户的
 //    CLAUDE_CONFIG_DIR 运行 `claude plugin update`。绝不自行安装；若缺少 `claude` 或执行失败，只是一个提示。在有 mod

@@ -7,12 +7,12 @@
 ## 开始之前
 
 - 对于 bug 和想法，请先在 [issues](https://github.com/nebulac666/pixel-crew/issues) 里查找该问题是否已被登记。
-- 对于较大的改动或会改变 OfficeCrew 行为的改动，请先开一个 issue 讨论方案，然后再动手实现。
+- 对于较大的改动或会改变 Pixel Crew 行为的改动，请先开一个 issue 讨论方案，然后再动手实现。
 - 优先选择小而聚焦的改动。如果改动会改变办公室里显示的内容或发生的事情，请在 pull request 中描述这一行为。
 
 ## 准备环境
 
-OfficeCrew 需要 Node.js 22.12 或更高版本以及 npm。克隆仓库之后：
+Pixel Crew 需要 Node.js 22.15 或更高版本（推荐 `.nvmrc` 的 22.23.2）以及 npm。克隆仓库之后：
 
 ```sh
 npm install
@@ -23,7 +23,7 @@ npm run dev
 
 ## 文案与翻译
 
-OfficeCrew 的界面有简体中文、英语、葡萄牙语、西班牙语和法语。简体中文是源语言：
+Pixel Crew 的界面有简体中文、英语、葡萄牙语、西班牙语和法语。简体中文是源语言：
 
 - 所有面向使用者的文本（界面、错误、日志、安装脚本）都以中文写在 `tr()`（`shared/i18n.ts`）里。取值通过编号的
   空位传入：`tr('读取 {0}', [file])`。同一句中文需要区分外文时写成 `tr('智能体｜Agentes')`，界面只显示竖线左边。
@@ -36,9 +36,7 @@ OfficeCrew 的界面有简体中文、英语、葡萄牙语、西班牙语和法
 在提交 pull request 之前，请运行：
 
 ```sh
-npm run typecheck
-npm test
-npm run build
+npm run verify
 ```
 
 如果改动涉及某个 Claude Code plugin，还要验证受影响的 plugin：
@@ -56,8 +54,8 @@ claude plugin test mod/officecrew
 - 如果有关联的 issue，请引用它。
 - 对于视觉改动，如果有助展示结果，请附上截图或 GIF。请在演示模式（URL 加 `?mock=1` 或 `npm run demo`）下截图，
   该模式只显示虚构的 agent。
-- 当改动给 OfficeCrew 使用者带来可见变化时，请更新 `CHANGELOG.md` 的 **未发布** 一节。
-- 触及 `shared/world/` 或 `server/world/`（OfficeCrew World）的 PR 需要说明离开计算机的数据有什么变化，评审时会
+- 当改动给 Pixel Crew 使用者带来可见变化时，请更新 `CHANGELOG.md` 的 **未发布** 一节。
+- 触及 `shared/world/` 或 `server/world/`（Pixel Crew World）的 PR 需要说明离开计算机的数据有什么变化，评审时会
   对照代码检查 [`docs/world/privacidade.md`](docs/world/privacidade.md) 的清单。请先阅读
   [`shared/world/README.md`](shared/world/README.md)。
 - 不要在截图、示例或日志中包含个人数据、凭据或会话的私密内容。

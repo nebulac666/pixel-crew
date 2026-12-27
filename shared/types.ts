@@ -411,7 +411,7 @@ export interface OfficeSnapshot {
     updates?: UpdateStatus;
     /**
      * Pixel Crew World（server/world/）：`enabled` = 该区块会显示（OFFICECREW_WORLD 不为 0，且世界服务器
-     * 被接受：默认的 server.officecrew.com，或一个有效的 OFFICECREW_WORLD_URL；被拒绝时功能关闭，World 的任何内容
+     * 被接受：一个有效的 OFFICECREW_WORLD_URL（无预置服务端地址）；被拒绝时功能关闭，World 的任何内容
      * 都不显示）；`configured` = 世界服务器已被接受；`state` = 本机上的
      * 账号；`building`（增量字段，仅在账号已批准且角色已创建时）= 世界中该建筑的摘要
      * ：是否已连接、是否已暂停、最近一次上报的楼层和 agent 及其时间、是否退出了世界、以及世界服务器

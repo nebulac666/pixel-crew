@@ -36,7 +36,7 @@
   ✋ Elias（app-mobile）：在终端回答
   ```
 
-  不在线时：`OfficeCrew 未在 http://localhost:8181 响应。要启动它，请在 OfficeCrew 目录中运行 npm run docker:up。`
+  不在线时：`Pixel Crew 未在 http://localhost:8181 响应。要启动它，请在 Pixel Crew 目录中运行 npm run docker:up。`
 
 ### 它访问什么
 
@@ -52,7 +52,7 @@
 ```
 
 用白话说：它只观察（没有任何 hook 决定什么：不批准工具、不修改 prompt、不读消息），只写一个文件（用量文件），
-只与 `127.0.0.1` 通信，并读取五个环境变量。`$.clock.after` 是每次询问 OfficeCrew 的 2 s 时限
+只与 `127.0.0.1` 通信，并读取五个环境变量。`$.clock.after` 是每次询问 Pixel Crew 的 2 s 时限
 （`$.http.fetch` 不接受 AbortSignal）。
 
 ## `officecrew-permissoes` —— 通过办公室回答权限
@@ -60,12 +60,12 @@
 一个普通的 `PermissionRequest` hook（不是 mod），位于 `officecrew-permissoes/hooks/hooks.json`：
 
 ```json
-{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no OfficeCrew" }] }
+{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no Pixel Crew" }] }
 ```
 
 `hooks/permission-hook.mjs` 脚本与 `npm run hooks:install` 安装的是同一个（唯一来源；纯 Node，只用 `node:*`，
-因为 Claude Code 只把 plugin 文件夹复制到缓存）。它把请求发给本地 OfficeCrew 并最多等待 5 分钟回复；终端中的
-对话框仍然存在，谁先回答就以谁为准。OfficeCrew 未运行或没有任何页面打开时，它会立即退出。端口：`OFFICECREW_PORT`
+因为 Claude Code 只把 plugin 文件夹复制到缓存）。它把请求发给本地 Pixel Crew 并最多等待 5 分钟回复；终端中的
+对话框仍然存在，谁先回答就以谁为准。Pixel Crew 未运行或没有任何页面打开时，它会立即退出。端口：`OFFICECREW_PORT`
 （默认 8181）；等待：`OFFICECREW_PERMISSION_TIMEOUT`（默认 300 s，最多 86400 s = 24 h；plugin 中 hook 的超时是 86430 s）。
 要在远离电脑时用手机批准，请在账户的 `settings.json` 中加入
 `"env": { "OFFICECREW_PERMISSION_TIMEOUT": "86400" }`：它对之后打开的会话生效。后台子 agent 只在 hook 结束时才显示
@@ -110,11 +110,11 @@
 
 用白话说：只有一个 hook（`session.start`，它启动轮次的时钟）；它在会话中的唯一动作是消息的 `$.prompt.submit`；它不读
 对话、不写任何文件、只与 `127.0.0.1` 通信，并读取四个环境变量（账户来自 `CLAUDE_CONFIG_DIR`，与 mod 一样）。
-`$.clock.after` 是每次请求 OfficeCrew 以及每次 `$.prompt.submit` 的 2 s 时限。
+`$.clock.after` 是每次请求 Pixel Crew 以及每次 `$.prompt.submit` 的 2 s 时限。
 
-端口：`OFFICECREW_PORT`（默认 8181）。需要 Claude Code 2.1.287+ 以及开启了消息功能的 OfficeCrew：与终端和权限相同的
+端口：`OFFICECREW_PORT`（默认 8181）。需要 Claude Code 2.1.287+ 以及开启了消息功能的 Pixel Crew：与终端和权限相同的
 限制（端口绑定到 `127.0.0.1` 且 Host 头为本地）并且 `OFFICECREW_MENSAGENS` 未关闭（`0`、`false`、`off` 或 `no` 会关闭）。
-本机任何与 OfficeCrew 通信的进程都能向装有该 plugin 的会话发送消息：这就是本地限制的原因。
+本机任何与 Pixel Crew 通信的进程都能向装有该 plugin 的会话发送消息：这就是本地限制的原因。
 
 ## 开发
 

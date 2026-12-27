@@ -39,13 +39,13 @@ if (!base) {
 const problems = [];
 const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
 try {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2, locale: 'zh-CN' });
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') problems.push(`[console.${m.type()}] ${m.text()}`);
   });
   page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
-  // 葡萄牙语（原始语言），即使浏览器是其他语言。
-  await page.addInitScript(() => localStorage.setItem('officecrew:locale', 'pt-BR'));
+  // 简体中文（源语言），即使浏览器是其他语言。
+  await page.addInitScript(() => localStorage.setItem('officecrew:locale', 'zh-CN'));
   await page.goto(`${base}/?mock=1&world=approved`, { waitUntil: 'load', timeout: 60_000 });
 
   // 顶部栏的“在世界中”标签会打开“设置 › Pixel Crew World”。
@@ -57,7 +57,7 @@ try {
   await page.locator('#ui-world').screenshot({ path: join(out, 'world-predio.png'), animations: 'disabled' });
   console.log('salvo:', join(out, 'world-predio.png'));
 
-  await card.getByRole('button', { name: 'Ver o que foi enviado' }).click();
+  await card.getByRole('button', { name: '查看已发送内容' }).click();
   await page.locator('.ui-world-sent__json').waitFor({ timeout: 10_000 });
   await page.waitForTimeout(500);
   await page.locator('.ui-world-sent').screenshot({ path: join(out, 'world-enviado.png'), animations: 'disabled' });
@@ -125,7 +125,7 @@ try {
   await page.screenshot({ path: join(out, 'world-visita.png') });
   console.log('salvo:', join(out, 'world-visita.png'));
   // 侧栏：正在等待主人的那个人的卡片
-  await page.locator('.ui-visit-agent', { hasText: 'Beatriz' }).click();
+  await page.locator('.ui-visit-agent', { hasText: '晓雯' }).click();
   await page.waitForTimeout(900);
   await page.locator('.ui-visit-panel').screenshot({ path: join(out, 'world-visita-painel.png') });
   console.log('salvo:', join(out, 'world-visita-painel.png'));
@@ -165,6 +165,23 @@ try {
   await page.waitForTimeout(1250);
   await page.screenshot({ path: join(out, 'world-praca.png'), clip: { x: 260, y: 130, width: 880, height: 640 } });
   console.log('salvo:', join(out, 'world-praca.png'));
+
+  // World 账号阶段：无账号、候补名单、角色编辑器（同样是 ?mock=1 的虚构数据）。
+  const worldPanel = async (state, file) => {
+    await page.goto(`${base}/?mock=1&world=${state}`, { waitUntil: 'load', timeout: 60_000 });
+    await page.locator('.ui-btn-world').click({ timeout: 20_000 });
+    await page.locator('.ui-world-dialog').waitFor({ state: 'visible', timeout: 10_000 });
+    await page.waitForTimeout(600);
+    await page.locator('.ui-world-dialog').screenshot({ path: join(out, file), animations: 'disabled' });
+    console.log('salvo:', join(out, file));
+  };
+  await worldPanel('logged_out', 'world-sem-conta.png');
+  await worldPanel('waiting', 'world-lista-de-espera.png');
+  await page.locator('.ui-world-dialog').getByRole('button', { name: '创建我的角色' }).click();
+  await page.locator('.ui-world__character').waitFor({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: join(out, 'world-personagem.png'), clip: { x: 240, y: 60, width: 920, height: 780 } });
+  console.log('salvo:', join(out, 'world-personagem.png'));
 } finally {
   await browser.close();
   await vite?.close();

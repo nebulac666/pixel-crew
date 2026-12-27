@@ -1,7 +1,7 @@
 # Pixel Crew 如何与 World 通信，以及不要做什么
 
-OfficeCrew World 是一座在线城市，每个 Pixel Crew 在其中变成一栋楼，实时呈现。**本项目默认关闭**（需显式设置 `OFFICECREW_WORLD=1`），默认指向
-`server.officecrew.com`（或你设置的 `OFFICECREW_WORLD_URL`），但**在你创建账户并进入之前，什么都不会离开计算机**；
+Pixel Crew World 是一座在线城市，每个 Pixel Crew 在其中变成一栋楼，实时呈现。**本项目默认关闭且没有预置服务端地址**：需同时显式设置 `OFFICECREW_WORLD=1` 与 `https://` 或 `wss://` 的 `OFFICECREW_WORLD_URL` 才启用，
+**在你创建账户并进入之前，什么都不会离开计算机**；
 `OFFICECREW_WORLD=0` 关闭一切（连路由都隐藏）。什么可以离开、什么永远不会离开，见
 [`docs/world/privacidade.md`](../../docs/world/privacidade.md)。
 
@@ -12,7 +12,7 @@ OfficeCrew World 是一座在线城市，每个 Pixel Crew 在其中变成一栋
 ## 谁和谁通信
 
 ```
-浏览器 ──/api/world/*──▶ OfficeCrew 本地服务器 ──HTTPS /v1/*──▶ OfficeCrew World 服务器
+浏览器 ──/api/world/*──▶ Pixel Crew 本地服务器 ──HTTPS /v1/*──▶ Pixel Crew World 服务器
    (仅本地端口，            (server/world/：将 token 存入          (私有仓库；重新校验全部内容
     Host 为本地)             world.json，权限 600)                  后自行决定)
 ```

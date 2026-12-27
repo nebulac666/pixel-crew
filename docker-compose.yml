@@ -47,11 +47,11 @@ services:
       OFFICECREW_REMOTE_PASSWORD_HASH: ${OFFICECREW_REMOTE_PASSWORD_HASH:-}
       OFFICECREW_REMOTE_ALLOW: ${OFFICECREW_REMOTE_ALLOW:-}
       OFFICECREW_REMOTE_INSECURE_HTTP: ${OFFICECREW_REMOTE_INSECURE_HTTP:-}
-      # OfficeCrew World（默认开启：server.officecrew.com；在创建账户之前不会发送任何数据）。OFFICECREW_WORLD=0 关闭全部功能。
+      # Pixel Crew World（默认关闭：需同时设 OFFICECREW_WORLD=1 与 OFFICECREW_WORLD_URL 才启用，且不预置服务端地址）。
       OFFICECREW_WORLD: ${OFFICECREW_WORLD:-}
       OFFICECREW_WORLD_URL: ${OFFICECREW_WORLD_URL:-}
       OFFICECREW_WORLD_DEV: ${OFFICECREW_WORLD_DEV:-}
-    # 从容器内部看到的宿主机（测试本地 OfficeCrew World 服务端时用：OFFICECREW_WORLD_URL=
+    # 从容器内部看到的宿主机（测试本地 Pixel Crew World 服务端时用：OFFICECREW_WORLD_URL=
     # http://host.docker.internal:<端口> 加上 OFFICECREW_WORLD_DEV=1）。在 Docker Desktop 里该名称已存在；
     # 在 Linux 上，host-gateway 会把它指向宿主机。不使用 World 时无副作用。
     extra_hosts:

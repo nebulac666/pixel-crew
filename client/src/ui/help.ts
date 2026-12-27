@@ -112,9 +112,9 @@ const DOUBAO_HELP: string[] = [
   tr('豆包工作只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的会话对话。'),
 ];
 
-/** 办公区中的 DeepSeek：8 小时内有活动的会话进场，zstd 正文不进消息索引。 */
+/** 办公区中的 DeepSeek：最近 30 天内有活动的会话进场，zstd 正文不进消息索引。 */
 const DEEPSEEK_HELP: string[] = [
-  tr('DeepSeek Harness 在 8 小时内有活动的会话各占一个小人，按真实 cwd 归房间；用量（含缓存命中 token）与工作时长从本机 session.vN.jsonl(.zstd) 只读解析，按本地自然日归桶。'),
+  tr('DeepSeek Harness 在最近 30 天内有活动的会话各占一个小人，按真实 cwd 归房间；用量（含缓存命中 token）与工作时长从本机 session.vN.jsonl(.zstd) 只读解析，按本地自然日归桶。'),
   tr('DeepSeek 只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的会话对话（正文 zstd 不进消息索引）。'),
 ];
 

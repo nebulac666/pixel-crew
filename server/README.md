@@ -1,6 +1,6 @@
 # Pixel Crew 服务器
 
-纯 Node（无运行时依赖）。监视本机所有账户下 Claude Code **已打开**的会话，维护办公室模型并通过 SSE 广播全部内容。
+纯 Node（无运行时依赖）。监视本机 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作与 DeepSeek **最近 30 天**的会话，维护办公室模型并通过 SSE 广播全部内容。七端统一口径、来源差异与完整环境变量以根目录 [`README.md`](../README.md) 为准。
 
 ```
 npm run dev      # 服务器 + Vite（middleware，HMR），http://127.0.0.1:8181
@@ -77,7 +77,7 @@ Claude Code 2.1.292+，不计 monitors）；在不写入 `shell` 的版本中，
 | `GET /api/mod/summary?account=&session=` | 供 Claude Code 的 mod 使用的 `ModSummary`：`{version, agents, working, waiting:[{id, name, room, account, waitingFor, since, answerable}]}`，不含演示，也不含提问者所在的会话（见下文） |
 | `GET /api/updates` | `{version, ...UpdateStatus}`：使用中的版本以及新版本检查的结果（见下文） |
 | `POST /api/updates/check` | "立即检查"：查询 GitHub（最多每 30 s 一次）并返回 `{version, ...UpdateStatus}` |
-| `/api/world/*` | OfficeCrew World（账户、角色和楼宇；默认关闭，`OFFICECREW_WORLD=1` 与 `OFFICECREW_WORLD_URL` 开启）：仅通过本地端口且 `Host` 为本地；见下文 |
+| `/api/world/*` | Pixel Crew World（账户、角色和楼宇；默认关闭，`OFFICECREW_WORLD=1` 与 `OFFICECREW_WORLD_URL` 开启）：仅通过本地端口且 `Host` 为本地；见下文 |
 | `POST /api/permissions` | （hook）登记一个权限请求：`201 {id, expiresAt}` 或 `200 {skip}`；仅在本地绑定下可用（见下文） |
 | `GET /api/permissions/:id/wait` | （hook）最长 25 s 的 long-poll（`?timeout=` 以秒为单位）：`{status: 'pending' \| 'decided' \| 'released', ...}` |
 | `GET /api/permissions/:id` | （页面）带参数的请求详情（含 `input` 的 `PermissionRequestInfo`） |
@@ -157,7 +157,7 @@ transcript：虚构的对话来自 `shared/demo/terminal.ts`（每 500 ms 更新
 URL 中的日期只接受合法日期的 `AAAA-MM-DD`，文件路径只由它拼成（不允许 `..`、编码的斜杠或空字节）。
 `scripts/demo-timeline.ts`（`npm run demo:timeline`）使用同一个录制器，带模拟时钟和 `DemoSimulator`，用来生成只有虚构
 数据的整天。
-## Meu dia（当天统计）
+## 我的今天（当天统计）
 
 `history/daystats.ts` 每 1 s 采样一次办公室快照，并把 agent 交给 `shared/daystats.ts` 的纯跟踪器，它按 agent 累计从上
 一次采样起处于当时状态（`working`、`waiting`、`shell`、`idle`；`done` 和 `offline` 不计）的时间，区间在 `statusSince`
@@ -248,7 +248,7 @@ Claude Code 2.1.287+ 的 `officecrew-permissoes` plugin，或由 `npm run hooks:
 - **状态：** `queued` → `sent`（plugin 取走）→ `delivered` 或 `failed`。`queued` 60 s 内未被取走、`sent` 30 s 内未确认
   或 agent 离开 = `failed`，并带原因。`delivered` = 已进入会话或其队列（agent 忙时，在它结束回合时进入）。已解决的保留
   10 分钟供 `GET` 使用；
-- 已交付：agent 上出现活动 ✉️ "Mensagem pelo OfficeCrew"（详情打码并截断）；演示的 agent 收到虚构消息，约 1 s 内交付，
+- 已交付：agent 上出现活动 ✉️ "Mensagem pelo Pixel Crew"（详情打码并截断）；演示的 agent 收到虚构消息，约 1 s 内交付，
   没有真实会话。
 
 路由（`messages/http.ts`）遵循终端的限制再加一把锁：`ServerConfig.messages` = 终端开启且 `OFFICECREW_MENSAGENS` 未关闭
@@ -275,7 +275,7 @@ Claude Code 2.1.287+ 的 `officecrew-permissoes` plugin，或由 `npm run hooks:
 - 当主 agent 到达一个有角色的房间且名称空闲时，它以 `name`、`look`、`seed`、`parts` 和 `custom: true` 诞生。正在离开的
   不算，因为通常是同一个会话重新打开。如果名称不空闲，就照常随机抽取。
 - 角色有所有者（`owner`，最后接收或保存它的 `sessionId`；`/clear` 会把所有者转给新会话）：不是所有者且已有保存名称的
-  会话保留自己的名称，这样 OfficeCrew 重启不会更换身份，也不会在会话中途改变角色。
+  会话保留自己的名称，这样 Pixel Crew 重启不会更换身份，也不会在会话中途改变角色。
 - 已选的名称会被保留：随机抽取不会分配它们，且不区分大小写。对在场者（包括演示的）的名字或其他房间的名字，`PUT`
   返回 `409`。
 - `/clear` 保留角色，并且不会把所选名称写为新会话的随机名称。
@@ -320,7 +320,7 @@ Claude Code）。Id：`<账户>:<threadId>`，`sessionId` = threadId。
   相同的限制）。`canMessage` = 有投递者（找到二进制，或最多 10 s 内见过辅助程序）。返回 0 = 进入会话队列
   （`delivered`）；Codex 在会话空闲时大约每 10 s 消费一次队列。
 
-## OfficeCrew World
+## Pixel Crew World
 
 默认关闭且没有预置服务器：`OFFICECREW_WORLD=1` 与 `OFFICECREW_WORLD_URL` 一起才会开启（在你创建账户并进入之前，什么都
 不会离开计算机）（离开计算机的内容：
@@ -362,7 +362,7 @@ Claude Code）。Id：`<账户>:<threadId>`，`sessionId` = threadId。
   在连接、断开、暂停、恢复以及每次 ack 时通知快照（`markDirty`）。任务和压缩（`signals.ts`）由同一个 `Office.onChange`
   观察，每秒最多一次，无论是否连接；在办公室启动期间（`Office.isBooting`）不观察也不发送。
 - `ids.ts`：世界的 id，只在内存中（每个房间 `f_` + 10 位十六进制，每个 agent `a_` + 8 位十六进制，`crypto.randomBytes`），
-  每个 id 的生命周期为随机的 24 h ± 6 h；消失又回来（或 OfficeCrew 重启）会得到新 id。
+  每个 id 的生命周期为随机的 24 h ± 6 h；消失又回来（或 Pixel Crew 重启）会得到新 id。
 - `tokens.ts`：楼宇今天和最近 7 个自然日的 tokens（输入 + 输出），来自 `real` 来源的"Meu dia"（演示从不进入），四舍五入
   到 2 位数字；过去的天保留，今天的每 15 s 重读。
 - `theme.ts`：把所选主题解析为给包的取值（自动跟随办公室的日历，按服务器本地日期：Docker 中为 UTC）。`signals.ts`：
@@ -441,31 +441,31 @@ git 时为 `unknown`；`OFFICECREW_BUILD_COMMIT`/`OFFICECREW_BUILD_DIRTY` 替代
 | `OFFICECREW_TRAE_EVENTS` | `~/.officecrew/trae-events` | TRAE hook 事件目录；兼容仓库内 `.trae/office-events` |
 | `OFFICECREW_DOUBAO_DIR` | 按平台自动 | 豆包工作数据目录（同上的应用配置根目录下 `DoubaoWork`）；不存在时不注册该来源 |
 | `OFFICECREW_DEEPSEEK_DIR` | `~/.dsh` | DeepSeek Harness 数据根（需含 `sessions/`）；也认 `DSH_HOME`；不存在时不注册 |
-| `OFFICECREW_DATA_DIR` | `~/.officecrew`（Docker：`/data`） | OfficeCrew 的状态（项目名称和角色持久化在 `names.json`，时间线在 `timeline/`，Meu dia 统计在 `stats/`，工具目录覆盖在 `paths.json`，最近一次版本检查在 `updates.json`） |
+| `OFFICECREW_DATA_DIR` | `~/.officecrew`（Docker：`/data`） | Pixel Crew 的状态（项目名称和角色持久化在 `names.json`，时间线在 `timeline/`，Meu dia 统计在 `stats/`，工具目录覆盖在 `paths.json`，最近一次版本检查在 `updates.json`） |
 | `OFFICECREW_TIMELINE` | 开启 | `0` 关闭 timelapse 时间线的录制 |
 | `OFFICECREW_UPDATE_CHECK` | 开启 | `0` 关闭新版本检查（`package.json` 中仓库在 GitHub 的 releases，每 6 h 一次） |
-| `OFFICECREW_LANG` | 系统语言（`LC_ALL`/`LANG`/Intl） | 服务器生成的文本的语言：`pt-BR` 或 `fr`（shared/i18n.ts） |
+| `OFFICECREW_LANG` | 系统语言（`LC_ALL`/`LANG`/Intl） | 服务器生成的文本的语言：`zh-CN` / `en` / `pt-BR` / `es` / `fr`（shared/i18n.ts） |
 | `OFFICECREW_DEMO` | 关闭 | `1` 在启动时开启演示模式 |
 | `OFFICECREW_IN_DOCKER` | 自动（`/.dockerenv`） | `1` = 不核对 PID（它们属于宿主机） |
 | `OFFICECREW_ACCOUNTS` | — | 来自宿主机（Docker）的账户元数据 JSON：`[{id, configDir, mountDir, short, name, email, organization, plan, color, cachedUsage}]`，按 `id`、`mountDir` 或 `configDir` 匹配 |
-| `OFFICECREW_USAGE_DIR` | `~/.officecrew/usage`（Docker：`/usage`） | 由 statusline tap 或 Claude Code 的 mod 捕获的用量文件夹，每 5 s 重读 |
+| `OFFICECREW_USAGE_DIR` | `~/.officecrew/usage`（Docker：`/usage`） | 由 statusline tap 或 Claude Code 的 mod 捕获的用量文件夹，每 5 分钟轮询（文件变化即时作废缓存） |
 | `OFFICECREW_ALLOWED_HOSTS` | — | `Host`/`Origin` 额外接受的名字（逗号分隔）；`localhost`、`*.localhost` 和 IP 始终有效 |
-| `OFFICECREW_WORLD_URL` | — | OfficeCrew World 的服务器（必填）：只有 `https://` 或 `wss://`，不带路径；`http://127.0.0.1:*` 仅在开发模式（被拒绝时 World 关闭）。楼宇通过同一来源的 WebSocket（`/v1/socket`）上线 |
-| `OFFICECREW_WORLD` | 关闭 | `1`（`true`、`yes`、`on`）开启 OfficeCrew World；`0` 让路由保持 404，界面中什么都没有，也不会发送任何东西 |
-| `OFFICECREW_WORLD_DEV` | 关闭（`--dev` 开启） | `1` 接受 `http://127.0.0.1` 或 `ws://127.0.0.1` 上的 world 服务器 |
+| `OFFICECREW_WORLD_URL` | — | Pixel Crew World 的服务器（必填）：只有 `https://` 或 `wss://`，不带路径；`http://127.0.0.1:*` 仅在开发模式（被拒绝时 World 关闭）。楼宇通过同一来源的 WebSocket（`/v1/socket`）上线 |
+| `OFFICECREW_WORLD` | 关闭 | `1`（`true`、`yes`、`on`）开启 Pixel Crew World；`0` 让路由保持 404，界面中什么都没有，也不会发送任何东西 |
+| `OFFICECREW_WORLD_DEV` | 关闭（`--dev` 开启） | `1` 接受 `http://127.0.0.1` 或 `http://host.docker.internal` 上的本地 World 服务器 |
 
-在权限 hook 中（Claude Code 的环境；安装器写入的 `--port`/`--timeout` 参数优先）：`OFFICECREW_PORT`（OfficeCrew 的端口，
-默认 `8181`）、`OFFICECREW_PERMISSION_TIMEOUT`（在 OfficeCrew 中等待回复的秒数，默认 `300`，介于 5 和 1800 之间）以及
+在权限 hook 中（Claude Code 的环境；安装器写入的 `--port`/`--timeout` 参数优先）：`OFFICECREW_PORT`（Pixel Crew 的端口，
+默认 `8181`）、`OFFICECREW_PERMISSION_TIMEOUT`（在 Pixel Crew 中等待回复的秒数，默认 `300`，介于 5 和 1800 之间）以及
 `OFFICECREW_HOOK_DEBUG=1`（在 stderr 记录它做了什么）。
 
 ## 套餐用量（5h 与每周）
 
-两个来源，都是本地文件（不用凭据，也不发网络请求）；以数字更新的那个（`fetchedAt`）为准：
+两个来源，都是本地文件（不用凭据，也不发网络请求）；以数字更新的那个（`fetchedAt`）为准（推荐 `npm run mod:install`）：
 
 - `statusline`（**推荐**，`accounts/statusline.ts`）：Claude Code 向 statusline 命令发送一个带 `rate_limits` 的 JSON
   （`five_hour`/`seven_day`：`used_percentage` 和以秒计的 `resets_at`）。`scripts/statusline-tap.mjs` 由
   `npm run usage:install` 安装到每个账户的 statusline 前面，只把这些数字写入 `~/.officecrew/usage/<account>.json`
-  （按 `configDir` 匹配账户；否则按 `accountId`）。在 Claude Code 2.1.287+ 中，OfficeCrew 的 mod 写入同一个文件
+  （按 `configDir` 匹配账户；否则按 `accountId`）。在 Claude Code 2.1.287+ 中，Pixel Crew 的 mod 写入同一个文件
   （见下文）；
 - `cache`：Claude Code 自己在运行 `/usage` 时写入的 `cachedUsageUtilization`，每 60 s 重读。
 
@@ -482,7 +482,7 @@ git 时为 `unknown`；`OFFICECREW_BUILD_COMMIT`/`OFFICECREW_BUILD_DIRTY` 替代
   `$.session.usage().rateLimits`）外加 `source: "mod"`，读取器会忽略它：对服务器来说仍然是 `statusline` 来源。mod 用
   `$.fs.write` 写入，它不是原子的；因此 `StatuslineUsageReader` 会忽略空或只写了一半的读取，保留该文件最后一次好的记录，
   并在下一个周期重读；
-- **`GET /api/mod/summary`**（`http/app.ts` 中的 `modSummary`），由每个会绘制的会话每 5 s 询问一次（OfficeCrew 不在线时
+- **`GET /api/mod/summary`**（`http/app.ts` 中的 `modSummary`），由每个会绘制的会话每 5 s 询问一次（Pixel Crew 不在线时
   30 s），以及 `/officecrew` 命令。只包含计数和谁在等待，从当前快照组装。不在其中：演示的 agent（只存在于快照而不在
   `Office` 中）、已结束或已交付的，以及带 `?session=`（若来 `?account=` 也带上）时提问者自己的会话：具有该 `sessionId`
   的主 agent 及其子 agent（它们的 `sessionId` 是触发它们的会话的；为保险起见，任何以它为祖先的也排除）。
@@ -505,7 +505,7 @@ git 时为 `unknown`；`OFFICECREW_BUILD_COMMIT`/`OFFICECREW_BUILD_DIRTY` 替代
   调用（`transcript.ts`）。
 - `messages/` —— 通过办公室发送消息：队列、会话在线状态和时限（`registry.ts`）以及路由（`http.ts`）。
 - `updates/` —— 在 GitHub 的 releases 中检查新版本（`checker.ts`）。
-- `world/` —— OfficeCrew World：`world.json` 中的会话（`settings.ts`）、world 服务器客户端（`client.ts`）、ALTCHA
+- `world/` —— Pixel Crew World：`world.json` 中的会话（`settings.ts`）、world 服务器客户端（`client.ts`）、ALTCHA
   （`altcha.ts`）、账户（`service.ts`）、`/api/world/*` 路由（`http.ts`）和世界中的楼宇（`uplink.ts`，含 `ids.ts`、
   `tokens.ts`、`theme.ts` 和 `signals.ts`）。
 

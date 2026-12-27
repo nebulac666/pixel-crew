@@ -1,6 +1,6 @@
-# OfficeCrew 素材（AI 图片 + 像素画）
+# Pixel Crew 素材（AI 图片 + 像素画）
 
-OfficeCrew 的品牌标识、UI 插画和墙面画。OpenRouter 的图片模型绘制
+Pixel Crew 的品牌标识、UI 插画和墙面画。OpenRouter 的图片模型绘制
 图像，再由 Python 的后期处理把它们变成真正的像素画：清晰的网格、
 有限的调色板、不用抖动、二值 alpha，以及只用 NEAREST 的放大。角色和家具
 **不在**这里：它们是程序化生成的（`client/src/art`）。
@@ -11,7 +11,7 @@ scripts/assets/
   generate.mjs          调用 OpenRouter（Node 24，无依赖），带缓存、重试、预算和日志
   postprocess.py        CLI：处理原始图片，并合成品牌、图标、画框、og-image 和 manifest
   pixelops.py           图片操作（chroma key、网格检测、众数降采样、调色板……）
-  pixelart.py           手工绘制的像素画：mark 32/16 px、位图字体和“OfficeCrew”标牌
+  pixelart.py           手工绘制的像素画：mark 32/16 px、位图字体和“Pixel Crew”标牌
   test_pixelops.py      测试（stdlib 的 unittest）
   generation-log.json   所有请求：模型、确切的 prompt、文件、成本和选用的版本
   .cache/               （已忽略）raw/ = 正在使用的原始图片，takes/ = 所有版本，contact-sheet.png

@@ -232,11 +232,11 @@ export interface WorldLastUplink {
  */
 export interface WorldMeta {
   /**
-   * 是否显示该区域：OFFICECREW_WORLD 不是 0，且世界服务器被接受（默认的 server.officecrew.com，或一个
-   * 有效的 OFFICECREW_WORLD_URL）。URL 被拒绝时该功能关闭，界面中不显示任何 World 内容。
+   * 是否显示该区域：OFFICECREW_WORLD 不是 0，且世界服务器被接受（需要有效的 OFFICECREW_WORLD_URL，
+   * 无预置服务端地址）。URL 被拒绝时该功能关闭，界面中不显示任何 World 内容。
    */
   enabled: boolean;
-  /** 世界服务器已被接受（默认的或有效的 OFFICECREW_WORLD_URL）。 */
+  /** 世界服务器已被接受（有效的 OFFICECREW_WORLD_URL）。 */
   configured: boolean;
   state: WorldState;
   /** 世界中的楼房（仅在账号已通过且角色已创建时）。 */

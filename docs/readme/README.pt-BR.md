@@ -1,527 +1,1482 @@
 <!-- Modified 2026 by nebulac666 for Pixel Crew. Based on OfficeCrew by musenli (Apache-2.0); see NOTICE and docs/MODIFICATIONS.md. -->
 
 <p align="center">
-  <img src="../../client/public/assets/brand/logo-mark@4x.png" width="104" alt="Logo do Pixel Crew: um prédio de escritório em pixel art" />
+  <img src="../../client/public/assets/brand/logo-mark@4x.png" width="104" alt="Logotipo do Pixel Crew: um prédio de escritório em pixel art" />
 </p>
 
 <h1 align="center">Pixel Crew</h1>
 
 <p align="center">
-  <strong>Seus agentes de IA não deveriam se esconder em terminais.</strong><br />
-  Reúna <b>WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek</b> num único escritório pixelado ao vivo-<br />
-  veja quem está programando, quem espera por você, quem chamou subagentes e quem descansou hoje.
+  <b>O escritório pixelado ao vivo dos seus agentes do WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek.</b><br />
+  Cada projeto real vira uma sala, e cada agente vira um personagem nomeado que mostra, em tempo real, o que está fazendo.
 </p>
 
-<p align="center">
-  <a href="../../README.md">简体中文</a> · <a href="README.en.md">English</a> · <b>Português</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a>
-</p>
+<p align="center"><a href="../../README.md">简体中文</a> · <a href="README.en.md">English</a> · <b>Português</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a></p>
 
 <p align="center">
   <img alt="Node.js 22.15+" src="https://img.shields.io/badge/node-%E2%89%A522.15-5fa04e?logo=node.js&logoColor=white" />
-  <img alt="Zero dependências de runtime" src="https://img.shields.io/badge/runtime%20deps-0-f08a3c" />
-  <img alt="Sete ferramentas unificadas" src="https://img.shields.io/badge/unified-7%20tools-8e44ad" />
-  <img alt="Licença Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white" />
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white" />
+  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-0-f08a3c" />
+  <img alt="Seven tools unified" src="https://img.shields.io/badge/unified-7%20tools-8e44ad" />
+  <img alt="Interface in Simplified Chinese, English, Spanish, French and Portuguese" src="https://img.shields.io/badge/interface-ZH%20%C2%B7%20EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20PT-4aa8e8" />
 </p>
 
 <p align="center">
-  <img src="../screenshots/overview.png" width="860" alt="Visão geral do escritório Pixel Crew: marca PixelCrew na barra superior, lista de salas e agentes à esquerda, salas ligadas a projetos reais com personagens digitando, esperando e descansando" />
+  <img src="../../docs/screenshots/overview.png" width="860" alt="Visão geral do Pixel Crew: barra superior PixelCrew, lista de salas e agentes à esquerda, salas ligadas a projetos reais" style="max-width:100%;height:auto;border-radius:6px" />
 </p>
 
 <p align="center">
-  <img src="../screenshots/office.gif" width="860" alt="Animação do escritório Pixel Crew: personagens digitando, subagentes com selo SUB trabalhando e balões com chamadas de ferramentas ao vivo" />
+  <img src="../../docs/screenshots/office.gif" width="860" alt="Animação do Pixel Crew: personagens digitando, subagentes com selo SUB e balões de atividade" style="max-width:100%;height:auto;border-radius:6px" />
 </p>
 
 ---
 
-## Índice
+Você abre WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek em vários projetos, lança subagentes,
+deixa comandos rodando… e perde a noção de quem está fazendo o quê. **Pixel Crew** transforma tudo isso num escritório
+que você entende de relance: quem está digitando, quem levantou a mão porque **precisa de você**, quem entregou o
+trabalho e saiu, quem foi tomar café esperando a próxima instrução — e para onde foram os tokens, o tempo de trabalho
+e os créditos de hoje.
 
-- [Por que Pixel Crew](#por-que-pixel-crew)
-- [Como é o escritório](#como-é-o-escritório)
+Todas as sete ferramentas seguem **a mesma regra**: janela de entrada de 30 dias, uma sala por `cwd` real, tokens que
+incluem acertos de cache, tempo de trabalho medido por atividade real e total da sala que cobre todo o histórico daquele
+projeto. Os sete nomes aparecem sempre por extenso — nada de "e mais quatro". Veja
+[Contas, uso e métricas unificadas](#contas-uso-e-métricas-unificadas).
+
+E quando dois ou mais agentes não têm o que fazer, o escritório ganha **vida social**: cada um tem personalidade
+própria, e eles veem futebol juntos na sala de estar, jogam videogame e ping-pong, fofocam na cozinha, se arrumam no
+espelho e apostam moedinhas no pedra-papel-tesoura. Veja [Vida social](#vida-social).
+
+Tudo roda na sua máquina, lendo apenas os arquivos e bancos locais que essas ferramentas já gravam. Nada sai do
+computador: o Pixel Crew não lê credenciais nem faz chamadas externas (exceto a verificação opcional de versão e o
+World e o acesso pelo celular, ambos opcionais).
+
+## Sumário
+
+- [Como é](#como-é)
 - [Instalação](#instalação)
-- [Integrações opcionais](#integrações-opcionais)
-- [O que você vê](#o-que-você-vê)
-- [Interagindo pelo escritório](#interagindo-pelo-escritório)
-- [Definições de dados, sem enrolação](#definições-de-dados-sem-enrolação)
-- [Ferramentas suportadas e limites de leitura](#ferramentas-suportadas-e-limites-de-leitura)
-- [Vida social](#vida-social)
+- [Como usar](#como-usar)
+- [Contas, uso e métricas unificadas](#contas-uso-e-métricas-unificadas)
+- [Configuração](#configuração)
 - [Pixel Crew World](#pixel-crew-world)
-- [Mais recursos](#mais-recursos)
-- [Privacidade e segurança](#privacidade-e-segurança)
 - [Como funciona](#como-funciona)
-- [Configuração rápida](#configuração-rápida)
-- [Desenvolvimento e verificação](#desenvolvimento-e-verificação)
+- [Privacidade e segurança](#privacidade-e-segurança)
+- [Desenvolvimento](#desenvolvimento)
 - [Solução de problemas](#solução-de-problemas)
-- [Aviso legal](#aviso-legal)
+- [Aviso](#aviso)
 - [Créditos e licença](#créditos-e-licença)
+- [Vida social](#vida-social)
 
-## Por que Pixel Crew
+## Como é
 
-Rodar WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek ao mesmo tempo, delegar tarefas e sair por dez minutos - **quem terminou, quem travou, quem espera uma decisão sua e para onde foram os tokens de ontem** exigia garimpar terminais e bancos de dados.
+**Visão geral.** O prédio tem recepção com elevadores, copa, banheiros e lounge; cada projeto com uma sessão aberta
+ganha a sua sala ao longo do corredor. No topo, os contadores e o uso de cada conta; à esquerda, as salas e os
+agentes; embaixo, o feed de atividade.
 
-O Pixel Crew lê apenas os arquivos de sessão locais que essas ferramentas já escrevem e os transforma num **painel espacial ao vivo**: cada projeto real é uma sala, cada sessão é um personagem com nome que digita, levanta a mão e faz pausas. Sem plugins obrigatórios, sem alterar dados de sessão, **vinculado a `127.0.0.1` por padrão**.
+![Visão geral do Pixel Crew: prédio com recepção, copa, banheiros, lounge e salas de projeto; barra lateral com salas e agentes; uso das contas no topo; feed de atividade embaixo](../../docs/screenshots/overview.png)
 
-## Como é o escritório
+<table>
+  <tr>
+    <td width="50%"><img src="../../docs/screenshots/agent-details.png" alt="Gaveta de detalhes de um agente do Pixel Crew: atividade atual, tarefas, subagentes, linha do tempo e vida social" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td width="50%"><img src="../../docs/screenshots/night.png" alt="Escritório do Pixel Crew à noite, com postes e luminárias acesos e salas iluminadas" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+  <tr>
+    <td><b>Detalhes do agente:</b> atividade atual, tarefas com progresso, subagentes, linha do tempo e estatísticas.</td>
+    <td><b>Dia e noite:</b> o céu nas janelas e a iluminação seguem a hora local.</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="../screenshots/overview.png" width="860" alt="Visão geral do escritório Pixel Crew" />
-</p>
+<table>
+  <tr>
+    <td width="42%"><img src="../../docs/screenshots/collab.png" alt="Subagentes com selo SUB trabalhando junto ao agente principal em uma sala de projeto" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td width="58%">
+      <b>Colaboração à vista.</b> Subagentes são colegas com nome próprio e crachá: chegam pelo elevador, trabalham na
+      sala do projeto e, ao terminar, vão até o agente que os chamou entregar o resultado (📦) antes de ir embora.<br /><br />
+      <b>Precisa de você.</b> Quando um agente espera uma permissão ou resposta no terminal, ele corre para a mesa e
+      levanta a mão, com um alerta piscando — e um aviso aparece na tela (opcionalmente com som e notificação do navegador).
+      Dá para aprovar, responder a pergunta ou mandar a próxima instrução dali mesmo.
+    </td>
+  </tr>
+</table>
 
-- **O prédio**: hall com elevadores, cozinha, banheiros e salão; cada projeto com sessão aberta ganha uma sala no corredor. Contadores e uso no topo, salas e agentes à esquerda, feed de atividades embaixo.
-- **Detalhes do personagem**: clique para ver atividade atual, tarefas com progresso, subagentes, linha do tempo e estatísticas; o topo agrega o uso por conta e o feed rola chamadas de ferramentas ao vivo.
-- **Colaboração à vista**: subagentes são colegas com nome próprio e selo `SUB`. Chegam pelo elevador, trabalham na sala do projeto e, ao terminar, caminham até o agente que os chamou para entregar o resultado (📦) antes de sair.
-- **Precisa de você**: quando um agente aguarda permissão ou resposta no terminal, corre até a mesa e levanta a mão, com alerta piscando e notificação na tela (opcionalmente com som e notificação do navegador). Você aprova, responde ou envia a próxima instrução ali mesmo.
-- **Esperando shell**: quando o agente termina o turno mas deixa um comando rodando (testes, build, deploy…), fica na mesa com um ampulheta virando sobre a cabeça e um balão com o comando e o tempo decorrido. Come pipoca observando o terminal; após 3 min cruza os braços e gira na cadeira; após 10 min junta teias de aranha; após 25 min dorme. Quando o comando termina, comemora com confete — ou ganha uma nuvem de chuva se falhar.
-- **As luzes se apagam**: ao fechar a última sessão do projeto, o último personagem vai ao interruptor, apaga as luzes e sai pelo elevador — a sala é desmontada e vira jardim até um novo projeto chegar. Se o jardim ficar entre duas salas, a sala mais distante se muda para lá, sem buracos no prédio.
-- **Dia, noite e celular**: o céu das janelas e a iluminação seguem a hora local; a interface se adapta a telas pequenas com gaveta de salas e detalhes subindo de baixo.
-- **Modo Demo**: `OFFICECREW_DEMO=1 npm run dev` mostra projetos, pessoas e contas fictícios sem tocar nas sessões reais.
+<table>
+  <tr>
+    <td width="58%">
+      <b>Esperando o shell.</b> Quando o agente termina o turno mas deixa um comando rodando (testes, build,
+      deploy…), ele não sai para passear: fica na mesa com uma ampulheta virando sobre a cabeça, o terminal mostrando
+      o progresso e um balão com o comando e o tempo. E a espera vira comédia: primeiro ele come pipoca assistindo ao
+      terminal; depois de 3 min cruza os braços e gira na cadeira; depois de 10 min junta teia de aranha; depois de
+      25 min cochila. Quando o comando termina, levanta e comemora com confete — ou ganha uma nuvem de chuva, se
+      falhou. Na lista lateral e nos detalhes, um cronômetro mostra há quanto tempo cada comando está rodando.
+    </td>
+    <td width="42%"><img src="../../docs/screenshots/shell-wait.png" alt="Agente aguardando um shell comendo pipoca na mesa, com ampulheta e o balão 'Rodar a suíte de testes · 1 min'" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+</table>
 
-> As duas imagens acima são capturas próprias do Pixel Crew (com a barra PixelCrew); os detalhes exatos do seu escritório seguem o que estiver na sua máquina.
+**A luz apaga.** Quando você fecha a última sessão de um projeto, o último personagem vai até o interruptor,
+apaga a luz, sai pelo elevador — e a sala é desmontada, virando jardim até um novo projeto chegar. Se o jardim
+ficou entre duas salas, a sala mais distante se muda para lá: é montada no lugar vago, o pessoal vai andando até
+ela, e o endereço antigo apaga e é desmontado. Assim o prédio não fica com buracos e encolhe sozinho.
+
+| 1. A sala é montada, ainda apagada | 2. Alguém acende a luz e todos trabalham | 3. O último sai e apaga a luz | 4. A sala vira jardim |
+| --- | --- | --- | --- |
+| <img src="../../docs/screenshots/lifecycle-1.png" alt="A sala está sendo montada, os móveis aparecem com as luzes apagadas" style="max-width:100%;height:auto;border-radius:6px" /> | <img src="../../docs/screenshots/lifecycle-2.png" alt="Luzes acesas, vários agentes trabalhando em suas mesas" style="max-width:100%;height:auto;border-radius:6px" /> | <img src="../../docs/screenshots/lifecycle-3.png" alt="A última pessoa saiu e apagou as luzes, os móveis continuam no lugar" style="max-width:100%;height:auto;border-radius:6px" /> | <img src="../../docs/screenshots/lifecycle-4.png" alt="O terreno vira jardim após a sala ser desmontada" style="max-width:100%;height:auto;border-radius:6px" /> |
+
+<table>
+  <tr>
+    <td width="34%"><img src="../../docs/screenshots/mobile.png" alt="Pixel Crew no celular: o uso das contas fica no topo e os painéis se adaptam à tela pequena" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td>
+      <b>Também no celular.</b> A interface se adapta a telas pequenas: o uso das contas fica no topo, a lista de
+      salas vira uma gaveta e os detalhes abrem de baixo para cima. Veja como liberar o acesso pela rede local em
+      <a href="#abrir-no-celular-opcional">Abrir no celular</a>.
+    </td>
+  </tr>
+</table>
+
+> Todas as capturas são imagens reais da interface do Pixel Crew em modo demonstração (`?mock=1`); projetos, pessoas e contas são fictícios.
 
 ## Instalação
 
 ### Requisitos
 
-- **Node.js >= 22.15** (`node:sqlite` e `zstdCompressSync` embutidos; recomendado 22.23.2 de `.nvmrc`)
-- macOS / Linux / Windows, com pelo menos uma das sete ferramentas em uso local
-- Zero dependências de runtime (o servidor usa apenas módulos embutidos do Node)
+- **macOS** (testado) ou Linux.
+- **[Claude Code](https://code.claude.com)** instalado, com uma ou mais contas (2.1.287 ou mais novo para o mod).
+- **Node.js >= 22.15** e **npm** (22.23.2 do `.nvmrc` recomendado; `node:sqlite` e `zstdCompressSync` exigem 22.15+; o Docker já usa o Node 24).
+- Pelo menos uma das sete ferramentas usada localmente (nenhum plugin é necessário para vê-las).
+- **Docker Desktop** (ou Docker Engine com Compose v2), se for rodar em container.
 
-### Início rápido em 60 segundos
+### 1. Baixe o projeto
 
 ```bash
 git clone https://github.com/nebulac666/pixel-crew.git
 cd pixel-crew
 npm install
-npm run build
-./start-clean.sh
 ```
 
-Abra **<http://127.0.0.1:8181>**.
+> O `npm install` só baixa ferramentas de compilação (Vite, TypeScript, tsx…). O servidor do Pixel Crew não tem
+> dependências de runtime: usa só módulos nativos do Node.
 
-### Formas de iniciar
+### 2. Suba o Pixel Crew
 
-| Método | Comando | Quando usar |
-|---|---|---|
-| Início em sandbox | `./start-clean.sh` | Limpa `NODE_OPTIONS` e credenciais temporárias de sandbox para o Node acessar o sistema de arquivos real |
-| Início normal | `npm start` | Já compilado, sem injeção de sandbox |
-| Desenvolvimento | `npm run dev` | Reinicia ao alterar o código |
-| Modo Demo | `OFFICECREW_DEMO=1 npm run dev` | Prévia com sessões simuladas quando ainda não há sessões reais |
-| Docker | `npm run docker:up` | Monta só os diretórios detectados, somente leitura; `npm run docker:down` para, `npm run docker:logs` mostra logs |
-| Desktop (experimental) | `npm run electron:dev` | Invólucro Electron; comandos de empacotamento em `package.json` |
-
-Para manter o serviço **descolado do terminal** dentro de uma ferramenta de IA em sandbox, envolva `start-clean.sh` com double fork + setsid externo; o script em si só limpa o ambiente e dá `exec` no servidor.
-
-### Acesso pelo celular (opcional, com login e HTTPS)
+**Opção A — Docker (recomendado para deixar sempre ligado)**
 
 ```bash
-npm run remote:setup             # gera CA local, certificado, usuário e hash scrypt da senha no .env
-npm run remote:mdns              # anuncia https://<name>.local (opcional)
-npm run docker:up -- --no-build  # recria o container para publicar a nova porta (Docker)
-npm run remote:setup -- --off    # desativa a porta do celular
+npm run docker:up
 ```
 
-A segunda porta tem HTTPS, usuário e senha, e cookie assinado com HMAC (`HttpOnly`, `SameSite=Strict`, `Secure`). Só o hash scrypt é salvo; a chave da CA fica em `~/.officecrew/remote-tls/ca` e nunca entra no container. O que é permitido nessa porta vem de `OFFICECREW_REMOTE_ALLOW` (padrão `permissions`; também `messages`, `terminal`, `spawn`, `none`). Rotas de plugins, auxiliar do host, editor de personagens e renomear salas nunca funcionam pela porta do celular.
+O script detecta as suas contas do Claude Code, monta só as pastas necessárias (em modo somente leitura), constrói
+a imagem e sobe o container — que reinicia sozinho junto com o Docker. Abra **http://localhost:8181**. Dentro do
+Docker só as fontes do Claude Code e do Codex ficam ativas; WorkBuddy, Cursor, TRAE CN, Doubao Work e DeepSeek são
+lidos no modo Node (veja [Fontes e diferenças por ferramenta](#fontes-e-diferenças-por-ferramenta)).
 
-### O que o Docker monta
+**Opção B — Node, sem Docker**
 
-`npm run docker:up` detecta contas no host e gera `docker-compose.override.yml` (fora do Git), montando **apenas diretórios de sessões e transcripts, somente leitura**: `sessions/` e `projects/` do Claude Code; `sessions/`, `archived_sessions/` e `thread-writer-locks/` do Codex; `~/.officecrew/usage/`. A pasta da conta nunca é montada inteira (contém credenciais e configurações), e `auth.json`, `config.toml`, logs e bancos SQLite do Codex ficam de fora. O container roda como usuário sem privilégios, sistema de arquivos somente leitura, `cap_drop: ALL` e `no-new-privileges`.
+```bash
+npm run build
+npm start
+```
 
-### Atualizar e desinstalar
+Abra **http://localhost:8181**. Para desenvolver, use `npm run dev` (servidor + Vite com recarga automática).
+
+Dentro de uma ferramenta de IA com sandbox, use `./start-clean.sh` (limpa `NODE_OPTIONS` e credenciais temporárias
+de sandbox para que o Node veja o filesystem real); para deixar o serviço rodando descolado do terminal, envolva-o
+com um duplo fork + setsid externo. O `start-clean.sh` só limpa o ambiente e faz `exec` no servidor; ao contrário do projeto original, ele fixa `OFFICECREW_TERMINAL=1` e mantém `OFFICECREW_WORLD=0`, `OFFICECREW_MENSAGENS=0`, `OFFICECREW_PTY=0` e `OFFICECREW_UPDATE_CHECK=0`.
+
+Agora abra qualquer uma das sete ferramentas em um projeto e veja seu agente chegar pelo elevador. 🎉
+
+**Aplicativo de desktop (experimental, sem Node).** Ele embute o servidor e o frontend compilado: basta abrir com
+dois cliques; escuta apenas em `127.0.0.1:8181`, fixa `OFFICECREW_TERMINAL=1` (terminal e aprovações disponíveis
+em local) e desliga mensagens pelo escritório, terminal interativo (`node-pty` não é empacotado), World, verificação
+de versão e modo demonstração. **Mostrar histórico de sessões** vem desligado; ative em **Configurações ›
+Notificações › Mostrar histórico de sessões** (sessões encerradas reproduzem a saída bruta).
+
+```bash
+npm run electron:dev            # compila e abre a janela de desktop para depurar
+npm run electron:package        # compila os três sistemas, em pastas separadas
+npm run electron:package:mac    # só macOS arm64
+npm run electron:package:win    # só Windows x64
+npm run electron:package:linux  # só Linux x64
+```
+
+Os pacotes ficam separados por sistema: `release/mac/` (dmg e zip arm64), `release/win/` (instalador NSIS x64) e
+`release/linux/` (AppImage x64). No macOS, clique com o botão direito › Abrir se o Gatekeeper bloquear a primeira
+abertura. Os pacotes de Windows e Linux podem ser compilados neste Mac, mas ainda não foram testados nesses sistemas.
+
+### 3. Instale o mod do Pixel Crew no Claude Code (opcional, para aprovações e mensagens ao vivo)
+
+```bash
+npm run mod:install                        # o mod e os plugins de permissões e de mensagens, em cada conta
+npm run mod:install -- --sem-permissoes    # sem responder permissões e perguntas pelo escritório
+npm run mod:install -- --sem-mensagens     # sem mandar mensagens aos agentes pelo escritório
+```
+
+O Pixel Crew traz um [mod](https://code.claude.com/docs/en/plugins/mods/overview) (um plugin que roda dentro do
+Claude Code) e o instala em cada conta, pelo próprio `claude plugin`, a partir desta pasta. Com ele:
+
+- o **uso de 5 horas e semanal** de cada conta aparece ao vivo no Pixel Crew;
+- o terminal mostra uma linha quando **outra sessão precisa de você** (permissão ou resposta);
+- o comando **`/officecrew`** passa a existir no Claude Code;
+- dá para **aprovar ou recusar pelo escritório** os pedidos de permissão ("Do you want to…") e **responder as
+  perguntas** do agente, com o plugin `officecrew-permissoes` (veja [Responder pelo escritório](#responder-pelo-escritório));
+- dá para **mandar mensagens** ao agente pelo escritório, como se você digitasse no terminal dele, com o plugin
+  `officecrew-mensagens` (veja [Mandar mensagens](#mandar-mensagens)).
+
+Precisa do **Claude Code 2.1.287 ou mais novo** (`claude --version`). O mod roda dentro de cada sessão, com as suas
+permissões, e acessa só o que está listado em [`mod/README.md`](../../mod/README.md); para conferir sem rodar nada,
+`claude plugin validate mod/officecrew` mostra os eventos que ele trata e as chamadas que faz. Sessões já abertas
+carregam o mod com `/reload-plugins` (ou ao reabrir). Se a conta tinha o jeito antigo (abaixo), o `mod:install` tira o
+tap e o hook do `settings.json` (com backup), porque o mod faz o mesmo. Confira com `npm run mod:status`; para
+desfazer: `npm run mod:uninstall`.
+
+> O mod é lido desta pasta. Se mover a pasta, rode `npm run mod:install` de novo.
+
+<details>
+<summary><b>Claude Code anterior ao 2.1.287: o jeito antigo</b></summary>
+
+Sem mods, o uso ao vivo e o responder pelo escritório vêm de dois instaladores que editam o `settings.json` de cada
+conta (com backup antes):
+
+```bash
+npm run usage:install    # põe um "tap" na frente do statusline de cada conta, que captura o uso de 5h/semanal
+npm run hooks:install    # acrescenta o hook PermissionRequest, para responder permissões pelo escritório
+```
+
+O seu statusline continua aparecendo igual. Para desfazer: `npm run usage:uninstall` e `npm run hooks:uninstall`.
+Os dois apontam para esta pasta: se mover a pasta, rode-os de novo (até lá, o statusline das contas mostra erro).
+Quando atualizar o Claude Code, troque pelo mod: o `npm run mod:install` tira o tap e o hook antigos (com backup) para
+não ficarem dois capturando o uso ou respondendo o mesmo pedido.
+
+</details>
+
+### 4. Codex no escritório (opcional)
+
+Se você também usa o **Codex** da OpenAI (a CLI `codex` ou o app), as sessões dele entram no mesmo escritório: cada
+projeto é uma sala — a mesma sala do Claude Code, quando os dois estão abertos no mesmo projeto — e cada sessão, um
+personagem com o selo **CODEX**. O Pixel Crew acha sozinho a pasta do Codex (`~/.codex`, `CODEX_HOME` ou `~/.codex*`) e
+lê as conversas, sem instalar nada. Para ver o Codex **ao vivo** (o que está fazendo agora, quem precisa de você) e
+aprovar comandos pelo escritório, instale os hooks:
+
+```bash
+npm run codex:install      # acrescenta os hooks do Pixel Crew em ~/.codex/hooks.json (backup antes; os outros ficam)
+npm run codex:status       # confere
+```
+
+Depois, **abra o Codex e aprove os hooks do Pixel Crew em `/hooks`**: o Codex só roda um hook novo depois que você o
+aprova (o Pixel Crew nunca grava essa aprovação). Com o Pixel Crew no Docker, para mandar mensagens às sessões do Codex
+deixe também `npm run codex:bridge` rodando no Mac (veja [Codex](#codex)).
+
+### Abrir no celular (opcional)
+
+Por padrão o Pixel Crew só aceita conexões do próprio computador. Para abrir no celular (no mesmo Wi-Fi), com Docker:
+
+```bash
+printf 'OFFICECREW_BIND=0.0.0.0\n' > .env
+npm run docker:up -- --no-build
+```
+
+Depois abra `http://<ip-do-computador>:8181` no celular (no macOS: `ipconfig getifaddr en0`; se vier vazio,
+`ipconfig getifaddr en1`). No modo Node, use `OFFICECREW_HOST=0.0.0.0 npm start`.
+
+> ⚠️ Com isso, qualquer aparelho da rede vê a atividade dos agentes (comandos, arquivos, títulos das sessões). Use
+> só em redes de confiança. O [terminal](#terminal) (e com ele responder e mandar mensagens pelo escritório) fica
+> desligado enquanto a porta estiver exposta. Para voltar: apague o `.env` e rode `npm run docker:up -- --no-build`.
+
+#### Celular com login e HTTPS (aprovando pedidos)
+
+Em vez de expor a porta principal, abra uma **segunda porta com usuário, senha e HTTPS**. A 8181 continua só no
+computador (hooks, plugins e o seu navegador seguem sem login); a porta remota vai para a rede e toda requisição nela
+exige login. Quem separa as duas é a porta em que a conexão chegou, nunca o cabeçalho Host. Nada disso existe antes do
+setup: sem ele, nenhuma porta a mais é publicada.
+
+```bash
+npm run remote:setup   # usuário, senha, nome do endereço e (opcional) um endereço próprio
+npm run docker:up
+```
+
+O `remote:setup` grava no `.env` só o **hash** da senha (scrypt), cria uma CA local e o certificado do servidor em
+`~/.officecrew/remote-tls` e deixa um serviço anunciando `<nome>.local` na rede (mDNS; LaunchAgent no macOS, systemd no
+Linux). Abra `https://<nome>.local` no celular (com `:4748` se a porta 443 estava ocupada). Na primeira vez, aceite o
+aviso, toque em **Instale o certificado do Pixel Crew** e confie nele (iPhone: Ajustes › Perfil Baixado › Instalar e
+depois Ajustes › Geral › Sobre › Ajustes de Confiança de Certificados; Android: Segurança › Criptografia e
+credenciais › Instalar certificado › Certificado de CA), conferindo a impressão digital que o setup mostrou.
+
+- **CA restrita:** ela só assina `localhost`, nomes `.local`, o endereço próprio e IPs de rede privada. Mesmo que a
+  chave vaze, um certificado para qualquer outro site é recusado pelo celular que confia nela. Trocar o endereço
+  próprio cria uma CA nova (instale o certificado de novo no celular). A chave da CA nunca vai para o container.
+- **Endereço próprio** (ex.: `meuclaude.home`): entra no certificado, mas o celular só o encontra com uma entrada no
+  DNS do roteador apontando para o IP do computador. O `<nome>.local` funciona sem configurar nada.
+- **O que o celular pode fazer:** por padrão, aprovar e recusar pedidos de permissão. `OFFICECREW_REMOTE_ALLOW` no
+  `.env` aceita `permissions`, `messages`, `terminal` e `spawn`, separados por vírgula, ou `none` (só ver). O
+  terminal interativo nunca funciona pelo celular.
+- **Entregas** (celular, com `terminal` liberado): o botão da caixinha no topo lista o que cada agente terminou, com
+  resumo e anexos (prints, PDFs, arquivos que ele mandou) que abrem com um toque.
+- **Novo agente** (botão **+**): começa uma sessão do Claude Code em segundo plano no computador (`claude --bg`, na
+  pasta escolhida), que aparece no escritório e recebe mensagens e pedidos de permissão pelo Pixel Crew. Numa pasta que
+  o Claude Code ainda não conhece, abre a tela de sessão nova do app do Claude preenchida, e você aperta Enter lá.
+  **Vem desligado:** precisa de `OFFICECREW_PTY=1` (a mesma liberação do
+  [terminal interativo](#terminal-interativo-assumir-nova-sessão-e-encerrar); no Docker, ponha no `.env` e deixe o
+  `npm run codex:bridge` rodando no computador) e, pelo celular, também de `spawn` no `OFFICECREW_REMOTE_ALLOW`.
+- **Ditado** (no Novo agente e na caixa de mensagem): precisa de `whisper-cli` e `ffmpeg` (`brew install whisper-cpp
+  ffmpeg`) e de um modelo multilíngue em `~/.local/share/whisper/` (`ggml-small.bin` acerta mais que o
+  `ggml-base.bin`; os `.en` só entendem inglês). Sem eles o botão Ditar não aparece. A voz não sai do computador.
+  `OFFICECREW_WHISPER_BIN`, `OFFICECREW_FFMPEG_BIN`, `OFFICECREW_WHISPER_MODEL` e `OFFICECREW_DICTATION_LANGS` (padrão
+  `pt,en`) ajustam.
+- **Fora de casa (Tailscale):** com o Tailscale no computador e no celular, `tailscale serve --bg --https=443
+  https+insecure://127.0.0.1:443` publica a porta remota (com login) só para os seus aparelhos, com certificado válido
+  em `https://<computador>.<tailnet>.ts.net`; ponha esse nome em `OFFICECREW_ALLOWED_HOSTS`. Aponte sempre para a porta
+  remota, nunca para a 8181 (que não pede login).
+- **Sessão:** 30 dias; trocar a senha (rodar o setup de novo) derruba todas, e **Configurações › Acesso pelo celular ›
+  Sair** encerra a daquele aparelho. Depois de 5 senhas erradas seguidas, cada nova tentativa espera de 1 s até 5 min.
+- **IP mudou?** O `docker:up` refaz o certificado do servidor quando falta o IP novo ou quando faltam 30 dias para
+  vencer, com a mesma CA (o celular segue confiando); o servidor troca o certificado sem reiniciar.
+- **Desligar:** `npm run remote:setup -- --off` e `npm run docker:up`.
+
+Sem HTTPS a porta remota não sobe; `OFFICECREW_REMOTE_INSECURE_HTTP=1` força HTTP puro (senha e cookie à vista na
+rede). No modo Node: `OFFICECREW_REMOTE_PORT` e `OFFICECREW_REMOTE_HOST` (padrão `0.0.0.0:4748`) e
+`OFFICECREW_REMOTE_TLS_DIR` (padrão `~/.officecrew/remote-tls/server`).
+
+### Atualizar
+
+A versão em uso aparece na barra superior, ao lado de "Conectado", e em **Configurações › Sobre**. A cada 6 horas o
+Pixel Crew confere no GitHub se saiu uma versão nova (as os releases deste repositório
+deste repositório). Quando sai, aparece o selo verde **Nova versão** no lugar do número, com um aviso e um ponto no
+botão de configurações. Em **Sobre** ficam o link do que mudou e o botão **Verificar agora** (as notas de cada
+versão também estão no [`CHANGELOG.md`](../../CHANGELOG.md)). Para atualizar:
 
 ```bash
 git pull
 npm install
-npm run build
-# Reinicie o serviço; os dados em ~/.officecrew são preservados
+npm run docker:up        # ou: npm run build && npm start (e depois npm run mod:install)
 ```
 
-Configurações › Sobre verifica novas versões a cada 6 horas (`OFFICECREW_UPDATE_CHECK=0` desativa). Para desinstalar, pare o serviço, execute os comandos `mod:uninstall` / `hooks:uninstall` / `usage:uninstall` / `codex:uninstall` / `remote:setup -- --off` que forem necessários e remova a pasta do projeto. `~/.officecrew` guarda nomes exibidos, timelapse e estatísticas diárias; remova só se quiser apagar tudo isso.
+> Se o `git pull` parar com "Your local changes to the following files would be overwritten by merge:
+> package-lock.json", rode `git checkout -- package-lock.json` e repita: até a 0.4.0, o `npm install` alterava esse
+> arquivo.
 
-## Integrações opcionais
+O `docker:up` também atualiza o mod nas contas em que ele já está instalado (nunca instala sozinho) e avisa:
+"Mod atualizado para 0.3.0 na Conta D; sessões abertas: /reload-plugins". No modo Node, rode `npm run mod:install`
+depois de atualizar. Para não consultar o GitHub, use `OFFICECREW_UPDATE_CHECK=0` (no `.env`, para o Docker).
 
-As sete ferramentas funcionam sem instalar nada. Estes complementos só escrevem arquivos locais:
+### Desinstalar
 
-| Comando | O que faz |
-|---|---|
-| `npm run mod:install` | Instala o plugin do Pixel Crew para contas Claude Code (uso ao vivo, `/officecrew`, aprovação de permissões, mensagens); `mod:status`, `mod:uninstall` |
-| `npm run mod:install -- --sem-permissoes` | Instala uso e mensagens sem responder permissões |
-| `npm run mod:install -- --sem-mensagens` | Instala uso e aprovação sem mensagens pelo escritório |
-| `npm run usage:install` | No Claude Code anterior a 2.1.287, adiciona um tap na statusline para capturar uso de 5 h e semanal; `usage:status`, `usage:uninstall` |
-| `npm run hooks:install` | Em versões antigas, instala o hook `PermissionRequest` para aprovar e responder pelo escritório; `hooks:status`, `hooks:uninstall` |
-| `npm run codex:install` | Instala hooks do Codex (sessão, ferramenta, aprovação, fim de turno); `codex:status`, `codex:uninstall`; `npm run codex:bridge` faz a ponte de mensagens no Docker |
-| `npm run remote:setup` | Configura uma segunda porta com login e HTTPS para celular; `remote:mdns` anuncia o endereço |
+```bash
+npm run mod:uninstall                       # tira o mod, os plugins de permissões e de mensagens e o marketplace
+npm run codex:uninstall                     # tira os hooks do Pixel Crew do Codex (os outros ficam)
+npm run docker:down                         # para o container
+docker volume rm officecrew_officecrew-data     # apaga os dados do container (nomes, salas, linha do tempo e estatísticas)
+docker image rm officecrew:local              # apaga a imagem
+rm -rf ~/.officecrew                          # apaga os dados locais (uso capturado, nomes, salas, linha do tempo e estatísticas)
+```
 
-O plugin exige **Claude Code 2.1.287 ou mais recente** (`claude --version`). Sessões já abertas carregam com `/reload-plugins` (ou ao reabrir). Os instaladores antigos fazem backup de `settings.json` antes de editar; `mod:install` remove o tap e o hook antigos para não duplicar captura nem resposta. Os hooks do Codex precisam ser aprovados em `/hooks`; rodam pelo login shell, então o instalador escolhe um Node 22+ (ou use `--node <caminho>`). Todos os instaladores apontam para esta pasta: se movê-la, execute-os novamente.
+Depois é só apagar a pasta do projeto — rode o `mod:uninstall` **antes**, senão o Claude Code das contas passa a
+reclamar do marketplace que sumiu. Se você usou o jeito antigo, rode também `npm run usage:uninstall` (devolve o
+statusline original) e `npm run hooks:uninstall` (tira o hook de permissão); sem eles, o statusline das contas passa
+a dar erro (e o hook, a falhar em silêncio). O `mod:install`, que tira o tap e o hook antigos, e os instaladores e
+desinstaladores antigos deixam cópias `settings.json.officecrew-backup-<data>` na pasta de cada conta (ex.:
+`~/.claude/`); apague-as se não precisar mais.
 
-## O que você vê
+## Como usar
 
-- **Uma regra para sete ferramentas** — WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek compartilham janela de 30 dias, nomes, salas, máquina de estados, sincronização em tempo real e calendário de histórico
-- **Estados do personagem** — digitando (executando ferramentas), aguardando aprovação (mão levantada), esperando colegas, ocioso (salão), offline; balões mostram a ferramenta atual e o motivo da espera, subagentes têm selo `SUB`
-- **Salas e mesas** — cada `cwd` / espaço real é uma sala; arraste uma sessão para outro projeto e o personagem se move na hora; renomear, excluir e arquivar sincronizam sem deixar fantasmas
-- **Tokens auditáveis** — soma por requisição de `input + output + cache_read_input + cache_creation_input` (inclui cache), agrupada por dia local em 30 dias / 7 dias / hoje
-- **Totais da sala por projeto real** — o uso da sala cobre **todas as sessões históricas sob esse `cwd`** (incluindo excluídas/arquivadas), não só o personagem sentado ali; detalhes separam "próprio / subagentes"
-- **Rankings diários e mural da preguiça** — tokens históricos, tempo histórico, tokens de hoje, tempo de hoje, mais o ranking de quem menos trabalhou hoje, com medalhas e clique para detalhes
-- **Temas, dia/noite e timelapse** — temas sazonais, iluminação diurna/noturna, gravação diária de timelapse (`OFFICECREW_TIMELINE=0` desativa); efeitos sonoros opcionais
-- **GitHub no escritório** — lê eventos locais dos transcripts e mostra PRs mesclados ou CI falhando como faixas e avisos na mesa; sem API nem token do GitHub
-- **Realmente em tempo real** — observação de banco e arquivos a 200 ms + polling de uso a cada 5 minutos; inclusões, exclusões, arquivamentos, renomes e mudanças de projeto sincronizam na hora
-- **Sem estimativas, sem invenção** — fontes sem uso legível ficam em 0; interface em Português, English, 简体中文, Español e Français com 3142/3142 chaves verificadas por testes
+### O que cada personagem está fazendo
 
-## Interagindo pelo escritório
+| Estado | O que você vê |
+| --- | --- |
+| **Trabalhando** | Na mesa, digitando. O monitor e um balão mostram a atividade: 📖 lendo, ✏️ editando, 💻 terminal, 🧪 testes, 🌐 pesquisando… |
+| **Precisa de você** | Corre para a mesa e levanta a mão, com alerta piscando: está esperando uma permissão ou resposta no terminal. |
+| **Esperando o shell** | Terminou o turno mas deixou um comando rodando (testes, build, deploy…), então fica na mesa com uma ampulheta virando sobre a cabeça e o terminal em progresso: come pipoca assistindo, depois de 3 min cruza os braços e gira na cadeira, depois de 10 min junta teia de aranha e depois de 25 min cochila; quando o comando termina, levanta e comemora com confete (ou ganha uma nuvem de chuva, se falhou). Depois de 40 s, se houver colegas à toa, pode sair para uma roda — com a ampulheta na cabeça. |
+| **Ocioso** | Terminou o turno e passeia: café na copa, bebedouro, banheiro, sofá do lounge, celular no puff, espelho. Com colegas à toa, entra numa roda: TV, videogame, ping-pong, papo na copa, jokenpô (veja [Vida social](#vida-social)). Depois de 10 min parado, cochila — mas um colega pode acordá-lo para uma roda. |
+| **Subagente concluído** | Vai até o agente que o chamou, entrega o resultado e sai pelo elevador. |
+| **Sessão encerrada** | Vai embora; se era o último da sala, apaga a luz antes de sair. |
 
-Toda capacidade que **age sobre sessões** (terminal, mensagens, aprovação de permissões, editor de personagens, terminal interativo) só é habilitada quando o servidor escuta em `127.0.0.1` e `OFFICECREW_TERMINAL` não está desativado. Expor a porta à rede desliga tudo, sem forma de forçar de volta.
+Ao entrar, cada personagem **usa preferencialmente o título real da sessão** como nome exibido (até 48 caracteres;
+depois que você escolhe um nome personalizado no editor, o título não o sobrescreve, e um nome chinês aleatório como
+晓雯, 浩然 ou 佳宁 só é usado quando o título está vazio), além de um **chip colorido com a letra da conta**
+(C, D…; selo `CODEX` vazado no Codex). Um personagem sem novas mensagens ou tarefas durante **8 horas** sai e volta
+quando o trabalho recomeça. Veja [Editar o personagem](#editar-o-personagem).
 
-### Estados e detalhes
+### Interface
 
-Clique no personagem para ver chamadas de ferramentas, transcrição, divisão de uso (próprio / subagentes), início, lista de tarefas e seção de vida social. Esperando permissão, levanta a mão com alerta piscando; esperando shell, mostra ampulheta e tempo decorrido.
+- **Unificado para as sete ferramentas:** WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek
+  compartilham a mesma janela de 30 dias, nomenclatura, distribuição em salas, máquina de estados, sincronização em
+  tempo real e calendário de histórico. A barra superior mostra **30 dias / 7 dias / hoje** em tokens, tempo de
+  trabalho e créditos (só WorkBuddy), além de quatro rankings diários e o ranking de quem não trabalhou hoje; o total
+  da sala cobre **todas as sessões históricas sob aquele `cwd`**, inclusive apagadas ou arquivadas, e os detalhes
+  separam "próprio / subagentes". Ordem fixa: Codex → Claude Code → WorkBuddy → Cursor → TRAE CN → Doubao Work → DeepSeek.
+- **Topo:** contadores (salas, agentes, trabalhando, subagentes, shells rodando, precisam de você) e um cartão de
+  **uso por conta** (tokens de 30 dias / 7 dias / hoje, mais saldo de créditos e créditos gastos de 30 dias / 7 dias / hoje no WorkBuddy; « atualizado há X min » no canto superior direito). O de shells só aparece enquanto algum comando está rodando; clique nele para ir até quem espera. O botão **Atualizar** (`POST /api/refresh`) resincroniza na hora sessões e salas adicionadas, renomeadas ou apagadas.
+  Embaixo do logo ficam a conexão e a versão em uso, que vira o selo **Nova versão** quando sai uma versão nova (veja
+  [Atualizar](#atualizar)).
+- **Painel lateral:** busca, filtro por conta e a lista de salas com seus agentes e subagentes.
+- **Gaveta de detalhes:** clique num personagem (no prédio ou na lista) para ver atividade, tarefas, subagentes,
+  linha do tempo e estatísticas (ferramentas, tokens, custo, linhas alteradas, modelo, branch).
+- **Feed:** as últimas atividades de todo o escritório.
+- **Configurações (⚙):** nomes, balões, quanto os ociosos passeiam, ciclo dia/noite, sons, notificações do navegador,
+  modo demonstração, **Mostrar escritório e agentes** (ocultar salas ou personagens sem alterar as estatísticas
+  locais), **Pastas das ferramentas** (caminhos detectados com selo "Encontrada"; sobrescreva em
+  `~/.officecrew/paths.json`) e **Sobre** (versão em uso e versão nova). **Ajuda (?):** legenda, atalhos e uma seção
+  separada para cada uma das sete ferramentas (WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek).
+- **Meu dia (📊):** para onde foi o tempo do dia (veja [Meu dia](#meu-dia-e-rankings-diários)). **Timelapse** e **Histórico** (os relógios
+  da barra superior): veja [Timelapse do dia](#timelapse-do-dia) e [Terminal](#terminal).
 
-### Terminal somente leitura
+**Câmera:** arraste para mover, role para dar zoom, clique duplo num personagem para segui-lo.
 
-Inspecione transcrições de WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek. Bearer tokens, `TOKEN=`, `sk-…`, `ghp_…`, chaves `AKIA…`, JWTs e senhas em URLs viram `***` antes de chegar ao navegador, e textos longos são truncados. Só é servido em loopback a partir de `localhost` / `127.0.0.1`; IPs de rede e nomes de `OFFICECREW_ALLOWED_HOSTS` são recusados.
+**Atalhos:** `/` busca · `F` seguir o selecionado · `T` terminal · `L` timelapse · `M` meu dia · `B` rankings diários · `P` próximo pedido
+(permissão ou pergunta) · `O` ou `0` visão geral · `Esc` limpar seleção · `[` painel lateral · `]` feed · setas/`WASD` mover ·
+`+` `-` zoom · `?` ajuda.
 
-### Aprovar permissões e responder perguntas
+### Temas do escritório
 
-Com `mod:install` (ou `hooks:install` antigo), pedidos de permissão e perguntas vão para o escritório com o comando ou diff completo: aprovar, negar ou responder. Em caso de dúvida (servidor fora, erro, timeout), o hook não decide e o terminal decide. Timeout padrão de 300 segundos (`OFFICECREW_PERMISSION_TIMEOUT`). Em computadores compartilhados, instale com `mod:install -- --sem-permissoes`.
+Em **Configurações → Aparência → Tema do escritório**, escolha:
 
-### Enviar mensagens
+- **Automático** (padrão): segue o calendário, na hora local. Halloween de 1º a 31 de outubro, Natal de 1º de
+  novembro a 26 de dezembro e, no resto do ano, o visual original.
+- **Nenhum**: sempre o visual original.
+- **Natal**: guirlandas, luzes quentes, árvores com presentes, tapetes natalinos, neve nas janelas e gorros nos personagens.
+- **Halloween**: abóboras, fantasmas decorativos, teias, morcegos, luzes roxas, tapetes temáticos e acessórios de fantasia.
 
-A mensagem entra na sessão como se você tivesse digitado: Codex usa `codex queue`, Claude Code usa o plugin `officecrew-mensagens` ou `hooks:install`. O texto não é salvo e desaparece do servidor ao ser entregue. `OFFICECREW_MENSAGENS=0` desliga só as mensagens. Atenção: qualquer programa desta máquina que acesse `http://localhost:8181` — inclusive um agente executando um comando — pode deixar mensagem numa sessão com o plugin; não instale em máquina compartilhada ou com agentes sem supervisão.
+A troca é imediata e a escolha fica salva neste navegador. Os temas preservam os caminhos,
+as atividades e as animações dos agentes. O ciclo dia/noite continua sendo uma opção independente.
 
-### Terminal interativo (desligado por padrão)
+<table>
+  <tr>
+    <td width="50%"><img src="../../docs/screenshots/seasonal-christmas.png" alt="Escritório no tema Natal: árvores com presentes, guirlandas, luzes, tapetes vermelhos e gorros" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td width="50%"><img src="../../docs/screenshots/seasonal-halloween.png" alt="Escritório no tema Halloween: abóboras, fantasmas, teias, morcegos, luzes roxas e fantasiados" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+</table>
 
-`OFFICECREW_PTY=1` habilita assumir, criar e encerrar sessões Claude Code em qualquer pasta, incluindo `!comando` no shell; `OFFICECREW_CLAUDE_BIN` escolhe o executável. Só local, não dentro do Docker, com as mesmas proteções do terminal. Antes de encerrar um processo externo, o servidor confirma que o PID ainda é aquele Claude Code (mesmo início e executável). Em máquina compartilhada, mantenha desligado.
+### Idiomas
 
-### Personagens, salas e idiomas
+A interface está em **português, 简体中文, inglês, espanhol e francês**. O 简体中文 é o idioma de origem:
+selecione Automático para seguir o idioma do navegador (com fallback para 简体中文) ou fixe um em
+**Configurações › Idioma** (a escolha fica salva neste navegador). Os textos que o servidor monta
+(atividades, avisos, terminal, logs e os scripts de instalação) seguem `OFFICECREW_LANG` e, sem ele, o idioma do
+sistema: `zh-CN`, `en`, `pt-BR`, `es` ou `fr`. Navegadores em `zh-CN`, `zh-SG` ou `zh-Hans` selecionam
+automaticamente 简体中文. Um texto sem tradução aparece em 简体中文 (as quatro traduções mantêm 3142/3142 chaves
+verificadas por testes). O Pixel Crew World usa inglês nos e-mails e no protocolo do servidor.
 
-- **Editar personagem**: nome exibido, letra, cor, traços e frase de efeito, salvos em `~/.officecrew/names.json`; "voltar ao aleatório" restaura a identidade
-- **Renomear sala**: `POST /api/rooms/rename` salva em `rooms.json` na pasta de dados; vazio restaura o nome da pasta
-- **Idioma da interface**: alterne entre Português, English, 简体中文, Español e Français nas Configurações; o texto do servidor segue `OFFICECREW_LANG`
-- **Ditado**: a caixa de entrada aceita fala para texto via Whisper / ffmpeg local; use `OFFICECREW_WHISPER_BIN` e `OFFICECREW_FFMPEG_BIN` se necessário
+### Dia, noite e sons
 
-### Temas, sons, timelapse e Demo
+O escritório acompanha a **hora local**: de madrugada e à noite o gramado e a rua ficam azulados e escuros, os postes,
+os abajures, as máquinas e os monitores ligados acendem halos de luz, as salas com gente ficam iluminadas (a luz que
+apaga quando a sala esvazia continua valendo), os carros passam de farol aceso e aparecem vaga-lumes no jardim. No
+amanhecer (~5–7 h) e no entardecer (~17–19 h) tudo ganha um tom quente, e durante o dia o sol entra pelas janelas e
+desenha faixas de luz no piso — curtas ao meio-dia, longas e alaranjadas no fim da tarde. Em **Configurações › Ciclo
+dia/noite** dá para escolher automático, sempre dia ou sempre noite; para testar um horário, use `?hora=21:30` na URL.
 
-As Configurações oferecem temas sazonais, dia/noite, efeitos sonoros e reprodução do timelapse; `OFFICECREW_TIMELINE=0` desliga a gravação e os arquivos são apagados após 7 dias. O modo Demo (`OFFICECREW_DEMO=1`) usa dados fictícios e nunca entra nas estatísticas reais.
+Os **sons** vêm desligados. Ligados em **Configurações › Sons**, são sintetizados no próprio navegador (sem arquivos
+de áudio) e baixinhos: o teclado de quem trabalha nas salas à vista, o "ding" do elevador quando alguém chega ou vai
+embora, o sino quando alguém precisa de você, o estalo de tarefa concluída e o pingue-pongue e o fliperama das rodas.
+Há volume geral e cada categoria liga e desliga à parte. Com a aba oculta, só o sino toca.
 
-### GitHub no escritório e "Meu dia"
+### Terminal
 
-Eventos do GitHub vêm de linhas do transcript (`git push`, `gh pr create|merge|checks`, `gh run watch|view`, `gh release create` e `gitOperation` do Claude Code): PR aberto/mesclado e release disparam 12 s de comemoração; CI vermelho dispara alerta até aparecer CI verde ou 10 minutos se passarem. Comandos com erro, bloqueados ou interrompidos não geram evento. "Meu dia" agrega tempo por estado, projetos, contas, horas, esperas, tokens e custo, guardando apenas números agregados por 30 dias, sem conteúdo de conversa.
+Clique num agente e use **Abrir terminal** para ver a conversa da sessão como o Claude Code mostra: os prompts, as
+respostas, cada ferramenta chamada (com o comando ou o diff) e o resultado, atualizados ao vivo. Vale para agentes
+principais e subagentes; no modo demonstração, a conversa é fictícia.
 
-## Definições de dados, sem enrolação
+No rodapé, para agentes principais, dá para **digitar**: `Enter` manda e `Shift+Enter` quebra a linha. O texto entra
+na sessão como se você tivesse digitado no terminal dele (veja [Mandar mensagens](#mandar-mensagens)); se o agente
+estiver ocupado, entra quando ele terminar o que está fazendo. Subagentes e sessões do histórico continuam só para ler.
+
+- **Busca:** com o terminal em foco, `Ctrl+F` (`⌘F` no Mac) ou a lupa do cabeçalho abre a busca na conversa, sem
+  diferenciar maiúsculas nem acentos. O contador mostra a posição ("3/17"); `Enter` e `Shift+Enter` vão para o próximo
+  e o anterior, abrindo os blocos recolhidos ("… +N linhas") onde o termo estiver. A busca continua valendo enquanto
+  chegam mensagens novas. `Esc` fecha a busca; o seguinte fecha o terminal.
+- **Filtro:** **Tudo**, **Só prompts** (os seus prompts e as respostas finais do agente, sem os passos intermediários)
+  ou **Sem ferramentas**.
+- **Copiar:** passe o mouse (ou o foco) sobre um prompt, uma resposta, um comando ou um resultado para copiá-lo.
+- **Calendário de sessões:** o calendário da barra superior consulta sessões por data nos últimos 7 / 30 / 90 dias ou
+  em intervalo personalizado, com índice compartilhado e lista de entregas pelas sete ferramentas, agrupadas por dia e
+  pesquisáveis por título, projeto ou conta. Uma sessão encerrada abre no terminal com projeto, título e data no
+  cabeçalho e "Sessão encerrada às …" no rodapé; uma sessão ainda aberta abre o terminal ao vivo do agente.
+
+Como o terminal (e o histórico) mostra a conversa inteira, ele só existe quando o Pixel Crew está acessível **apenas pelo
+próprio computador** (o padrão) e só abre por `http://localhost` ou `http://127.0.0.1`. Com a porta liberada para a rede
+(`OFFICECREW_BIND=0.0.0.0` ou `OFFICECREW_HOST=0.0.0.0`), ele fica desligado. Detalhes em
+[Privacidade e segurança](#privacidade-e-segurança).
+
+### Terminal interativo (assumir, nova sessão e encerrar)
+
+Com `OFFICECREW_PTY=1` e rodando com `npm start` (fora do Docker), a janela de terminal de cada agente principal é
+interativa: o botão **Abrir terminal** da gaveta, o atalho ao lado de cada agente na lista lateral ou a tecla `T`
+abrem a mesma janela, com abas para os outros agentes do mesmo projeto.
+
+- Sessão aberta aqui: é o Claude Code de verdade (digitar, responder; Esc interrompe o agente, como no terminal).
+- Sessão aberta noutro terminal: **Assumir daqui** (no topo da janela) encerra a sessão lá e continua a **mesma
+  conversa** aqui (`claude --resume <sessão>`, na mesma pasta e conta). O personagem mantém o nome. No Windows, o
+  terminal de onde a sessão saiu volta ao normal (o Pixel Crew desliga os modos de mouse/teclado que o Claude ligou).
+- **Encerrar** fecha a sessão, esteja ela aqui ou noutro terminal (a conversa fica salva).
+- **Nova sessão** (na gaveta da sala) abre um Claude Code novo na pasta do projeto.
+
+Assumir e encerrar pedem um segundo clique; fechar a janela não encerra a sessão. A janela (e a gaveta do
+agente) pode ser arrastada pela barra e redimensionada pelo canto; duplo clique na barra devolve ao lugar.
+**Vem desligado:** ligue com `OFFICECREW_PTY=1` (leia antes o aviso em [Privacidade e segurança](#privacidade-e-segurança)).
+Usa o `node-pty`, o `@xterm/headless` (dependências opcionais) e o `claude` do PATH (`OFFICECREW_CLAUDE_BIN` para
+outro); só aceita pedidos do próprio computador. Ao iniciar, o Pixel Crew abre um terminal de teste: se o `node-pty` ou
+o `claude` não funcionarem, o recurso fica desligado e o log diz o motivo. **Reiniciar o Pixel Crew encerra as sessões
+abertas por ele.**
+O terminal ao vivo continua no histórico de sessões, para subagentes e quando o interativo está desligado.
+
+### Timelapse do dia
+
+O botão **Timelapse** (relógio com a seta de voltar, ou a tecla `L`) reproduz o dia em alta velocidade: salas
+acendendo e apagando, agentes chegando, trabalhando, esperando você, indo para as rodas, subagentes entrando e saindo.
+A barra de reprodução tem o dia, play/pausa, a velocidade (60×, 180× ou 600×: um dia de 10 h em 10, 3⅓ ou 1 min),
+a linha do tempo arrastável com o gráfico de quem estava presente e trabalhando, as marcas dos picos (clique para
+pular até lá) e **Voltar ao vivo**. Enquanto isso, o escritório fica levemente sépia, com o selo **REPLAY 14:32**, e o
+feed continua mostrando o que acontece agora.
+
+O servidor grava a linha do tempo **a partir do momento em que está ligado** (não dá para reconstruir o passado):
+resumos do que o escritório mostra, sem conversas, em `~/.officecrew/timeline/` (no Docker, no volume de dados), com
+limite de tamanho por dia e os últimos **7 dias** guardados. Para não gravar: `OFFICECREW_TIMELINE=0`. Detalhes em
+[`server/README.md`](../../server/README.md).
+
+Os personagens andam mais rápido no replay, mas nas velocidades altas quem fica pouco tempo no escritório quase não
+chega à mesa; pular para outro ponto mostra todos já no lugar.
+### Responder pelo escritório
+
+Com o plugin de permissões instalado (`npm run mod:install`, que o instala junto com o mod; no Claude Code anterior
+ao 2.1.287, `npm run hooks:install`), quando um agente pede permissão — rodar um comando, editar um arquivo, abrir
+uma página — o pedido aparece no escritório: o personagem levanta a mão, um aviso com **Responder**
+surge na tela e, nos detalhes do agente, o cartão **Pede permissão** mostra o comando (ou o diff da edição) com os
+botões:
+
+- **Aprovar** — e, quando o Claude Code sugere, **Aprovar e não perguntar de novo** (a mesma regra que o terminal
+  ofereceria, por exemplo `Bash(npm test:*)` neste projeto);
+- **Recusar** — com um motivo opcional, que vai para o agente, e a opção de interrompê-lo;
+- **Responder no terminal** — o Pixel Crew deixa o pedido de lado.
+
+O diálogo continua aparecendo no terminal ao mesmo tempo, e vale o que você responder primeiro: respondeu no
+terminal, o pedido some do escritório sozinho. O contador **precisam de você** (e a tecla `P`) leva até cada pedido.
+
+**Perguntas do agente** (`AskUserQuestion`) também: o cartão de perguntas mostra cada pergunta com as
+opções e as descrições, como o terminal mostraria. Escolha uma opção (ou várias, quando a pergunta deixa) ou escreva
+a sua em **Outro**, e use **Responder**; **Recusar…** diz ao agente que você não quer responder, e **Responder no
+terminal** deixa a pergunta lá. A resposta chega ao agente como se você tivesse escolhido no terminal.
+
+- O pedido passa por um hook `PermissionRequest` do Claude Code (o do plugin, ou o do jeito antigo), que só o desvia
+  quando há **alguma página do Pixel Crew aberta** neste computador; com o Pixel Crew parado ou sem nenhuma página, ele
+  sai na hora e o terminal segue normal.
+- Sem resposta pelo escritório em 5 minutos (até 24 h com `OFFICECREW_PERMISSION_TIMEOUT=86400` no `env` do
+  `settings.json`), o pedido volta a valer só no terminal (as opções do plugin estão em
+  [`mod/README.md`](../../mod/README.md); no jeito antigo, `npm run hooks:install -- --timeout 120` muda o tempo e
+  `--port`, a porta). Em **subagentes em segundo plano** o Claude Code só mostra o diálogo no terminal depois que o
+  hook termina: responda pelo escritório ou use **Responder no terminal**. Numa espera maior que 5 minutos, se nenhuma
+  página que responda ficar aberta por 5 minutos (e nenhum [celular com login](#celular-com-login-e-https-aprovando-pedidos)
+  estiver configurado para responder), o pedido volta ao terminal.
+- Funciona com a mesma trava do terminal: só com o Pixel Crew acessível apenas pelo próprio
+  computador e aberto por `http://localhost`. Confira com `npm run mod:status` (ou `npm run hooks:status`, no jeito
+  antigo). Também funciona pelo [celular com login](#celular-com-login-e-https-aprovando-pedidos) (lá, é o padrão).
+- No modo demonstração, os agentes fictícios também pedem permissão e fazem perguntas (de mentira), para
+  experimentar.
+
+### Mandar mensagens
+
+Com o plugin de mensagens instalado (`npm run mod:install`, que o instala junto com o mod; precisa do Claude Code
+2.1.287 ou mais novo), os detalhes de cada agente principal ganham a seção **Mandar mensagem**, e o rodapé do
+[terminal](#terminal) vira uma caixa de digitação. Escreva e aperte `Enter` (`Shift+Enter` quebra a linha): o texto
+entra na sessão **como se você tivesse digitado no terminal dela**. Dá para responder quando o agente termina o turno
+e espera o próximo pedido, dar uma instrução nova ou corrigir o rumo, sem procurar a janela certa.
+
+- A caixa mostra a situação: **na fila** (a sessão busca as mensagens a cada 2 segundos), **entregue** ou **não
+  entregue**, com o motivo. Com o agente ocupado, a mensagem espera e entra quando ele terminar o turno, como um
+  prompt digitado com o agente trabalhando.
+- O plugin roda dentro de cada sessão e só fala com o Pixel Crew em `127.0.0.1`. Sem ele (ou numa sessão aberta antes
+  da instalação: use `/reload-plugins`), aparece a dica de instalação no lugar da caixa. Subagentes não recebem
+  mensagens.
+- Funciona com a mesma trava do terminal (só com acesso local) e pode ser desligado com `OFFICECREW_MENSAGENS=0`.
+  Leia o aviso em [Privacidade e segurança](#privacidade-e-segurança).
+  Pelo [celular com login](#celular-com-login-e-https-aprovando-pedidos), só com `messages` no `OFFICECREW_REMOTE_ALLOW`.
+- No modo demonstração, os agentes fictícios também recebem mensagens (de mentira).
+
+### Editar o personagem
+
+Cada sessão chega com o **título real da sessão** como nome exibido (até 48 caracteres; um nome escolhido manualmente no editor nunca é sobrescrito). Sem título, um nome e uma aparência sorteados são usados. Para fixar o personagem de um projeto, abra os detalhes do
+agente principal e clique no lápis ao lado do nome (**Editar personagem**). No editor:
+
+- **Nome:** até 24 caracteres. Não pode repetir o de alguém que está no escritório nem o escolhido para outro
+  projeto.
+- **Sortear:** traz outra aparência.
+- **Peças:** pele, cabelo, barba, olhos, parte de cima, parte de baixo, sapatos e acessório, com a prévia ao lado.
+- **Salvar:** vale para o projeto (a sala). A próxima sessão aberta nele chega com esse personagem. Com duas sessões
+  ao mesmo tempo na mesma sala, a segunda recebe um personagem sorteado.
+- **Voltar ao sorteio:** desfaz a escolha.
+
+A escolha fica em `~/.officecrew/names.json` e some depois de 60 dias sem uso do projeto. O editor tem a mesma trava do
+terminal: o lápis só aparece com o terminal ligado (sem `OFFICECREW_TERMINAL=0`) e o acesso local, isto
+é, com o Pixel Crew acessível apenas pelo próprio computador e aberto por `http://localhost`.
+
+### Codex
+
+As sessões do Codex (CLI ou app) aparecem como as do Claude Code: personagem, sala do projeto, atividade, tarefas,
+subagentes, terminal e histórico, uso de 5 horas e semanal e o **Meu dia** (só tokens: o Codex não informa custo). O
+chip da conta do Codex é vazado e leva o selo **CODEX**.
+
+- **Sem instalar nada**, o Pixel Crew lê os arquivos que o próprio Codex grava (as conversas em `~/.codex/sessions` e as
+  travas das sessões abertas em `~/.codex/thread-writer-locks`). Só que o Codex grava cada passo **depois** que ele
+  termina e nunca grava "esperando você": sem os hooks, o escritório mostra o Codex com atraso e não avisa quando ele
+  precisa de você.
+- **Com os hooks** (`npm run codex:install` e aprovar em `/hooks`), o Codex avisa o Pixel Crew a cada passo: a sessão
+  aparece na hora, a atividade é a de agora e um pedido de aprovação levanta a mão do personagem.
+- **Aprovar pelo escritório:** com alguma página do Pixel Crew aberta, o pedido de aprovação do Codex espera a sua
+  resposta no cartão **Pede permissão** por até **25 segundos** (`npm run codex:install -- --espera <s>`, de 5 a 120):
+  **Aprovar** ou **Recusar** (com o motivo). Diferente do Claude Code, o Codex só mostra a aprovação no terminal
+  **depois** que o escritório responde ou o prazo acaba — nesse meio-tempo o terminal mostra "Aguardando resposta no
+  Pixel Crew…". Não há "sempre permitir" nem "interromper", e o Codex não deixa responder as perguntas dele por fora.
+- **Mandar mensagens:** a caixa **Mandar mensagem** funciona para o Codex também, pelo `codex queue`: a mensagem entra
+  na fila da sessão e o Codex a pega quando termina o que está fazendo (até uns 10 segundos depois). No modo Node o
+  próprio Pixel Crew roda o comando; **no Docker**, deixe `npm run codex:bridge` rodando no Mac (o container não
+  enxerga o seu Codex).
+- **Uso de 5 horas e semanal:** vem dos próprios arquivos do Codex e, como todas as contas, atualiza a cada 5 minutos; no canto superior direito aparece apenas « atualizado há X min » (sem linha separada de idade dos números) e « sem cota » quando o workspace ficou sem créditos.
+- **Quando a sessão entra:** com a primeira mensagem (é quando o Codex grava a pasta do projeto); uma CLI aberta e
+  ainda sem conversa não aparece.
+- **Quando a sessão sai do escritório:** a CLI do Codex roda as sessões num servidor em segundo plano, que as mantém
+  carregadas até um minuto depois de ficarem ociosas e sem ninguém olhando; por isso o personagem pode demorar um
+  pouco para ir embora depois que você fecha o terminal.
+- Conversas da nuvem do ChatGPT (sem arquivo no computador) não aparecem. `OFFICECREW_CODEX=0` desliga o Codex.
+
+### GitHub no escritório
+
+O que os agentes fazem no GitHub anima a sala do projeto, sem token e sem acessar a internet: o Pixel Crew lê nos
+transcripts as chamadas (`gh pr create`, `gh pr merge`, `git push`, `gh run watch`, `gh pr checks`, `gh run view`,
+`gh release create` e as ferramentas do MCP do GitHub) e os resultados delas.
+
+| Evento | O que acontece |
+| --- | --- |
+| 🎉 **PR aberto ou mergeado, release publicada** | Confete cai na sala, todos comemoram com pulinhos e uma faixa diz o motivo ("PR #12 mergeado!") por ~12 s. |
+| 🚨 **CI vermelho** | Giroflex piscando nos cantos da sala, chão avermelhado e um balão "!" sobre quem viu a falha, até um CI verde na sala (que vira festa) ou por 10 min. |
+| 🚀 **Push** | Só o aviso e o feed. |
+
+<table>
+  <tr>
+    <td width="50%"><img src="../../docs/screenshots/github-party.png" alt="Sala celebrando um PR mesclado: confete, faixa dourada 'PR #12 mergeado!' e personagens comemorando" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td width="50%"><img src="../../docs/screenshots/github-alarm.png" alt="Sala em alarme de CI: chão avermelhado, faixa vermelha 'CI falhou (feat/checkout)' e giroflex" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+</table>
+
+Cada evento também gera um aviso ("🎉 Danilo abriu o PR #12 em pixel-crew", "🚨 CI falhou em pixel-crew (feat/checkout)") e entra
+no feed. Só o que acontece ao vivo anima a sala: o que já estava nos transcripts quando o Pixel Crew abriu vai só para o
+histórico. Com "reduzir movimento" ligado no sistema, nada pisca nem gira. No modo demonstração, PRs, merges e CIs
+fictícios aparecem de tempos em tempos.
+### Meu dia e rankings diários
+
+O botão **Meu dia** (ou a tecla `M`) mostra para onde foi o dia: quanto tempo os agentes passaram trabalhando e,
+em destaque, quanto tempo ficaram **esperando você** (permissão, pergunta ou escolha) — com a maior espera, quem
+esperou, onde e quando. Ao lado, sessões, subagentes, pedidos, tokens e custo (quando o Claude Code grava o custo no
+transcript), e gráficos por hora, por projeto (do que mais esperou você para o que menos esperou) e por conta, além
+do ranking das maiores esperas. Escolha o dia no seletor (o Pixel Crew guarda os últimos 30); aberto no dia de hoje,
+o painel se atualiza a cada 30 s. Cada gráfico tem uma versão em tabela, e a legenda liga e desliga cada status.
+
+O tempo é **tempo de agente**: dois agentes trabalhando por uma hora contam duas horas. O Pixel Crew só conta o que
+acontece enquanto ele está rodando, e o dia segue o fuso do seu navegador. Atividades reais adjacentes com intervalo de até 30 minutos se juntam num
+mesmo segmento; **a ociosidade começa em `lastWorkEndAt`** (fim do último trabalho), não na criação da sessão. Esperar
+por colegas continua contando como trabalho.
+
+Os quatro rankings diários (tokens históricos, tempo histórico, tokens de hoje, tempo de hoje) mais o ranking de quem
+não trabalhou hoje usam as mesmas definições, com medalhas e clique para os detalhes. Com o modo demonstração ligado, o painel
+mostra números fictícios (com o selo "demonstração") e deixa alternar para os dados reais; os agentes do demo nunca
+entram nas estatísticas de verdade.
+
+### Modo demonstração
+
+Quer ver o escritório cheio sem ter sessões abertas?
+
+- Acrescente **`?mock=1`** à URL (ex.: http://localhost:8181/?mock=1) para simular tudo no navegador, sem as suas
+  sessões reais. Parâmetros: `&speed=3` acelera o tempo e `&sessions=6` muda o número de sessões simuladas.
+- Ou ligue pela interface — **Ver demonstração** (quando o escritório está vazio) ou **Configurações › Modo
+  demonstração** —, que coloca agentes fictícios junto com os reais. Com `npm run demo` (ou `OFFICECREW_DEMO=1` no
+  `.env` do Docker), esse modo já começa ligado.
+
+## Contas, uso e métricas unificadas
+
+Todas as sete ferramentas — **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek** — seguem uma
+única regra. Nenhum número estimado ou inventado: uma fonte cujos transcripts não expõem uso por requisição fica em 0.
 
 | Métrica | Definição |
-|---|---|
-| `token` | Soma de `input + output + cache_read_input + cache_creation_input` por requisição, deduplicada por `message.id` |
-| Tempo de trabalho | Atividades reais adjacentes com intervalo <= 30 min se fundem num segmento; a soma aparece como "histórico XX min · hoje XX min" ao lado dos tokens |
-| Início da ociosidade | Medido a partir do **fim do último trabalho** (`lastWorkEndAt`), não da criação da sessão; esperar colegas ainda conta como trabalho |
-| Créditos gastos | De `session_usage.credit_json` agrupados por horário da requisição em dias locais, exibidos como `XX分` na barra superior (por enquanto só WorkBuddy) |
+| --- | --- |
+| Token | Soma de `input + output + cache_read_input + cache_creation_input` por requisição, deduplicada por `message.id`; **acertos de cache incluídos** |
+| Tempo de trabalho | Atividades reais adjacentes com intervalo <= 30 min se juntam num segmento; soma exibida como "histórico XX min · hoje XX min" junto dos tokens |
+| Início da ociosidade | Medido a partir do **fim do último trabalho** (`lastWorkEndAt`), não da criação da sessão; esperar por colegas continua contando como trabalho |
+| Créditos consumidos | De `session_usage.credit_json`, agrupados por horário da requisição em dias locais e exibidos como `XX分` na barra superior (por enquanto só WorkBuddy) |
 | Atribuição de sala | Correspondência de maior caminho em `cwd` / `space_id` / `project_roots` reais; arrastar a sessão move o personagem na hora |
-| Cadência de atualização | 200 ms para banco/arquivos de sessões; polling de uso a cada 5 minutos com "atualizado há X" no canto superior direito |
-| Uso do plano | Janelas de 5 h e semanais do Claude Code vindas da statusline ou cache, marcadas como obsoletas após 30 min; nunca inventadas como 0% |
-| Sem estimativas | Fontes sem uso legível permanecem em 0, sem palpite |
+| Total da sala | Cobre **todas as sessões históricas sob aquele `cwd`**, inclusive apagadas ou arquivadas, não só o personagem sentado ali; os detalhes separam "próprio / subagentes" |
+| Pai + subagentes | O total do personagem pai inclui o trabalho dos subagentes; subagentes têm selo `SUB` próprio e entram no ranking, que os adiciona e remove ao vivo |
+| Cadência de atualização | 200 ms para banco + observadores de arquivo; polling de uso a cada 5 minutos com "atualizado há X" no canto superior direito |
+| Janela de entrada | Sessões abertas nos últimos **30 dias** (configurável por ferramenta via `OFFICECREW_*_DAYS`) |
 
-## Ferramentas suportadas e limites de leitura
+**Limites de leitura.** WorkBuddy, Codex e Claude Code expõem a máquina de estados completa, subagentes, uso e ações
+aprovadas. Cursor, TRAE CN, Doubao Work e DeepSeek são **somente leitura** — sem mensagens bidirecionais, aprovação
+de permissões, estados detalhados de shell em espera ou personagens separados para subagentes; os transcripts do TRAE
+CN são criptografados, então os tokens ficam em 0 sem estimativa; créditos consumidos existem só no WorkBuddy.
 
-| Ferramenta | Entrada e sincronização | Uso e histórico |
-|---|---|---|
-| **WorkBuddy** | `workbuddy.db` + posse de espaço na barra lateral + nomes de automação, sessões de 30 dias | Tokens por requisição, créditos gastos, máquina de estados real, subagentes, terminal somente leitura |
-| **Codex** | `~/.codex` rollout + maior correspondência de `project_roots` | Tokens por requisição (com cache), fusão de threads pai/filho, tempo de trabalho, uso e rankings |
-| **Claude Code** | `~/.claude/projects` + títulos personalizados, sessões de 30 dias | Tokens por requisição (com cache), pedidos de permissão, subagentes, terminal somente leitura |
-| **Cursor** | `~/.cursor/projects/<slug>/agent-transcripts` | Tokens e tempo de trabalho por requisição em JSONL |
-| **TRAE CN** | Sessões e registros de workspace em `~/.trae-cn` | `session_memory` + comandos + eventos de hooks; transcripts originais criptografados, tokens ilegíveis ficam 0 |
-| **Doubao Work** | Diretórios de sessão em `Application Support/DoubaoWork` | Tokens e tempo de trabalho por requisição em `trajectory.jsonl` |
-| **DeepSeek** | Diretórios de sessão em `~/.dsh` (descompressão zstd) | Tokens e tempo de trabalho por requisição em `session.v4.jsonl.zstd` |
+### Fontes e diferenças por ferramenta
 
-> Além destas sete, diretórios separados de CLI (como `~/.workbuddy-cli`, `~/.trae-cli`, `~/.doubao-cli`) também entram quando os caminhos diferem, para que a mesma sessão não apareça duas vezes.
->
-> **Limites honestos**: Cursor, TRAE CN, Doubao Work e DeepSeek são somente leitura — sem mensagens bidirecionais, aprovação de permissões, estados detalhados de espera de shell ou personagens separados para subagentes; os transcripts do TRAE CN são criptografados, então tokens ficam em 0 sem estimativa; créditos gastos existem só no WorkBuddy.
+Todas as sete ferramentas seguem as mesmas regras, as mesmas janelas de entrada e saída e a mesma cadência de
+atualização, mas diferem na fonte de dados, na atribuição de salas, no estado ao vivo e nas ações possíveis. A barra
+superior sempre as ordena **Codex → Claude Code → WorkBuddy → Cursor → TRAE CN → Doubao Work → DeepSeek**, e a Ajuda
+(?) tem um capítulo próprio para cada uma.
 
-## Vida social
+| Ferramenta | Fonte local somente leitura | Atribuição de sala | Entrada e estado ao vivo |
+| --- | --- | --- | --- |
+| **Claude Code** | `sessions/<pid>.json` e transcripts de `projects/` em `~/.claude`, `~/.claude-*` | `cwd` real | 30 dias; registro + transcripts alimentam a máquina de estados completa (trabalhando / precisa de você / esperando o shell / ocioso) |
+| **Codex** | `sessions/`, `archived_sessions/` e `thread-writer-locks/` em `~/.codex`, `CODEX_HOME` ou `~/.codex*` | `cwd` real (compartilha a sala com o Claude Code na mesma pasta) | 30 dias; sem hooks, cada passo aparece ao terminar; com hooks, estado ao vivo e «precisa de você» |
+| **WorkBuddy** | `workbuddy.db` e `projects/*.jsonl` em `~/.workbuddy` | Espaço / `space_id` / `project_roots` por maior caminho | 30 dias; sessões da barra lateral (inclui a última execução de cada grupo de automação); observador do banco a 200 ms sincroniza renomes, exclusões e movimentos |
+| **Cursor** | `~/.cursor/projects/<slug>/agent-transcripts` | `cwd` real decodificado do slug do projeto | 30 dias; «trabalhando» se houve escrita nos últimos 2 min, senão «ocioso» |
+| **TRAE CN** | `~/.trae-cn`, `workspaceStorage`, eventos de hooks e registros de comandos | Mapeamento por espaço de trabalho | 30 dias; «trabalhando» se houve escrita nos últimos 2 min, senão «ocioso» |
+| **Doubao Work** | Sessões e IndexedDB em `Application Support/DoubaoWork`, além de `trajectory.jsonl` | Pasta real do projeto | 30 dias; «trabalhando» se houve escrita nos últimos 2 min, senão «ocioso» |
+| **DeepSeek** | `session.vN.jsonl(.zstd)`, `workspace.json` e `session_projcache` em `~/.dsh` (ou `DSH_HOME`) | `cwd` real | 30 dias; «trabalhando» se houve escrita nos últimos 2 min, senão «ocioso»; o corpo zstd não entra no índice de mensagens |
 
-Quando dois ou mais agentes não têm o que fazer — ociosos ou esperando shell há mais de 40 segundos — eles se reúnem. Cada personagem tira **2 ou 3 traços de personalidade** da sua semente (a mesma pessoa em qualquer navegador), além de amigos e rivais, o que define o que prefere fazer, com quem e o que diz. Quem espera shell só sai da mesa para um encontro e leva o ampulheta; quando o comando termina, volta correndo.
+| Ferramenta | Subagentes | Tokens / tempo de trabalho | Créditos | Aprovação pelo escritório | Mensagens pelo escritório | Terminal e terminal interativo |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | Personagens `SUB` próprios; o pai acumula próprio + subagentes | Acertos de cache incluídos; tempo por intervalos de atividade <= 30 min | — | Permissões e perguntas (`PermissionRequest` hook / mod): aprovar, recusar ou responder no terminal | Sim (`officecrew-mensagens` mod) | Terminal ao vivo + histórico; `OFFICECREW_PTY=1` habilita interativo, assumir, encerrar e abrir sessões |
+| **Codex** | Personagens `SUB` próprios; o pai acumula próprio + subagentes | Acertos de cache incluídos; Meu dia conta tokens, não custo | — | Com hooks, espera até 25 s; a recusa exige motivo; sem «sempre permitir» nem «interromper»; perguntas do Codex devem ser respondidas no Codex | Sim (`codex queue`; `npm run codex:bridge` no Mac com Docker) | Terminal ao vivo + histórico; sem PTY interativo |
+| **WorkBuddy** | Personagens `SUB` próprios (só os gravados nos últimos 90 s ou presos numa ferramenta); o pai acumula | Acertos de cache incluídos; uso do pai dividido em «próprio / subagentes» | Saldo de créditos (consulta somente leitura ao app de desktop logado) + `session_usage.credit_json` consumido em 30 dias / 7 dias / hoje por horário da requisição em dias locais | Não | Não (continue no WorkBuddy) | Terminal somente leitura + histórico |
+| **Cursor** | Sem personagens separados | Tokens com acertos de cache + tempo, agrupados por dia local | — | Não | Não | Terminal somente leitura + histórico |
+| **TRAE CN** | Sem personagens separados | Transcripts criptografados: tokens em 0 sem estimativa; tempo segundo eventos e registros de comandos em texto claro | — | Não | Não | Resumos e saída de comandos somente leitura + histórico |
+| **Doubao Work** | Sem personagens separados; o consumo dos subagentes soma na sessão pai | Tokens com acertos de cache + tempo a partir de `trajectory.jsonl` | — | Não | Não | Terminal somente leitura + histórico |
+| **DeepSeek** | Sem personagens separados | Tokens com acertos de cache + tempo, agrupados por dia local | — | Não | Não | Terminal somente leitura + histórico (corpo zstd não indexado para mensagens) |
 
-| | Encontro | O que acontece |
-|---|---|---|
-| 📺 | **TV no salão** | Futebol, novela ou desenho com pipoca; torcedores celebram o "GOL", quem ama cochilos pode dormir no sofá |
-| 🎮 | **Videogame** | Dois no sofá com controles, tela dividida (corrida ou luta), melhor de 3, provocações e plateia |
-| 👾 | **Fliperama** | Duelo único nas duas máquinas do salão |
-| 🏓 | **Ping-pong** | Até 5 pontos, bola indo e vindo, placar nos balões e torcedores atrás da mesa |
-| ☕ | **Bate-papo na cozinha** | Café ou água na mesa longa: fofocas com nomes de colegas, piadas, conversa de trabalho e comentários sobre a hora |
-| 💬 | **Conversa** | Dois colegas parados num canto do hall, da cozinha ou do salão |
-| ✊ | **João-ken-po por moedas** | "Jo… Ken… Po!", gestos sobre a cabeça, moedas voam do perdedor para o vencedor; empate repete |
-| 💄 | **Espelho no banheiro** | Batom ou pente, rosto refletido no espelho e brilho no final; sozinho ou em dupla |
+Todas as sete ferramentas alimentam o uso de 30 dias / 7 dias / hoje e os quatro rankings diários (tokens históricos,
+tempo histórico, tokens de hoje, tempo de hoje) mais o de quem não trabalhou hoje; a ordem de exibição não muda com a
+ordem de carregamento. As **variantes CLI** (WorkBuddy CLI / TRAE CLI / Doubao CLI) são detectadas em pastas de dados
+independentes e só entram se forem diferentes das pastas de desktop, para evitar personagens duplicados; veja
+`OFFICECREW_WORKBUDDY_CLI_DIR`, `OFFICECREW_TRAE_CLI_DIR` e `OFFICECREW_DOUBAO_CLI_DIR`. Sobre o alcance das fontes
+em contêiner, veja [Configuração](#configuração) e a tabela de montagens em
+[Como funciona](#como-funciona).
 
-**14 traços de personalidade**: 🏆 Competição · 🎲 Apostas · 🎮 Games · 📺 TV & novelas · 🗣️ Fofoca · 💄 Vaidade · ☕ Cafeína · 😂 Piadas · 🏓 Esportes · 🙈 Timidez · 💰 Economia · 😴 Cochilos · 🧘 Calma · 📚 Leitura. Os traços mudam o que cada um escolhe, quem chama, o que fala e até quem joga melhor; cada personagem também tem uma frase de efeito, e passar o mouse no traço mostra seu efeito.
+### Uso do plano Claude Code (5 horas e semanal)
 
-**Moedas virtuais 🪙** (puro espetáculo, sem efeito nos agentes reais): chega com 🪙100 (subagentes 🪙30), +🪙10 por tarefa concluída, +🪙5 por requisição atendida, +🪙15 quando um subagente entrega resultado, mais apostas de joão-ken-po limitadas ao saldo menor. Moedas, placar, traços e extrato ficam no `localStorage` **deste navegador** e são esquecidos 3 dias após a saída do agente.
+> As contas do **Codex** entram sozinhas (cada pasta `~/.codex*` ou `CODEX_HOME` é uma conta; a letra vem de um
+> `alias x='CODEX_HOME=… codex'`, se houver) e o uso delas vem dos arquivos do Codex; veja [Codex](#codex). O resto
+> desta seção é sobre o Claude Code.
+
+Se você usa mais de uma conta do Claude Code (por exemplo, um atalho `c` com `~/.claude` e um `d` com
+`CLAUDE_CONFIG_DIR=~/.claude-conta2`), o Pixel Crew mostra todas juntas: cada agente leva o chip da sua conta e o topo
+mostra, para cada conta, o **percentual usado** da sessão de 5 horas e da semana e **quando cada limite reinicia**.
+
+**Como as contas são reconhecidas.** Cada pasta de configuração do Claude Code é uma conta: `~/.claude` e qualquer
+`~/.claude*` com `projects/` ou `sessions/` (além de `CLAUDE_CONFIG_DIR`). Para dar a letra de cada uma, o Pixel Crew
+lê nos arquivos do shell (`~/.zshrc`, `~/.bashrc`…) **somente** as linhas `alias x='... claude ...'`:
+
+```bash
+alias c='claude'
+alias d='CLAUDE_CONFIG_DIR=~/.claude-conta2 claude'
+```
+
+vira **Claude Code C** e **Claude Code D** (o chip continua C e D). Só valem atalhos de até 3 letras; um único `~/.claude` sem atalho vira **Claude Code** com a letra C; contas extras sem atalho recebem A, B…
+
+**De onde vêm os números.** O jeito recomendado é o mod do Pixel Crew (`npm run mod:install`, Claude Code 2.1.287+):
+dentro de cada sessão, ele recebe do próprio Claude Code os limites do plano e guarda só os percentuais de 5 horas e
+da semana (e quando reiniciam) em `~/.officecrew/usage/<conta>.json`. Os números chegam depois da próxima resposta de
+cada conta. Confira com `npm run mod:status`. Em versões anteriores do Claude Code, o tap de statusline
+(`npm run usage:install`) faz o mesmo pelo comando de statusline, no mesmo arquivo.
+
+<details>
+<summary><b>Detalhes do tap e do cache do /usage</b></summary>
+
+- O `usage:install` (jeito antigo) altera, em `<conta>/settings.json`, **só** o campo `statusLine.command`: o comando
+  original (ex.: `npx -y ccstatusline`) passa a rodar através de `node "<pasta do Pixel Crew>/scripts/statusline-tap.mjs" --
+  <comando original>` (no Windows, o comando original roda no Git Bash, como o Claude Code o rodaria). Uma cópia do
+  arquivo vai antes para `settings.json.officecrew-backup-<data>`. Se a conta não tinha statusline, é criado um que só
+  captura o uso. `npm run usage:install -- --dry-run` mostra o que mudaria sem gravar.
+- O tap repassa o mesmo JSON ao seu statusline (saída e código de saída continuam os dele) e grava **somente**
+  `{accountId, configDir, fetchedAt, five_hour, seven_day}` — nada de prompts, custos ou caminhos de projeto. Qualquer
+  falha na captura é ignorada: o statusline nunca quebra por causa do Pixel Crew.
+
+| Fonte | Como funciona |
+| --- | --- |
+| **Mod do Pixel Crew** (recomendado) | Ao vivo, como descrito acima. Substitui o tap: o `mod:install` tira o tap da conta. |
+| Tap de statusline (Claude Code anterior ao 2.1.287) | Ao vivo, pelo comando de statusline, no mesmo arquivo. |
+| Cache do `/usage` (sempre ligado) | O Claude Code grava o último resultado do comando `/usage`. No modo Node, o Pixel Crew relê a cada 60 s; no Docker, vale o valor lido no último `npm run docker:up`. Só muda quando alguém roda `/usage`. |
+
+As fontes são arquivos locais: nenhuma lê senhas ou tokens, nem faz chamadas de rede. Vale sempre a fonte com os
+números mais recentes. Números com mais de 30 minutos aparecem como **desatualizados**; uma janela que já reiniciou
+desde a coleta aparece como **—** até chegarem números novos.
+
+</details>
+
+## Configuração
+
+Tudo funciona sem configurar nada. Pastas editadas em Configurações são gravadas em `~/.officecrew/paths.json`;
+variáveis de ambiente sempre têm precedência. Todas usam o prefixo `OFFICECREW_` e podem ficar no `.env` (no Docker,
+no `.env` ao lado de `docker-compose.yml`). Documentação completa do servidor em [`server/README.md`](../../server/README.md).
+
+### Escuta e segurança
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `OFFICECREW_PORT` | `8181` | Porta HTTP (no Docker, a porta publicada no host). |
+| `OFFICECREW_HOST` | `127.0.0.1` | Interface do servidor no modo Node. Qualquer valor diferente de `127.0.0.1`/`localhost` desliga o terminal (e aprovações e mensagens pelo escritório). |
+| `OFFICECREW_BIND` | `127.0.0.1` | Só no Docker (`.env`): interface publicada. `0.0.0.0` abre para a rede local e desliga o terminal e todas as ações sobre sessões. |
+| `OFFICECREW_ALLOWED_HOSTS` | — | Nomes extras aceitos em `Host`/`Origin` além de `localhost` e IPs (separados por vírgula). |
+| `OFFICECREW_TERMINAL` | ligado (só local) | `0` desliga terminal, aprovações, mensagens e editor de personagem. Com a porta exposta já ficam desligados, sem forma de religar. |
+| `OFFICECREW_MENSAGENS` | ligado (com o terminal) | `0` desliga só as mensagens pelo escritório. |
+| `OFFICECREW_PTY` | desligado | `1` liga o terminal interativo (abrir, assumir e encerrar sessões Claude Code; só local e fora do Docker) e **Novo agente** (também no Docker, via `npm run codex:bridge`). Leia o aviso em [Privacidade e segurança](#privacidade-e-segurança). |
+| `OFFICECREW_PERMISSION_TIMEOUT` | `300` | Segundos que o hook de permissão espera por uma resposta do escritório (5–1800). |
+| `OFFICECREW_REMOTE_ALLOW` | `permissions` | O que o [celular com login](#abrir-no-celular-opcional) pode fazer: `permissions`, `messages`, `terminal`, `spawn` ou `none`. |
+| `OFFICECREW_REMOTE_USER` / `OFFICECREW_REMOTE_PASSWORD_HASH` | — | Usuário e hash scrypt gravados por `remote:setup`. |
+| `OFFICECREW_REMOTE_PORT` / `OFFICECREW_REMOTE_BIND` | gerado por `remote:setup` | Porta HTTPS e endereço do acesso remoto. |
+| `OFFICECREW_REMOTE_NAME` / `OFFICECREW_REMOTE_DOMAIN` / `OFFICECREW_REMOTE_HTTP_PORT` | gerado por `remote:setup` | Nome mDNS `<nome>.local`, domínio próprio do certificado e porta HTTP de redirecionamento quando a porta remota é 443. |
+
+### Pastas das ferramentas e janelas de entrada
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `OFFICECREW_WORKBUDDY_DIR` / `OFFICECREW_WORKBUDDY_DAYS` | `~/.workbuddy` / `30` | Raiz de dados e janela de entrada do WorkBuddy. |
+| `OFFICECREW_WORKBUDDY_CLI_DIR` / `OFFICECREW_TRAE_CLI_DIR` / `OFFICECREW_DOUBAO_CLI_DIR` | padrão da plataforma | Raízes de dados separadas de WorkBuddy CLI / TRAE CLI / Doubao CLI; só entram se forem diferentes das pastas de desktop. |
+| `OFFICECREW_CLAUDE_DIRS` / `OFFICECREW_CLAUDE_DAYS` | detecção automática / `30` | Pastas de contas (separadas por vírgula) e dias do Claude Code. |
+| `OFFICECREW_CODEX_DIRS` / `OFFICECREW_CODEX_DAYS` | detecção automática / `30` | Pastas e dias do Codex. |
+| `OFFICECREW_CURSOR_DIR` / `OFFICECREW_CURSOR_DAYS` | padrão da plataforma / `30` | Raiz e dias do Cursor. |
+| `OFFICECREW_TRAE_DIR` / `OFFICECREW_TRAE_DAYS` | `~/.trae-cn` / `30` | Raiz e dias do TRAE CN. |
+| `OFFICECREW_TRAE_EVENTS` / `OFFICECREW_TRAE_WORKSPACES` | `~/.officecrew/trae-events` / padrão da plataforma | Eventos de hooks e workspaceStorage do TRAE CN. |
+| `OFFICECREW_DOUBAO_DIR` / `OFFICECREW_DOUBAO_DAYS` | padrão da plataforma / `30` | Raiz e dias do Doubao Work. |
+| `OFFICECREW_DEEPSEEK_DIR` / `OFFICECREW_DEEPSEEK_DAYS` | `~/.dsh` (ou `DSH_HOME`) / `30` | Raiz e dias do DeepSeek. |
+| `OFFICECREW_ACCOUNTS` | — | JSON para personalizar nomes, letras e cores das contas. |
+
+### Recursos e aparência
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `OFFICECREW_DATA_DIR` | `~/.officecrew` (Docker: `/data`) | Dados próprios (nomes, timelapse, estatísticas diárias e `paths.json`). |
+| `OFFICECREW_ATTACHMENTS_DIR` | `~/.officecrew/attachments` | Pasta dos anexos de Novo agente (diretório 700, arquivos 600). |
+| `OFFICECREW_USAGE_DIR` | `~/.officecrew/usage` (Docker: `/usage`) | Arquivos de uso gravados pelo mod ou pelo tap da statusline. |
+| `OFFICECREW_TIMELINE` | ligado | `0` desliga a gravação do timelapse. |
+| `OFFICECREW_LANG` | idioma do sistema | Idioma dos textos gerados pelo servidor: `zh-CN`, `en`, `pt-BR`, `es`, `fr`. |
+| `OFFICECREW_DEMO` | desligado | `1` inicia em modo demonstração. |
+| `OFFICECREW_CODEX` | ligado | `0` desliga a fonte do Codex. |
+| `OFFICECREW_CODEX_BIN` / `OFFICECREW_CLAUDE_BIN` | `codex` / `claude` no PATH | Executáveis para entrega de mensagens e terminal interativo. |
+| `OFFICECREW_WHISPER_BIN` / `OFFICECREW_FFMPEG_BIN` | automático | Executáveis para ditado local. |
+| `OFFICECREW_UPDATE_CHECK` | ligado | `0` desliga a verificação de nova versão a cada 6 h. |
+| `OFFICECREW_UPDATE_REPO` | de `package.json` | Sobrescreve o repositório (`owner/name`) consultado por novas versões. |
+| `OFFICECREW_WORLD` / `OFFICECREW_WORLD_URL` | desligado / — | Exige `1` mais uma URL `https://` ou `wss://` para ativar o World. |
+| `OFFICECREW_WORLD_DEV` | desligado | `1` permite um servidor World local sem TLS. |
+| `OFFICECREW_IN_DOCKER` | automático (`/.dockerenv`) | `1` indica que os PIDs pertencem ao host e não são verificados. |
+
+**No Docker**, `OFFICECREW_PORT`, `OFFICECREW_BIND`, `OFFICECREW_ALLOWED_HOSTS`, `OFFICECREW_DEMO`, `OFFICECREW_TERMINAL`,
+`OFFICECREW_MENSAGENS`, `OFFICECREW_CODEX`, `OFFICECREW_UPDATE_CHECK`, `OFFICECREW_LANG`, `OFFICECREW_PTY`, `OFFICECREW_WORLD*`
+e `OFFICECREW_REMOTE_*` se aplicam (no `.env` ou no ambiente), assim como `OFFICECREW_CLAUDE_DIRS`, `OFFICECREW_CODEX_DIRS`,
+`OFFICECREW_USAGE_DIR` e `OFFICECREW_ACCOUNTS` (lidos pelo `docker:up` no host); o resto é fixo dentro do container.
+Opções: `npm run docker:up -- --no-build`, `npm run docker:down` e `npm run docker:logs`.
 
 ## Pixel Crew World
 
-World é uma cidade pixelada online onde cada Pixel Crew vira um prédio, aceso ao vivo enquanto os agentes trabalham. **Desligado por padrão e sem servidor predefinido**, ativado só com `OFFICECREW_WORLD=1` e `OFFICECREW_WORLD_URL` (`https://` ou `wss://`; com `OFFICECREW_WORLD_DEV=1`, `http://127.0.0.1:<porta>` ou `http://host.docker.internal:<porta>` para testes locais). **Nada sai do seu computador até você criar conta e entrar**; `OFFICECREW_WORLD=0` oculta todas as rotas e a interface.
+O Pixel Crew World é uma cidade online em pixel art onde cada Pixel Crew vira um prédio, aceso ao vivo enquanto os agentes
+trabalham, e cada pessoa passeia com um personagem. **Vem desligado por padrão e sem servidor predefinido**;
+**nada sai do computador até você criar a conta** e entrar; é `OFFICECREW_WORLD=1` com `OFFICECREW_WORLD_URL` que liga. O acesso é liberado por
+lista de espera.
 
-### Configuração e conta
+**Capturas de demonstração do World (cidade e pessoas fictícias)**
 
-| Variável | Padrão | Finalidade |
-|---|---|---|
-| `OFFICECREW_WORLD_URL` | — | Endereço do servidor World, apenas `https://` ou `wss://`, sem caminho; vazio mantém desligado |
-| `OFFICECREW_WORLD` | desligado | `1` habilita todas as rotas e a interface do World |
-| `OFFICECREW_WORLD_DEV` | desligado | `1` permite servidor World local sem TLS |
+| | | |
+| --- | --- | --- |
+| <img src="../../docs/screenshots/world-cidade.png" alt="A cidade ao entardecer e meu prédio" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>A cidade ao entardecer e meu prédio</sub> | <img src="../../docs/screenshots/world-cartao.png" alt="Cartão de um prédio vizinho" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Cartão de um prédio vizinho</sub> | <img src="../../docs/screenshots/world-visita.png" alt="Visitar um vizinho com E" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Visitar um vizinho com E</sub> |
+| <img src="../../docs/screenshots/world-visita-painel.png" alt="Cartão do agente durante a visita" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Cartão do agente durante a visita</sub> | <img src="../../docs/screenshots/world-social.png" alt="Roda de cumprimentos" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Roda de cumprimentos</sub> | <img src="../../docs/screenshots/world-praca.png" alt="A praça à noite com fogos" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>A praça à noite com fogos</sub> |
+| <img src="../../docs/screenshots/world-sem-conta.png" alt="Sem conta" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Sem conta</sub> | <img src="../../docs/screenshots/world-lista-de-espera.png" alt="Lista de espera" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Lista de espera</sub> | <img src="../../docs/screenshots/world-personagem.png" alt="Editor de personagem" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Editor de personagem</sub> |
+| <img src="../../docs/screenshots/world-predio.png" alt="Seu prédio" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>Seu prédio</sub> | <img src="../../docs/screenshots/world-enviado.png" alt="O que foi enviado" style="max-width:100%;height:auto;border-radius:6px" /><br><sub>O que foi enviado</sub> |
 
-Cadastre-se na janela World da barra superior com e-mail, nome de jogador (3–20 caracteres, único na cidade), senha (>= 12 caracteres; senhas vazadas são recusadas), código de 6 dígitos por e-mail e aceitação dos [Termos de Uso](../../docs/world/termos.md) e da [Política de Privacidade](../../docs/world/privacidade.md). Contas entram em lista de espera e são liberadas em lotes; um cliente aberto consulta automaticamente a cada 30 minutos. O token do dispositivo fica só em `<dataDir>/world.json` (modo 600) e aparece apenas no cabeçalho `Authorization: Bearer` e no `hello` do WebSocket — nunca no navegador, snapshot, logs ou URL.
 
-### Fronteira de privacidade
+**Como configurar.** Nenhum servidor vem predefinido: defina `OFFICECREW_WORLD=1` e um `OFFICECREW_WORLD_URL`
+`https://` ou `wss://` (com `OFFICECREW_WORLD_DEV=1`, `http://127.0.0.1:<porta>` ou `http://host.docker.internal:<porta>` é permitido). A seção aparece na janela **Pixel Crew World** (o botão de cidade na barra do topo) e só funciona pelo próprio computador (nunca pela porta do celular); a
+conta fica só aqui, em `~/.officecrew/world.json` (permissão 600; no Docker, no volume `/data`).
 
-Do prédio saem apenas: o tema, um andar por sala aberta (com código aleatório que muda todo dia) e, por agente, a ferramenta, o status, a aparência, o nome desenhado e a faixa de tarefas concluídas no dia. Caminhos, nomes de projetos, títulos, comandos, mensagens, código, custo, modelo, branch e identidade da conta **nunca saem**. A lista campo a campo está em [privacidade.md](../../docs/world/privacidade.md); "Ver o que foi enviado" mostra o JSON exato e o tamanho em bytes do último envio (`GET /api/world/last-uplink`).
+| Variável | Padrão | Para quê |
+| --- | --- | --- |
+| `OFFICECREW_WORLD_URL` | (nenhum) | Endereço do servidor do mundo, só `https://` ou `wss://` (sem caminho). Obrigatório: sem ela o World fica desligado. |
+| `OFFICECREW_WORLD` | desligado | `1` liga tudo do World (rotas e interface); `0` mantém desligado e nada sai do computador. |
+| `OFFICECREW_WORLD_DEV` | desligado | `1` aceita um servidor do mundo local sem TLS: `http://127.0.0.1:<porta>` (o `npm run dev` já aceita) ou, de dentro do Docker, `http://host.docker.internal:<porta>`. |
 
-### Prédio, cidade, visitas e social leve
+**Privacidade.** Nada do seu trabalho sai do computador. Do prédio saem só o tema, um andar por sala aberta (com um
+código aleatório que muda todo dia) e, de cada agente, se é principal ou subagente, a ferramenta, o status, a
+aparência, um nome sorteado e a faixa de tarefas concluídas no dia. Caminhos, nomes de projeto, títulos, comandos,
+mensagens, código, custo, modelo, branch e a sua conta do Claude nunca saem. A lista completa, campo a campo:
+[docs/world/privacidade.md](../../docs/world/privacidade.md). **Ver o que foi enviado**, no cartão Seu prédio, mostra o JSON
+exato da última remessa, com o tamanho em bytes e a resposta do mundo.
 
-- **Prédio**: aprovada a conta e criado o personagem, o prédio sobe via WebSocket e acompanha o escritório ao vivo; o cartão "Seu prédio" mostra conexão, andares, agentes, último envio e motivo de recusa; prédios "não verificados" ficam fora dos rankings e podem ser contestados
-- **Visibilidade**: ao vivo (andares, contadores, status) ou modo discreto (só aceso/apagado e número de andares); fechar visitas, ocultar país, mostrar tokens só em faixas (ou desligar), rankings e notificações de batidas são opcionais
-- **Cidade**: o botão World na barra superior troca o escritório pela cidade; ande com setas/WASD ou clicando, com minimapa no canto. Perto de uma porta, **Enter (E)** entra no escritório ao vivo do dono, com nomes fictícios de salas, somente leitura e sem conteúdo de trabalho
-- **Social leve**: sem texto livre — **L** curte o prédio ao lado da porta, **G** abre a roda de saudações (10 frases prontas traduzidas para quem lê), **K** bate à porta de quem aceita; um dos 8 carimbos por prédio por dia na recepção; termômetro da meta semanal da cidade com fogos ao atingir; o cartão "Enquanto você estava fora" mostra contagens de visitas, curtidas e carimbos, nunca quem foi
-- **Pausar / sair / excluir / exportar**: pausar apaga o prédio na hora mantendo o terreno; sair remove o prédio mas preserva conta e personagem; excluir conta exige código por e-mail e apaga `world.json` localmente; "Baixar meus dados" exporta uma vez por dia o que o World guarda sobre sua conta
-- **Dados verdadeiros**: o World só funciona com prédios reais; inventar ou inflar andares, agentes, status, tokens ou personagens viola os Termos e leva ao banimento. Protocolo em [`shared/world/README.md`](../../shared/world/README.md)
+**Conta e lista de espera.** Cadastro com e-mail, **nome de jogador** (3 a 20 caracteres, único no mundo: fica reservado
+para você enquanto espera na lista e vira o nome do personagem) e senha (12 caracteres ou mais; senhas que já vazaram
+são recusadas), código de 6 dígitos por e-mail e o aceite dos Termos de Uso e da Política de Privacidade. Toda conta
+entra numa lista de espera, e o acesso é liberado por lotes: o Pixel Crew aberto confere sozinho a cada 30 minutos. Até 3
+computadores por conta (**Dispositivos**, com revogar).
 
-## Mais recursos
+**Personagem.** O nome de jogador escolhido no cadastro (dá para trocar depois, uma vez a cada 30 dias), o mesmo editor
+de aparência dos agentes, 2 ou 3 traços de personalidade e uma frase de apresentação da lista (no mundo não há texto
+livre além do nome). Dá para criar ainda na lista de espera.
 
-- **Calendário de histórico** — consulte por data nos últimos 7 / 30 / 90 dias ou intervalo personalizado; índice compartilhado e lista de entregáveis das sete ferramentas
-- **Rankings diários** — quatro placares + o de quem menos trabalhou hoje, medalhas e clique para detalhes
-- **Temas e timelapse** — temas sazonais, dia/noite e reprodução diária
-- **Configurações › Mostrar escritório e agentes** — oculte salas ou personagens específicos (visual, barra lateral, feed e contagens juntos, sem alterar estatísticas locais)
-- **Configurações › Pastas das ferramentas** — caminhos reais com selo "Encontrado"; também sobrescreva em `~/.officecrew/paths.json`
-- **Mascaramento antes de exibir** — tokens, segredos, JWTs e senhas em URLs viram `***`
+**Prédio.** Com a conta liberada e o personagem criado, o prédio sobe sozinho (por WebSocket) e acompanha o escritório
+ao vivo. O cartão **Seu prédio** mostra a conexão, os andares, os agentes, a última remessa e, quando o mundo recusa uma
+remessa ou para o prédio (versão antiga, outro computador, conta suspensa ou banida), o motivo; conta suspensa ou
+banida ganha **Recorrer no GitHub** (abre uma issue em `https://github.com/nebulac666/pixel-crew/issues`). Um prédio marcado como "não verificado" (números fora do plausível, em revisão)
+fica fora de placares e destaques e mostra **Contestar no GitHub**. Quando o mundo está em manutenção, o cartão diz, e
+o Pixel Crew tenta de novo sozinho.
 
-## Privacidade e segurança
+**Visibilidade.** Ao vivo (andares, contadores e o status de cada personagem) ou **modo discreto** (só aceso ou apagado
+e o número de andares); fechado a visitas; esconder o país; os **tokens** do prédio só em faixas (até 100 mil, 1
+milhão…), nunca o número nem o custo, e dá para desligar; placar e compactações só se você ligar; bater na porta
+(**Avisar quando baterem na porta**) também só se você ligar.
 
-- **Fonte somente leitura** — lê apenas arquivos e bancos locais que essas ferramentas já escrevem; **não lê credenciais nem envia conteúdo**; as únicas escritas vêm dos instaladores que você executa, que fazem backup de `settings.json` antes
-- **Local por padrão** — escuta em `127.0.0.1`; expor a porta desliga automaticamente terminal, aprovação, mensagens, editor de personagens e renomear salas, sem forma de forçar de volta
-- **Mascaramento antes de exibir** — Bearer tokens, `-u usuário:senha`, `TOKEN=`, `sk-…`, `ghp_…`, `AKIA…`, JWTs e senhas em URLs viram `***`
-- **Proteção de Host / Origin** — aceita só `localhost`, `*.localhost`, IPs e nomes listados em `OFFICECREW_ALLOWED_HOSTS`, bloqueando DNS rebinding e POSTs de outras origens; a página não pode ser incorporada
-- **Terminal só local** — transcrições e títulos de sessões encerradas saem do servidor apenas com bind em loopback e requisição de `localhost` / `127.0.0.1`; IPs de rede e proxies são recusados; `OFFICECREW_TERMINAL=0` desliga definitivamente
-- **Ressalva sobre aprovação e mensagens** — qualquer programa desta máquina que acesse `http://localhost:8181` (inclusive um agente em execução) pode aprovar pedidos ou deixar mensagens; em máquina compartilhada ou com agentes sem supervisão, não instale esses plugins ou use `OFFICECREW_MENSAGENS=0`
-- **Timelapse e estatísticas** — guarda só resumos de uma linha, status, títulos e uso da conta já visíveis na tela, sem e-mails, comandos completos ou conversas, apagados após 7 dias; "Meu dia" mantém números agregados por 30 dias
-- **Celular com login (opcional)** — existe só após `npm run remote:setup`: HTTPS, usuário/senha com hash scrypt e cookie assinado, permissões por `OFFICECREW_REMOTE_ALLOW`; a chave da CA nunca sai da máquina
-- **World (desligado por padrão)** — exige `OFFICECREW_WORLD=1` e `OFFICECREW_WORLD_URL`; a lista fechada do que pode sair está em [privacidade.md](../../docs/world/privacidade.md)
-- **Sem telemetria, só verificação de versão** — uma requisição anônima a cada 6 horas à API pública de releases do GitHub (sem dados de sessão nem token); `OFFICECREW_UPDATE_CHECK=0` desativa
+**Cidade.** O botão **Mundo**, na barra do topo, troca o escritório pela cidade: anda-se com setas/WASD ou clicando, o
+cartão de cada prédio mostra andares, agentes e estado, e o minimapa fica no canto; pausado ou fora do mundo, o seu
+prédio fica apagado, mas dá para andar pela cidade. No modo demonstração (`?mock=1&world=approved&scene=city`, só
+prédios e pessoas fictícios): *a cidade* e
+*o cartão de um prédio*.
+
+**Visitas.** Perto da porta de um prédio, **Entrar (E)** leva para dentro: o escritório do dono ao vivo, com as salas de
+nomes fictícios e os agentes no status de agora, só para ver (nada de terminal, mensagens ou permissões, e nada do
+trabalho); prédio fechado a visitas só se vê por fora. No seu, você vê "N visitantes agora" (só a contagem, nunca quem).
+No modo demonstração: *a visita* e
+*o painel da visita*.
+
+**Social.** Na cidade, sem nenhum texto livre: **L** curte o prédio perto da porta, **G** abre a roda de cumprimentos
+(frases prontas, traduzidas para quem lê) e **K** bate na porta de quem aceita; o cartão de cada pessoa tem
+Cumprimentar, Bloquear e Denunciar, e o minimapa leva a um prédio pelo código ("Ir para HB-XXXX") ou a um prédio aceso
+qualquer. Dentro de um prédio, **Curtir** e **Deixar um carimbo** na portaria (um por prédio por dia). Na praça, o
+termômetro da meta da semana da cidade e, quando ela bate, fogos. No escritório, o chip "❤️ N hoje" e o cartão "Enquanto
+você estava fora" com as visitas, os likes e os carimbos deixados na portaria (nunca quem); quem você bloqueou fica em
+**Bloqueados**, com **Desbloquear**. No modo demonstração: *a roda de cumprimentos* e
+*a praça com os fogos*.
+
+**Pausar, sair, excluir.** **Pausar** apaga o prédio na hora e guarda o lote (com 30 dias pausado, ele some do mapa; 30
+dias depois, é retirado). **Sair do mundo** retira o prédio e libera o lote; a conta e o personagem continuam, e voltar
+cria um prédio novo. **Excluir conta** (em **Conta e dados**, com o código que chega por e-mail) tira o prédio e o
+perfil do mundo na hora, apaga a conta, os likes, os bloqueios, as denúncias feitas e os dispositivos do banco em 7 dias
+(e dos backups em até 30) e apaga o `world.json` deste computador. Sem notícias do Pixel Crew por 7 dias, o prédio some do
+mapa e, 30 dias depois, é retirado; um e-mail avisa 3 dias antes (desligável em **Conta e dados**).
+
+**Exportar.** **Baixar meus dados** (em **Conta e dados**) salva `officecrew-world-dados.json` com o que o mundo guarda da
+sua conta: e-mail, datas, personagem, visibilidade, dispositivos, prédio, likes dados, bloqueios e denúncias feitas. Uma
+vez por dia.
+
+**Dados verdadeiros.** O World só funciona se os prédios forem de verdade: mudar o Pixel Crew para mandar andares,
+agentes, status, tokens ou personagens inventados ou inflados quebra os Termos de Uso e bane a conta (o servidor confere
+a plausibilidade de cada pacote). Mudar o Pixel Crew para qualquer outra coisa continua livre (Apache-2.0; o Habblaud original continua MIT). Como o Pixel Crew fala
+com o World: [shared/world/README.md](../../shared/world/README.md).
+
+**Testar com um servidor do mundo local.** Para quem desenvolve o World, com o servidor do mundo rodando no próprio
+computador (por exemplo, em Docker, publicado na porta 4848):
+
+- Fora do Docker: `OFFICECREW_WORLD_URL=http://127.0.0.1:4848 npm run dev`.
+- Com o Pixel Crew no Docker: no `.env` desta pasta, `OFFICECREW_WORLD_URL=http://host.docker.internal:4848` e
+  `OFFICECREW_WORLD_DEV=1`; depois, `npm run docker:up`, que termina com a linha do World
+  (`Pixel Crew World: ligado: http://host.docker.internal:4848`, ou por que ficou desligado). O `docker-compose.yml` já liga
+  `host.docker.internal` ao host (`extra_hosts` com `host-gateway`; no Docker Desktop o nome já existe). No Linux, o
+  servidor do mundo precisa escutar numa interface que o container alcança (`0.0.0.0` ou o IP da ponte do Docker): uma
+  porta publicada só em `127.0.0.1` do host não responde por `host-gateway`.
+- Sem TLS, só com `OFFICECREW_WORLD_DEV=1` (ou `--dev`) e só para `127.0.0.1` e `host.docker.internal`; fora disso, só
+  `https://` ou `wss://`. O servidor do mundo precisa aceitar o nome usado na URL como o host do jogo (senão responde
+  `421`).
+
+Como a seção fica, no modo demonstração (`?mock=1&world=logged_out`, `waiting` ou `approved`):
+*sem conta*, *lista de espera*,
+*personagem*, *Seu prédio* e
+*o que foi enviado*.
 
 ## Como funciona
 
 ```text
-Arquivos / bancos de sessão locais (somente leitura)
+Arquivos/bancos locais de sessão (somente leitura)
   ├─ WorkBuddy / Codex / Claude Code / Cursor / TRAE CN / Doubao Work / DeepSeek
-  └─ banco + arquivos a 200 ms + polling de uso a cada 5 minutos
+  └─ 200 ms banco + observadores de arquivo + polling de uso a cada 5 minutos
         ↓
-  server/sources/  entrada unificada, nomes, salas, máquina de estados,
-                   tokens / tempo de trabalho / créditos, totais próprios e subagentes
+  server/sources/  entrada, nomes, salas, máquina de estados, tokens / tempo / créditos
         ↓
-  server/model/office.ts  snapshot do escritório (salas, mesas, personagens, atividades, estatísticas)
+  server/model/office.ts  snapshot do escritório
         ↓  SSE /api/stream
-  client/  escritório pixelado, gaveta de detalhes, rankings, calendário, simulação social
+  client/  escritório pixel, gaveta, rankings diários, calendário, simulação social
 ```
 
-### Estrutura do código
+- **Quem está no escritório:** enquanto uma sessão está aberta, o Claude Code mantém `sessions/<pid>.json` com o
+  projeto e o status (ocupado, ocioso, esperando você ou esperando um shell em segundo plano). É isso que decide
+  quem aparece e o que cada um faz.
+- **Shells rodando:** nos transcripts, cada `Bash` em segundo plano (ou comando longo em primeiro plano) vira um
+  "shell" com rótulo e cronômetro, até chegar a notificação de que terminou, falhou ou foi interrompido.
+- **Vida social:** as rodas, as personalidades e as moedinhas são simulação do navegador (`client/src/world/social/`),
+  sem nenhum efeito nos agentes de verdade. A personalidade sai da semente de cada agente (é a mesma em qualquer
+  navegador); as carteiras ficam no `localStorage` do navegador.
+- **O que cada um está fazendo:** o servidor acompanha o fim dos transcripts (`.jsonl`) das sessões abertas e traduz
+  cada chamada de ferramenta numa atividade em português, com ícone. Dali também saem tarefas, título, modelo e
+  estatísticas.
+- **Subagentes:** os transcripts em `<sessão>/subagents/` (inclusive os de workflows) viram personagens ligados ao
+  agente que os chamou.
+- **GitHub:** PRs, pushes, CI e releases saem das mesmas linhas do transcript (o comando e a saída dele, ou o
+  `gitOperation` que o próprio Claude Code grava); nada é consultado no GitHub.
+- **O desenho:** o navegador recebe o estado por SSE e desenha tudo num canvas — personagens, móveis, pisos e paredes
+  são pixel art **gerada por código**; já o logotipo, as ilustrações e os quadros das paredes foram gerados com IA.
 
-| Pasta | Conteúdo |
-|---|---|
-| `shared/` | Tipos do protocolo, funções comuns, textos de atividades, quatro dicionários, protocolo World |
-| `server/` | Servidor HTTP + SSE em Node puro, sete fontes, modelo do escritório, instaladores |
-| `client/src/art` | Pixel art gerada por código (personagens, móveis, pisos, paredes) |
-| `client/src/world` | Simulação do escritório em canvas, esperas de shell, encontros sociais, cidade e visitas |
-| `client/src/ui` | Barra superior, barra lateral, gaveta de detalhes, configurações, ajuda, rankings |
-| `scripts/` | Build, Docker, instaladores, capturas e verificação de marca |
-| `mod/`, `.claude-plugin/` | Plugins do Claude Code e manifesto do marketplace |
-| `electron/` | Invólucro desktop |
+<details>
+<summary><b>Estrutura do código e API</b></summary>
 
-### Principais rotas da API
+```
+shared/   tipos de protocolo, textos de atividades, textos em cinco idiomas (chinês simplificado fonte + quatro traduções), protocolo World
+server/   servidor HTTP + SSE: contas e uso, leitura das sessões e transcripts, modelo do escritório
+client/   Vite: src/art (pixel art procedural), src/world (o escritório no canvas), src/ui (interface)
+scripts/  build do servidor, docker-up, instaladores (mod, tap de statusline e hook de permissão) e screenshots
+mod/      o mod do Pixel Crew e os plugins de permissões e de mensagens (plugins do Claude Code; marketplace em .claude-plugin/)
+```
 
 | Rota | Descrição |
-|---|---|
-| `GET /api/stream` | SSE com eventos `snapshot`, `feed` e `notice` |
-| `GET /api/snapshot` | Estado atual do escritório |
-| `GET /api/agents/:id` | Detalhes do agente com até 200 atividades |
-| `GET /api/agents/:id/terminal` | Terminal SSE (`init` / `append`); só local |
-| `PUT` / `DELETE /api/agents/:id/character` | Editar personagem / voltar ao aleatório; só local |
-| `GET /api/sessions/recent` | Sessões dos últimos 7 dias; `/api/sessions/:conta/:sessionId/terminal` para a transcrição |
-| `GET /api/stats?day=YYYY-MM-DD`, `/api/stats/days` | Estatísticas "Meu dia" e dias registrados |
-| `GET /api/timeline/days`, `/api/timeline/:day` | Dias do timelapse e JSONL gzip do dia |
-| `GET /api/health` | Versão, demo, Docker, terminal, aprovações, mensagens, fontes e uso |
-| `POST /api/demo` | `{"enabled": true \| false}` liga/desliga agentes simulados |
-| `POST /api/rooms/rename` | Renomear sala (`rooms.json`); só local |
-| `GET /api/mod/summary` | Resumo para o plugin do Claude Code (versão, agentes, quem precisa de você) |
-| `/api/permissions…`, `/api/messages…`, `/api/mod/inbox…` | Aprovações e mensagens pelo escritório; só local |
-| `/api/codex/events`, `/api/codex/bridge/poll`, `/ack` | Hooks do Codex e ponte de mensagens no Docker |
-| `/api/world/*` | Status do World, pausar/retomar/sair, último uplink, conta e exportação (só porta local) |
+| --- | --- |
+| `GET /api/stream` | SSE com os eventos `snapshot`, `feed` e `notice` (formato em `shared/types.ts`). |
+| `GET /api/snapshot` | Estado atual do escritório. |
+| `POST /api/refresh` | Resincroniza imediatamente sessões e nomes de salas e devolve o snapshot mais recente (botão Atualizar). |
+| `GET /api/agents/:id` | Detalhes de um agente, com até 200 atividades. |
+| `GET /api/agents/:id/terminal` | SSE do terminal (eventos `init` e `append`); só com acesso local. |
+| `PUT /api/agents/:id/character` | Editar o personagem: `{name, seed, parts}` grava o nome e a aparência do agente principal como o personagem do projeto (a sala); só com acesso local. |
+| `DELETE /api/agents/:id/character` | "Voltar ao sorteio": apaga o personagem do projeto e o agente volta ao nome sorteado; só com acesso local. |
+| `GET /api/world/*` | Estado do World, pausar/retomar/sair, último uplink, conta e exportação (apenas porta local). |
+| `GET /api/sessions/recent` | Histórico: sessões dos últimos 7 dias de todas as contas (até 150); só com acesso local. |
+| `GET /api/sessions/:conta/:sessionId/terminal` | SSE da conversa de uma sessão do histórico (mesmo protocolo do terminal); só com acesso local. |
+| `GET /api/stats?day=AAAA-MM-DD` | Estatísticas do Meu dia (tempo por status, projetos, contas, horas, esperas, tokens e custo). |
+| `GET /api/stats/days` | Dias com estatísticas (os últimos 30). |
+| `GET /api/timeline/days` | Dias gravados para o timelapse, com tamanho e horário do primeiro e do último registro. |
+| `GET /api/timeline/:dia` | Linha do tempo de um dia (`AAAA-MM-DD`), em JSONL (com gzip). |
+| `GET /api/health` | Saúde: versão, demonstração, Docker, terminal, responder e mandar mensagens pelo escritório, fontes e status de uso de cada conta. |
+| `POST /api/demo` | `{"enabled": true \| false}` liga ou desliga os agentes simulados. |
+| `POST /api/rooms/rename` | `{"id": sala, "name": nome}` renomeia a sala (vazio volta ao nome da pasta); o nome fica em `rooms.json`, na pasta de dados. Só com acesso local. |
+| `GET /api/mod/summary` | Para o mod do Claude Code: versão, quantos agentes, quantos trabalham e quem precisa de você (sem o demo e, com `?account=&session=`, sem a própria sessão). |
+| `/api/permissions…` | Responder pelo escritório: o hook de permissão registra o pedido (permissão ou pergunta) e espera; a página busca o detalhe e decide ou responde. Só com acesso local. |
+| `/api/messages…` e `/api/mod/inbox…` | Mandar mensagens: a página deixa a mensagem na fila e acompanha a entrega; o plugin `officecrew-mensagens` a busca, entrega à sessão e confirma. Só com acesso local. |
+| `POST /api/codex/events` | Eventos dos hooks do Codex (sessão aberta, ferramenta, aprovação, fim do turno). Só com acesso local. |
+| `/api/codex/bridge/poll` e `/ack` | O `npm run codex:bridge` busca as mensagens para o Codex e confirma a entrega. Só com acesso local. |
 
-Mais detalhes em [`server/README.md`](../../server/README.md).
+Mais detalhes do servidor em [`server/README.md`](../../server/README.md).
 
-## Configuração rápida
+</details>
 
-Todas as variáveis usam o prefixo `OFFICECREW_` e podem ficar em `.env`; pastas editadas nas Configurações vão para `~/.officecrew/paths.json`, com variáveis de ambiente tendo precedência. Documentação completa em [`server/README.md`](../../server/README.md).
+<details>
+<summary><b>O que o Docker monta e por quê</b></summary>
 
-### Escuta e segurança
+| Host | Container | Para quê |
+| --- | --- | --- |
+| `<conta>/sessions/` | `/claude/<conta>/sessions` (somente leitura) | Sessões abertas e seus status. |
+| `<conta>/projects/` | `/claude/<conta>/projects` (somente leitura) | Transcripts das sessões e dos subagentes. |
+| `~/.codex/sessions/`, `archived_sessions/`, `thread-writer-locks/` | `/codex/...` (somente leitura) | Conversas e travas das sessões abertas do Codex. |
+| `~/.officecrew/usage/` | `/usage` (somente leitura) | Uso capturado pelo mod (ou pelo tap de statusline). |
+| volume `officecrew-data` | `/data` | Dados do próprio Pixel Crew (nomes dos personagens, linha do tempo do timelapse e estatísticas do Meu dia). |
+| `~/.officecrew/remote-tls/server/` | `/remote-tls` (somente leitura) | Só depois do `npm run remote:setup`: o certificado e a chave do servidor do [celular com login](#celular-com-login-e-https-aprovando-pedidos) (nunca a chave da CA). |
 
-| Variável | Padrão | Finalidade |
-|---|---|---|
-| `OFFICECREW_PORT` / `OFFICECREW_HOST` | `8181` / `127.0.0.1` | Porta e interface; não-loopback desliga terminal e mensagens |
-| `OFFICECREW_BIND` | Compose: `127.0.0.1` | Só Docker: interface do host; terminal só em loopback |
-| `OFFICECREW_ALLOWED_HOSTS` | — | Nomes extras de `Host`/`Origin` aceitos (separados por vírgula) |
-| `OFFICECREW_TERMINAL` | ligado (só local) | `0` desliga terminal, aprovações e mensagens |
-| `OFFICECREW_MENSAGENS` | segue terminal | `0` desliga só mensagens pelo escritório |
-| `OFFICECREW_PTY` | desligado | `1` habilita terminal interativo (só local, não no Docker) |
-| `OFFICECREW_PERMISSION_TIMEOUT` | `300` | Segundos que o hook espera pela resposta (5–1800) |
-| `OFFICECREW_REMOTE_ALLOW` | `permissions` | Ações permitidas no celular: `permissions` / `messages` / `terminal` / `spawn` / `none` |
-| `OFFICECREW_REMOTE_USER` / `OFFICECREW_REMOTE_PASSWORD_HASH` | — | Usuário e hash scrypt da senha escritos por `remote:setup` |
-| `OFFICECREW_REMOTE_PORT` / `OFFICECREW_REMOTE_BIND` | gerado por `remote:setup` | Porta HTTPS e bind do celular |
+A pasta da conta **nunca** é montada inteira (lá ficam credenciais e configurações). O container roda como usuário sem
+privilégios, com sistema de arquivos somente leitura, sem capabilities extras e com `no-new-privileges`. Os metadados
+das contas (letra, e-mail, organização) são lidos no host pelo `docker:up` e passados ao container. Dentro do Docker
+só as fontes do Claude Code e do Codex ficam ativas; WorkBuddy, Cursor, TRAE CN, Doubao Work e DeepSeek são lidos no
+modo Node.
 
-### Pastas e janelas das sete ferramentas
+</details>
 
-| Variável | Padrão | Finalidade |
-|---|---|---|
-| `OFFICECREW_WORKBUDDY_DIR` / `OFFICECREW_WORKBUDDY_DAYS` | `~/.workbuddy` / `30` | Raiz de dados e janela de dias do WorkBuddy |
-| `OFFICECREW_CLAUDE_DIRS` / `OFFICECREW_CLAUDE_DAYS` | auto / `30` | Pastas de contas Claude Code (separadas por vírgula) e dias |
-| `OFFICECREW_CODEX_DIRS` / `OFFICECREW_CODEX_DAYS` | auto / `30` | Pastas de contas Codex e dias |
-| `OFFICECREW_CURSOR_DIR` / `OFFICECREW_CURSOR_DAYS` | padrão da plataforma / `30` | Raiz de dados e dias do Cursor |
-| `OFFICECREW_TRAE_DIR` / `OFFICECREW_TRAE_DAYS` | `~/.trae-cn` / `30` | Raiz de dados e dias do TRAE CN |
-| `OFFICECREW_TRAE_EVENTS` / `OFFICECREW_TRAE_WORKSPACES` | `~/.officecrew/trae-events` / padrão da plataforma | Eventos de hooks e workspaceStorage do TRAE |
-| `OFFICECREW_DOUBAO_DIR` / `OFFICECREW_DOUBAO_DAYS` | padrão da plataforma / `30` | Raiz de dados e dias do Doubao Work |
-| `OFFICECREW_DEEPSEEK_DIR` / `OFFICECREW_DEEPSEEK_DAYS` | `~/.dsh` / `30` | Raiz de dados e dias do DeepSeek (`DSH_HOME` também vale) |
-| `OFFICECREW_ACCOUNTS` | — | JSON para personalizar nomes, letras e cores das contas |
+## Privacidade e segurança
 
-### Recursos e aparência
+- **Só leitura:** o Pixel Crew nunca grava nas pastas de sessões das ferramentas. As exceções são os instaladores, que você roda:
+  o `npm run mod:install` / `mod:uninstall` usa o próprio `claude plugin` (que registra o marketplace e os plugins
+  no `settings.json` e em `<conta>/plugins/`) e, na instalação, tira o tap e o hook antigos com backup; no jeito
+  antigo, o `npm run usage:install` / `usage:uninstall` muda só o `statusLine.command` do `settings.json` e o
+  `npm run hooks:install` / `hooks:uninstall`, só a lista `hooks.PermissionRequest` — sempre com backup antes.
+- **O mod:** roda dentro de cada sessão do Claude Code, com as suas permissões (como todo mod), e faz só o que está
+  listado em [`mod/README.md`](../../mod/README.md) — `claude plugin validate mod/officecrew` mostra os eventos e as chamadas,
+  sem rodar nada. Grava só os percentuais de uso de 5 horas e da semana (e quando reiniciam) em
+  `~/.officecrew/usage/<conta>.json`; para a linha de "precisa de você" e o `/officecrew`, só fala com o Pixel Crew em
+  `127.0.0.1`. Não lê a conversa, não chama o modelo e não envia nada para fora do computador. Ele é lido desta
+  pasta: o que estiver nela (inclusive depois de um `git pull`) é o que roda. O plugin de mensagens
+  (`officecrew-mensagens`) é separado justamente porque age: digita na sessão o que você mandou pelo escritório.
+- **Só local, por padrão:** o servidor só aceita conexões do próprio computador; liberar a rede local é opcional.
+  Não há telemetria. A única chamada externa é a verificação de versão nova: a cada 6 horas, uma consulta anônima,
+  sem token, à API pública do GitHub (`api.github.com/repos/nebulac666/pixel-crew/releases/latest`). Ela não envia nada
+  sobre as suas sessões; o GitHub vê só o seu IP e a versão em uso, que vai no `User-Agent`.
+  `OFFICECREW_UPDATE_CHECK=0` desliga a consulta.
+  O [Pixel Crew World](#pixel-crew-world) (desligado por padrão) só manda algo ao servidor do mundo depois de você criar a
+  conta e entrar, e só o que está em [o que sai](../../docs/world/privacidade.md); `OFFICECREW_WORLD=0` desliga tudo.
+  O [celular com login](#celular-com-login-e-https-aprovando-pedidos) também, e ele só existe depois do `npm run remote:setup`.
+- **Sem credenciais:** o Pixel Crew não lê senhas nem tokens de acesso. Do `.claude.json` de cada conta aproveita só o
+  e-mail, a organização e o cache do `/usage`; o uso ao vivo vem do mod (ou do tap de statusline).
+- **Segredos mascarados:** tokens e senhas com formato conhecido (`Bearer`, `-u usuário:senha`, `TOKEN=`, chaves
+  `sk-…`, `ghp_…`, `AKIA…`, JWTs, senhas em URLs) viram `***` antes de chegar ao navegador.
+- **Protegido contra sites maliciosos:** o servidor recusa endereços que não sejam `localhost`/IP (DNS rebinding) e
+  `POST` vindos de outras origens (CSRF), e não deixa a página ser embutida em outros sites.
+- **Terminal só local:** a conversa completa das sessões (e o histórico das sessões encerradas, com os
+  títulos) só sai do servidor com o Pixel Crew acessível apenas pelo próprio computador (`OFFICECREW_HOST` local no Node;
+  `OFFICECREW_BIND` local no Docker) — não há como
+  ligá-lo com a porta exposta — e cada pedido precisa vir por `localhost`/`127.0.0.1`: IPs da rede e nomes de
+  `OFFICECREW_ALLOWED_HOSTS` (proxies, túneis) são recusados. Segredos são mascarados e textos longos truncados antes
+  de chegar ao navegador; no modo demonstração, a conversa é fictícia. `OFFICECREW_TERMINAL=0` desliga de vez.
+  A única exceção é o [celular com login](#celular-com-login-e-https-aprovando-pedidos), e só com `terminal` no `OFFICECREW_REMOTE_ALLOW`.
+- **Linha do tempo do timelapse:** só os resumos que já aparecem na tela (atividade em uma linha, status, títulos,
+  uso das contas, sem e-mails, comandos completos ou conversas), gravados em `~/.officecrew/timeline/` e apagados depois
+  de 7 dias. `OFFICECREW_TIMELINE=0` desliga a gravação.
+- **Responder pelo escritório, só local:** aprovar ou recusar age sobre as sessões, então segue a mesma trava do
+  terminal (bind local, `Host` local, nada de proxies ou túneis) e só existe com o hook de permissão (o do plugin
+  `officecrew-permissoes` ou o do jeito antigo) instalado por você. As respostas exigem JSON e origem local (um site
+  aberto no navegador não consegue mandá-las), o hook só fala com `127.0.0.1` e, na dúvida — Pixel Crew fora do ar,
+  erro, tempo esgotado —, sai sem decidir: vale o terminal. O comando completo ou o diff só saem do servidor para
+  quem abriu a página pelo próprio computador. "Sempre permitir" só aplica uma regra que o próprio Claude Code sugeriu
+  para aquele pedido. Atenção: qualquer programa ou pessoa que consiga abrir `http://localhost:8181` nesta máquina
+  também consegue responder; em computadores compartilhados com outros usuários, não instale o hook
+  (`npm run mod:install -- --sem-permissoes`).
+  Exceção: o [celular com login](#celular-com-login-e-https-aprovando-pedidos) também responde (é o padrão dele) e vê o mesmo comando ou diff.
+- **Mandar mensagens, só local — e com um aviso:** a mensagem entra na sessão como se você a tivesse digitado, então
+  vale o que o agente pode fazer com um pedido seu. Segue a mesma trava (bind local, `Host` local, JSON e origem local,
+  então um site aberto no navegador não consegue mandar), mas **qualquer programa desta máquina** que fale com
+  `http://localhost:8181` — inclusive um agente rodando um comando — consegue deixar uma mensagem para outra sessão
+  que tenha o plugin. Se isso não serve para você (computador compartilhado, agentes rodando sem supervisão), não
+  instale o plugin (`npm run mod:install -- --sem-mensagens`) ou desligue com `OFFICECREW_MENSAGENS=0`. O texto das
+  mensagens não é gravado: some do servidor assim que é entregue.
+  Pelo [celular com login](#celular-com-login-e-https-aprovando-pedidos), só com `messages` no `OFFICECREW_REMOTE_ALLOW`.
+- **Terminal interativo, opt-in — e com um aviso:** com `OFFICECREW_PTY=1`, o escritório abre o Claude Code em
+  qualquer pasta, digita nele (inclusive `!comando`, que roda no shell) e encerra ou assume sessões abertas noutros
+  terminais. Segue a mesma trava do terminal (bind local, `Host` local, nada de proxies ou túneis) e cada pedido
+  precisa vir do próprio computador, com origem local (um site aberto no navegador não consegue mandar). Mesmo assim,
+  **qualquer programa desta máquina** que fale com `http://localhost:8181` — inclusive um agente rodando um comando —
+  ganha esse poder. Antes de encerrar um processo de fora, o Pixel Crew confere no registro de sessões e no sistema que
+  aquele PID ainda é aquele Claude Code (mesmo início e executável). Em computadores compartilhados ou com agentes
+  rodando sem supervisão, deixe desligado.
+- **Celular com login, opt-in:** só existe depois do `npm run remote:setup`. Uma segunda porta com HTTPS (uma CA local
+  que só assina nomes `.local`, `localhost`, o endereço próprio e IPs privados), usuário e senha (só o hash scrypt fica
+  guardado); a sessão é um cookie `HttpOnly`, `SameSite=Strict` e `Secure` assinado com HMAC. Nessa porta, o que vale
+  vem do `OFFICECREW_REMOTE_ALLOW` (por padrão, só responder pedidos de permissão), nunca do cabeçalho Host; as rotas
+  dos hooks, dos plugins e do auxiliar do host, o terminal interativo, o editor de personagem e renomear salas nunca
+  valem por ela. Quem tem a senha ganha o que você liberou: escolha uma forte e libere só o que precisa. A chave da CA
+  fica em `~/.officecrew/remote-tls/ca` e nunca vai para o container.
+- **Novo agente, opt-in:** com `OFFICECREW_PTY=1`, o escritório começa sessões do Claude Code com o pedido que você
+  escreveu, na pasta que você escolher — vale o mesmo aviso do terminal interativo. Os anexos são gravados em
+  `~/.officecrew/attachments/` (pasta 700, arquivos 600). No Docker, quem começa as sessões é o auxiliar do host
+  (`npm run codex:bridge`), que também só lê os arquivos das entregas de pastas de projeto conhecidas (as que o Claude
+  Code tem em `<conta>/projects`), da pasta temporária e dos anexos.
+- **Editor de personagem, só local:** salvar ou voltar ao sorteio muda o escritório e grava em `names.json`, então
+  segue a mesma trava do terminal (bind local, `Host` local, nada de proxies ou túneis): sem ela, o lápis não aparece
+  e o servidor responde `403`. As mudanças exigem JSON e origem local. `OFFICECREW_TERMINAL=0` desliga junto.
+- **Estatísticas de Meu dia e rankings diários:** apenas números agregados (tempo por status, contagens, tokens,
+  créditos, custo) com nomes de projeto, conta e agente, guardados em `OFFICECREW_DATA_DIR/stats/` por 30 dias —
+  nada da conversa.
+- **As sete fontes:** o Pixel Crew lê apenas os arquivos de sessão, bancos de dados e transcripts que WorkBuddy,
+  Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek escrevem eles mesmos, dentro da janela de entrada
+  configurada. Cursor, TRAE CN, Doubao Work e DeepSeek são somente leitura: sem credenciais nem ações interativas;
+  os transcripts do TRAE CN são criptografados e seus tokens ficam em 0 sem estimativa. Veja
+  [Fontes e diferenças por ferramenta](#fontes-e-diferenças-por-ferramenta).
+- **Codex:** o Pixel Crew lê só as conversas (`sessions/`, `archived_sessions/`) e as travas das sessões abertas
+  (`thread-writer-locks/`); no Docker, só essas três pastas são montadas, somente leitura. Nunca lê o `auth.json`, o
+  `config.toml`, o ambiente do shell (`shell_snapshots/`), o histórico de prompts, os logs nem os bancos do Codex, e não
+  mostra os ids da conta ChatGPT. O `npm run codex:install` só acrescenta grupos no `hooks.json` (com backup; os de
+  outros apps ficam no mesmo lugar) e grava `~/.officecrew/codex-hook.json`; a aprovação dos hooks é sempre sua, em
+  `/hooks`. Os hooks só falam com `127.0.0.1`. As mensagens ao Codex têm o mesmo aviso das do Claude Code: qualquer
+  programa desta máquina que fale com o Pixel Crew consegue deixar uma mensagem na fila de uma sessão.
+- **O que aparece na tela:** resumos das atividades (ferramenta, arquivo, comando ou consulta), títulos das sessões,
+  tarefas e estatísticas (e, no terminal, a conversa). Não exponha a porta em redes em que você não
+  confia.
 
-| Variável | Padrão | Finalidade |
-|---|---|---|
-| `OFFICECREW_DATA_DIR` | `~/.officecrew` (Docker: `/data`) | Estado próprio (nomes, timelapse, estatísticas, `paths.json`) |
-| `OFFICECREW_USAGE_DIR` | `~/.officecrew/usage` (Docker: `/usage`) | Arquivos de uso escritos pelo tap ou plugin |
-| `OFFICECREW_TIMELINE` | ligado | `0` desliga gravação do timelapse |
-| `OFFICECREW_LANG` | idioma do sistema | Idioma do texto do servidor: `zh-CN` / `en` / `pt-BR` / `es` / `fr` |
-| `OFFICECREW_DEMO` | desligado | `1` inicia em modo Demo |
-| `OFFICECREW_CODEX` | ligado | `0` desliga a fonte Codex |
-| `OFFICECREW_CODEX_BIN` / `OFFICECREW_CLAUDE_BIN` | `codex` / `claude` no PATH | Executáveis para mensagens e terminal interativo |
-| `OFFICECREW_WHISPER_BIN` / `OFFICECREW_FFMPEG_BIN` | auto | Executáveis para ditado |
-| `OFFICECREW_UPDATE_CHECK` | ligado | `0` desliga checagem de versão a cada 6 h |
-| `OFFICECREW_WORLD` / `OFFICECREW_WORLD_URL` | desligado / — | Exige `1` mais URL `https://` ou `wss://` |
-| `OFFICECREW_WORLD_DEV` | desligado | `1` permite servidor World local sem TLS |
-| `OFFICECREW_IN_DOCKER` | auto (`/.dockerenv`) | `1` indica PIDs do host, sem checagem de processo |
+## Desenvolvimento
 
-## Desenvolvimento e verificação
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor + Vite em http://localhost:8181, com recarga automática. |
+| `npm run dev:client` | Só o Vite, em http://localhost:5173 (abra com `?mock=1`; `/api` é repassado para a porta 8181). |
+| `npm run demo` | `npm run dev` com o modo demonstração ligado. |
+| `npm run build` / `npm start` | Compila e roda a versão de produção. |
+| `npm test` | Testes (Vitest). |
+| `npm run typecheck` | Verificação de tipos do cliente, do servidor e dos scripts. |
+| `npm run i18n:check` | Garante 3142/3142 chaves em en / es / fr / pt-BR. |
+| `npm run brand:check` | Audita marca, wordmark pixel da barra superior, nomes das sete ferramentas, completude dos READMEs e todos os links locais. |
+| `npm run verify` | Executa typecheck, i18n:check, brand:check, test e build em ordem (também usado pela CI). |
+| `claude plugin test mod/officecrew` | Testes do mod (sem sessão, conta nem rede); idem para `mod/officecrew-mensagens`. |
+| `claude plugin validate .` | Valida o marketplace (`.claude-plugin/marketplace.json`); com `mod/officecrew`, `mod/officecrew-permissoes` ou `mod/officecrew-mensagens`, valida o plugin e lista os eventos e as chamadas do mod. |
+| `claude --plugin-dir mod/officecrew` | Abre uma sessão com o mod desta pasta, sem instalar (edite e rode `/reload-plugins`). |
+| `npm run mod:status` | Mostra, por conta, o marketplace, os plugins e as versões instaladas. |
+| `npm run demo:timeline` | Gera uma linha do tempo fictícia (simulador do modo demonstração) para o timelapse. |
+| `npm run release` | Publica a versão do `package.json` no GitHub (tag e release com as notas do `CHANGELOG.md`). |
+
+Para tirar screenshots sem abrir o seu navegador, `scripts/shot.mjs` usa um Chromium headless isolado (Playwright).
+Na primeira vez, baixe o navegador (uma vez só): `npx playwright-core install chromium-headless-shell`.
 
 ```bash
-npm run verify      # typecheck + i18n:check + brand:check + test + build
-npm test            # 2103 passed (198 arquivos de teste, 2 skipped)
-npm run i18n:check  # 3142/3142 chaves em en / es / fr / pt-BR
-npm run brand:check # marca, links relativos, bitmaps do topo e arquivos legados
-npm run build       # compila dist/
+node scripts/shot.mjs 'http://localhost:8181/?mock=1&speed=3' /tmp/officecrew.png --size 1400x900 --wait 4000
 ```
 
-- Todo texto visível passa por `tr('中文原文')`; `npm run i18n:check` exige paridade das quatro traduções.
-- `npm run brand:check` audita 216 arquivos de código/build, a marca pixelada do topo, os cinco READMEs, os nomes das sete ferramentas e todos os links relativos.
-- CI em `.github/workflows/ci.yml`, instala Node por `.nvmrc` e roda typecheck, i18n:check, test, build e brand:check nessa ordem.
+No console do navegador, `officecrew.world.debug` tem ferramentas para testar cenas (ex.:
+`officecrew.world.debug.setHour(21)` para ver a noite). Para fixar a hora já ao abrir, use `?hora=21:30` na URL.
+
+**Timelapse só com dados fictícios** (ex.: para gravar um GIF): `npm run demo:timeline` roda o simulador do modo
+demonstração offline e grava um dia inteiro (por padrão, ontem das 9h às 19h, com manhã cheia, almoço mais vazio e
+pico à tarde) em `<tmp>/officecrew-demo/timeline/`. Depois suba um Pixel Crew que só leia essa pasta e não mostre as suas
+sessões, e abra o Timelapse:
+
+```bash
+npm run demo:timeline -- --data-dir /tmp/officecrew-demo        # opções: --date, --start 8:30, --hours, --sessions, --seed
+mkdir -p /tmp/officecrew-demo/vazio
+OFFICECREW_DATA_DIR=/tmp/officecrew-demo OFFICECREW_TIMELINE=0 OFFICECREW_CLAUDE_DIRS=/tmp/officecrew-demo/vazio \
+  OFFICECREW_PORT=4848 npm start                                 # depois de npm run build; abra http://localhost:4848
+```
+
+`OFFICECREW_TIMELINE=0` evita gravar nessa pasta; com a gravação ligada, dias com mais de 7 dias são apagados.
+
+**Publicar uma versão:** toda versão tem a sua seção no [`CHANGELOG.md`](../../CHANGELOG.md), com o que entrou. Durante o
+trabalho, anote as mudanças em "Não lançado". Para lançar:
+
+1. Suba o número com `npm version minor --no-git-tag-version` (ou `patch`, numa versão só de correções).
+2. Troque "Não lançado" pela versão e a data (`## [0.3.0] - AAAA-MM-DD`), deixe um "Não lançado" vazio em cima e
+   atualize os links do fim. O `npm test` falha se a versão do `package.json` não tiver seção.
+3. Faça o merge na `main` e rode `npm run release` (precisa do [`gh`](https://cli.github.com/) autenticado; `-- --dry-run`
+   só mostra as notas). O script cria a tag `v0.3.0` e a release com o texto da seção. A partir daí, quem usa o
+   Pixel Crew vê o selo **Nova versão**.
 
 ## Solução de problemas
 
 <details>
-<summary><b>A página não abre, ou aparece "capacidade de execução expirada"</b></summary>
-
-Confirme que `npm run build` rodou e o serviço está ativo. Saindo de sandbox de ferramenta de IA, pode ter herdado credencial temporária; use `./start-clean.sh` com double fork + setsid externo. Em conflito de porta, use `OFFICECREW_PORT=8182 npm start`. Logs em `~/.officecrew/standalone.log` (Docker: `npm run docker:logs`).
-
-</details>
-
-<details>
 <summary><b>O escritório está vazio</b></summary>
 
-Só aparecem sessões abertas nos últimos 30 dias. Verifique `http://localhost:8181/api/health` (`sources`) e o selo "Encontrado" em Configurações › Pastas das ferramentas; se a pasta não foi detectada, defina `OFFICECREW_*_DIR` / `OFFICECREW_*_DIRS`.
+Só aparecem sessões **abertas** do Claude Code. Confira se há alguma rodando e se a conta foi detectada em
+`http://localhost:8181/api/health`. Se as pastas das contas estiverem em outro lugar, use
+`OFFICECREW_CLAUDE_DIRS=/caminho/conta1,/caminho/conta2`.
 
 </details>
 
 <details>
-<summary><b>O uso mostra 0 tokens</b></summary>
+<summary><b>O uso aparece como "sem dados" ou "desatualizado"</b></summary>
 
-Essa fonte não expõe uso por requisição (por exemplo, transcripts do TRAE CN são criptografados). Sem estimativa por design — veja a tabela de ferramentas.
-
-</details>
-
-<details>
-<summary><b>Terminal, mensagens ou aprovações estão cinzas</b></summary>
-
-O servidor está ligado fora de loopback ou com `OFFICECREW_TERMINAL=0`. É um bloqueio de segurança: vincule `127.0.0.1` e abra `http://localhost:8181`. IPs de rede, nomes de `OFFICECREW_ALLOWED_HOSTS` e proxies são recusados.
+Rode `npm run mod:install` (ou, no Claude Code anterior ao 2.1.287, `npm run usage:install`) e confira com
+`npm run mod:status` (ou `npm run usage:status`). Os números chegam depois da próxima resposta numa sessão aberta
+daquela conta; numa sessão aberta antes da instalação, rode `/reload-plugins` ou reabra a sessão. Um **—** no lugar
+do percentual quer dizer que a janela reiniciou desde a última coleta.
 
 </details>
 
 <details>
-<summary><b>O plugin não carrega, ou aprovações / mensagens não chegam</b></summary>
+<summary><b>O mod não carrega numa sessão</b></summary>
 
-Rode `npm run mod:status`: mostra a versão do Claude Code (>= 2.1.287) e o estado por conta. Em sessões abertas antes da instalação, `/reload-plugins` ou reabra. `"disableAllHooks": true` ou `claude --safe-mode` bloqueiam plugins. Instalação antiga: `npm run hooks:status`; hooks do Codex precisam de aprovação em `/hooks` e são checados com `npm run codex:status`.
+Rode `npm run mod:status`: ele mostra a versão do Claude Code (o mod precisa da 2.1.287 ou mais nova) e, por conta,
+se o marketplace aponta para esta pasta e se os plugins estão instalados e ligados. Numa sessão aberta antes da
+instalação, rode `/reload-plugins`; o `/plugin` mostra, embaixo das abas, os mods carregados (ex.:
+`1 mod active · officecrew`). Mods não rodam com `"disableAllHooks": true` no `settings.json` da conta nem com
+`claude --safe-mode`.
 
 </details>
 
 <details>
-<summary><b>"Porta 8181 já está em uso"</b></summary>
+<summary><b>"A porta 8181 já está em uso"</b></summary>
 
-Outro Pixel Crew (Node ou Docker) está rodando. Pare-o (`npm run docker:down` ou Ctrl+C no terminal original) ou use outra porta: `OFFICECREW_PORT=4848 npm start` / `OFFICECREW_PORT=4848 npm run docker:up`.
+Outro Pixel Crew (Node ou Docker) já está rodando. Pare-o (`npm run docker:down`, ou Ctrl+C no terminal do
+`npm start`) ou use outra porta: `OFFICECREW_PORT=4848 npm run docker:up` (Docker) ou `OFFICECREW_PORT=4848 npm start`
+(Node).
 
 </details>
 
 <details>
 <summary><b>Não abre no celular</b></summary>
 
-Execute `npm run remote:setup` para criar a porta HTTPS com login e recrie o container (`npm run docker:up -- --no-build`). Celular na mesma Wi-Fi e firewall liberando a porta. `npm run remote:mdns` anuncia `https://<name>.local`; acessar pelo IP também funciona.
+Confira se criou o `.env` com `OFFICECREW_BIND=0.0.0.0` e recriou o container (`npm run docker:up -- --no-build`), se
+o celular está no mesmo Wi-Fi e se o firewall do computador permite conexões na porta 8181. Por IP funciona direto;
+para abrir por um nome (ex.: `meu-mac.local`), acrescente `OFFICECREW_ALLOWED_HOSTS=meu-mac.local` (no Docker, no mesmo
+`.env`).
 
 </details>
 
 <details>
-<summary><b>No Docker, sessões faltam ou uma sessão fechada permanece</b></summary>
+<summary><b>O terminal não abre</b></summary>
 
-Confira se `npm run docker:up` montou os diretórios (`docker-compose.override.yml`) e se `OFFICECREW_BIND` é `127.0.0.1`. No macOS, pastas fora de `/Users` precisam ser compartilhadas em Docker Desktop › Settings › Resources › File sharing. Sessão encerrada à força pode ficar no Docker porque o container não verifica PIDs do host; em Node (`npm start`) a verificação existe.
-
-</details>
-
-<details>
-<summary><b>A sala atribuída parece errada</b></summary>
-
-Salas usam correspondência de maior caminho em `cwd` / `space_id` / `project_roots` reais. Arraste a sessão para o projeto certo nas Configurações ou aponte `OFFICECREW_*_DIRS` para o diretório correto.
+O terminal só existe com o Pixel Crew acessível apenas pelo próprio computador. Confira se o `.env` não tem
+`OFFICECREW_BIND=0.0.0.0` (ou, no modo Node, se não usou `OFFICECREW_HOST=0.0.0.0`) nem `OFFICECREW_TERMINAL=0`, e abra por
+`http://localhost:8181` (pelo IP da rede ou por um nome de `OFFICECREW_ALLOWED_HOSTS` ele é recusado). No Docker, um container
+criado antes desse recurso precisa ser recriado: `npm run docker:up`. O log de inicialização (`npm run docker:logs`)
+diz se o terminal está ligado e, se não estiver, por quê.
 
 </details>
 
 <details>
-<summary><b>O World não acende ou recusa um envio</b></summary>
+<summary><b>O pedido de permissão (ou a pergunta) não aparece no escritório</b></summary>
 
-Defina `OFFICECREW_WORLD=1` e `OFFICECREW_WORLD_URL` em `https://` ou `wss://`; para servidor local, `OFFICECREW_WORLD_DEV=1` com `http://127.0.0.1:<porta>` ou `http://host.docker.internal:<porta>`. A conta precisa estar aprovada com personagem criado; o cartão "Seu prédio" mostra o motivo exato (manutenção, versão antiga, banimento, outro dispositivo, não verificado).
-
-</details>
-
-<details>
-<summary><b>npm install falha por versão do Node</b></summary>
-
-Exige Node >= 22.15 (recomendado 22.23.2 de `.nvmrc`) para `node:sqlite` e `zstdCompressSync` estáveis.
-
-</details>
-
-<details>
-<summary><b>Tradutação faltando na interface</b></summary>
-
-Rode `npm run i18n:check` para achar chaves ausentes; novos textos visíveis devem usar `tr('中文原文')` e as quatro traduções.
+Rode `npm run mod:status`: ele diz, por conta, se o plugin `officecrew-permissoes` está instalado e ligado (e se
+sobrou o hook antigo junto, o que faria dois responderem) e se o Pixel Crew está respondendo pedidos. No jeito antigo,
+`npm run hooks:status` diz se o hook está instalado e apontando para esta pasta. O pedido só é desviado com alguma
+página do Pixel Crew aberta por `http://localhost` (ou `127.0.0.1`) e com o terminal ligado (mesma trava). Sessões
+abertas antes da instalação carregam o plugin com `/reload-plugins` (ou ao reabrir). No jeito antigo, se o Pixel Crew
+usa outra porta, reinstale com `npm run hooks:install -- --port <porta>`. Para as perguntas do agente, o plugin
+precisa ser o da 0.6.0 ou mais novo: rode `npm run mod:install` depois de atualizar.
 
 </details>
 
 <details>
-<summary><b>Quero recomeçar do zero</b></summary>
+<summary><b>O Codex não aparece no escritório (ou aparece com atraso)</b></summary>
 
-`npm run docker:down`, depois `docker volume rm officecrew_officecrew-data` (apaga nomes e estatísticas) e `npm run docker:up`. Em Node, pare o serviço e remova `~/.officecrew`.
+O log de inicialização (`npm run docker:logs`) diz quantas contas do Codex o Pixel Crew achou; se for nenhuma, aponte a
+pasta com `OFFICECREW_CODEX_DIRS` (e rode `npm run docker:up` de novo: no Docker, só as pastas que existiam no
+`docker:up` são montadas). Sem os hooks, o Codex aparece pelos arquivos dele, que só são gravados depois de cada passo:
+rode `npm run codex:install`, **aprove os hooks em `/hooks` no Codex** e confira com `npm run codex:status`. O Codex roda
+os hooks pelo shell de login, que pode ter um Node antigo; o `codex:install` escolhe um Node 22+ e diz qual (ou use
+`--node <caminho>`). Uma sessão da CLI recém-aberta só aparece com a **primeira mensagem**: antes disso o Codex não
+diz em que pasta ela está (só cria a trava da sessão), e sem a pasta não há sala.
 
 </details>
 
-## Aviso legal
+<details>
+<summary><b>A caixa de mensagem não aparece (ou fica na fila)</b></summary>
 
-Pixel Crew é um projeto independente, **sem vínculo, patrocínio ou endosso de Anthropic, OpenAI, Tencent, Cursor, TRAE, ByteDance, DeepSeek ou qualquer outro fornecedor**. Nomes de ferramentas são usados apenas para descrever compatibilidade e pertencem aos respectivos titulares.
+A caixa só aparece para agentes principais cuja sessão tem o plugin `officecrew-mensagens` conectado: rode
+`npm run mod:status` (diz, por conta, se o plugin está instalado e se o Pixel Crew está com as mensagens ligadas) e, nas
+sessões abertas antes da instalação, `/reload-plugins`. Sem o plugin, os detalhes do agente mostram a dica de
+instalação. As mensagens seguem a trava do terminal e `OFFICECREW_MENSAGENS=0` as desliga; o log de inicialização
+(`npm run docker:logs`) diz se estão ligadas e, se não estiverem, por quê. Uma mensagem que fica **na fila** e falha
+com "a sessão não buscou a mensagem" quer dizer que a sessão parou de perguntar ao Pixel Crew (fechou, ou o plugin foi
+desligado).
 
-Para mostrar os agentes, o Pixel Crew lê apenas arquivos de sessão locais escritos por essas ferramentas (alguns formatos não são documentados e podem mudar após atualizações). Exceto pelos plugins e capacidades interativas opcionais descritos acima, o projeto não modifica dados de sessão; vida social, moedas e traços de personalidade são uma simulação visual no navegador, sem efeito sobre agentes reais.
+</details>
+
+<details>
+<summary><b>No Docker, uma sessão fechada continua no escritório</b></summary>
+
+Acontece se o Claude Code foi encerrado à força sem apagar o próprio registro em `sessions/` (no Docker não dá para
+conferir se o processo ainda existe). Rodando com Node (`npm start`), o Pixel Crew confere os processos e isso não
+acontece.
+
+</details>
+
+<details>
+<summary><b>No Docker, uma conta fora de /Users não aparece</b></summary>
+
+O Docker Desktop só compartilha algumas pastas do Mac com os containers (por padrão `/Users`, `/Volumes`, `/private` e
+`/tmp`). Adicione a pasta em *Settings › Resources › File sharing*.
+
+</details>
+
+<details>
+<summary><b>A página não abre ou diz "execution capability expired"</b></summary>
+
+Rode `npm run build` e verifique se o serviço está no ar. Ao iniciar de uma ferramenta de IA com sandbox, ele pode
+herdar uma credencial temporária; use `./start-clean.sh` envolto por um duplo fork + setsid externo. Em caso de conflito
+de porta, use `OFFICECREW_PORT=8182 npm start`. Os logs ficam em `~/.officecrew/standalone.log` (Docker: `npm run docker:logs`).
+
+</details>
+
+<details>
+<summary><b>A sala está errada ou uma sessão apagada continua aparecendo</b></summary>
+
+Salas usam correspondência de maior caminho em `cwd` / `space_id` / `project_roots`. Arraste a sessão para o projeto
+correto em Configurações ou aponte `OFFICECREW_*_DIR` / `OFFICECREW_*_DIRS` para a pasta certa. Exclusões, arquivamentos,
+renomes e mudanças de projeto sincronizam por observadores de banco e arquivo a cada 200 ms; confira o selo
+"Encontrada" em Configurações › Pastas das ferramentas.
+
+</details>
+
+<details>
+<summary><b>O uso mostra 0 tokens</b></summary>
+
+Essa fonte não expõe uso por requisição (por exemplo, os transcripts do TRAE CN são criptografados). Sem estimativa
+por princípio — veja [Contas, uso e métricas unificadas](#contas-uso-e-métricas-unificadas).
+
+</details>
+
+<details>
+<summary><b>O npm install falha por causa da versão do Node</b></summary>
+
+Exige Node >= 22.15 (22.23.2 do `.nvmrc` recomendado) para `node:sqlite` e `zstdCompressSync` estáveis.
+
+</details>
+
+<details>
+<summary><b>Falta uma tradução na interface</b></summary>
+
+Rode `npm run i18n:check` para encontrar chaves faltando; textos visíveis novos devem usar `tr('中文原文')` e as quatro traduções.
+
+</details>
+
+<details>
+<summary><b>Quero começar do zero</b></summary>
+
+`npm run docker:down`, depois `docker volume rm officecrew_officecrew-data` (apaga os nomes guardados) e
+`npm run docker:up`.
+
+</details>
+
+## Aviso
+
+O Pixel Crew é um projeto independente, **não afiliado, patrocinado nem endossado pela Anthropic, OpenAI, Tencent,
+Cursor, TRAE, ByteDance, DeepSeek ou qualquer outro fornecedor**. Os nomes das ferramentas são usados apenas para
+descrever compatibilidade e permanecem marcas de seus titulares.
+
+Para mostrar os agentes, o Pixel Crew lê apenas arquivos e bancos locais de sessão que essas ferramentas gravam na sua
+máquina. Alguns formatos não são documentados e podem mudar entre versões: após uma atualização, o Pixel Crew pode
+deixar de funcionar, total ou parcialmente, até ser ajustado.
 
 ## Créditos e licença
 
-**Pixel Crew está sobre os ombros de gigantes.** Este é um fork modificado independente de OfficeCrew, de musenli (Apache-2.0), derivado por sua vez de Habblaud, de Márcio Junior (MIT). O projeto original criou o escritório pixelado, a simulação social, o terminal e a base multi-ferramenta; o Pixel Crew reescreve **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, Doubao Work e DeepSeek** numa camada unificada de entrada, uso e sincronização em tempo real, e acrescenta provedores de histórico e rankings diários para as sete.
+**Pixel Crew está sobre os ombros de gigantes.** Este é um fork modificado independente do Pixel Crew, de musenli
+(Apache-2.0), derivado por sua vez do Habblaud, de Márcio Junior (MIT). O projeto original criou o escritório pixel,
+a simulação social, o terminal e o framework multi-ferramentas; o Pixel Crew reescreve **WorkBuddy, Codex, Claude Code,
+Cursor, TRAE CN, Doubao Work e DeepSeek** numa camada unificada de entrada, uso e sincronização em tempo real, e
+acrescenta provedores de histórico, rankings diários, calendário de sessões e um portal de marca e links.
 
-- `LICENSE` (Apache-2.0), `NOTICE` e atribuições de terceiros em `licenses/` (xterm.js, Pixelify Sans) preservados integralmente
-- Cada arquivo modificado traz o aviso `Modified 2026 by nebulac666 for Pixel Crew`; a lista completa está em [MODIFICATIONS.md](../../docs/MODIFICATIONS.md)
-- Identificadores internos (`OFFICECREW_*`, nome do serviço Docker, plugins e `~/.officecrew`) são mantidos por compatibilidade; Pixel Crew é um projeto independente, sem vínculo com os autores originais
+- [Apache-2.0](../../LICENSE), [NOTICE](../../NOTICE) e `licenses/` (atribuições de terceiros: xterm.js, Pixelify Sans) são preservados integralmente
+- Todo arquivo modificado traz o aviso `Modified 2026 by nebulac666 for Pixel Crew`; a lista completa está em [MODIFICATIONS.md](../../docs/MODIFICATIONS.md)
+- Identificadores internos (`OFFICECREW_*`, nome do serviço Docker, plugins e `~/.officecrew`) são mantidos por compatibilidade; o Pixel Crew é um projeto independente, sem vínculo com os autores originais
+- As imagens em `client/public/assets` foram geradas com IA para este projeto e convertidas em pixel art pelos scripts em `scripts/assets/`
+
+## Vida social
+
+Quando dois ou mais agentes estão à toa — ociosos, ou esperando um shell há mais de 40 segundos —, eles param de
+passear sozinhos e se juntam. Ninguém combina nada: cada personagem tem uma **personalidade**, **amigos** e
+**rivais**, e isso decide o que ele prefere fazer, com quem e o que fala. Quem está esperando um shell só sai da mesa
+para uma roda (sozinho, continua na pipoca) e leva a ampulheta junto; quando o comando termina — ou quando você manda
+um pedido novo para alguém —, ele avisa a turma ("Opa, me chamaram! 🏃") e corre de volta para a mesa.
+
+<p align="center"><img src="../../docs/screenshots/social-lounge.gif" alt="Lounge com três rodas ao mesmo tempo: TV no sofá, pingue-pongue e duelo nos fliperamas (animado)" style="max-width:100%;height:auto;border-radius:6px" /></p>
+
+### As rodas
+
+| | Roda | O que acontece |
+| --- | --- | --- |
+| 📺 | **TV no lounge** | Futebol, novela ou desenho, com pipoca no sofá. No futebol a torcida comemora junto com o "GOL" que pisca na tela (ou lamenta o gol do adversário); na novela, coraçõezinhos e "Não acredito! 😱". Quem é de sonecas acaba dormindo no sofá. |
+| 🎮 | **Videogame** | Dois no sofá com o controle, a TV em tela dividida (corrida ou luta), melhor de 3, provocações ("Que lag é esse?!") e torcida. |
+| 👾 | **Fliperama** | Duelo nas duas máquinas do lounge, uma partida só. |
+| 🏓 | **Pingue-pongue** | Até 5 pontos, com a bolinha indo e voltando, placar nos balões ("3 × 2 🏓") e torcida atrás da mesa. |
+| ☕ | **Papo na copa** | Cada um pega um café (ou água) e senta à mesa: fofoca com o nome dos colegas ("Viram o commit de 晓雯? 👀"), piada (a roda gargalha), trabalho ("Deploy na sexta? 😈") e assuntos do dia e da hora ("Sextou! 🎉"). |
+| 💬 | **Conversa** | Dois colegas em pé num canto da recepção, da copa ou do lounge. |
+| ✊ | **Jokenpô valendo** | "Jo… ken… pô!", os gestos aparecem sobre a cabeça, quem ganha comemora e as moedinhas voam de um para o outro; quem perde fica chateado e, se for competitivo, pede revanche. Empate repete. Quem está passando pode parar para assistir. |
+| 💄 | **Espelho do banheiro** | Batom ou pente, com o rosto refletido no espelho e um brilho no final. Vale sozinho ou em dupla ("Empresta o pente?"). |
+
+<table>
+  <tr>
+    <td width="50%"><img src="../../docs/screenshots/social-rps.png" alt="Jokenpô na recepção: gestos e moedinhas, com colegas assistindo" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td width="50%"><img src="../../docs/screenshots/social-kitchen.png" alt="Quatro colegas conversando com café em volta da mesa comprida da copa" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+  <tr>
+    <td><b>Jokenpô valendo moedinhas.</b> A aposta sai da personalidade (quem é de apostas aposta alto, quem é pão-duro aposta pouco) e nunca passa do saldo de quem tem menos.</td>
+    <td><b>Papo na copa.</b> Quem fala mais é quem é mais sociável; as reações dependem do assunto (gargalhada na piada, 👀 na fofoca).</td>
+  </tr>
+  <tr>
+    <td><img src="../../docs/screenshots/social-mirror.png" alt="Duas colegas se arrumando diante dos espelhos do banheiro" style="max-width:100%;height:auto;border-radius:6px" /></td>
+    <td><img src="../../docs/screenshots/social-drawer.png" alt="Seção Vida social nos detalhes do agente: roda atual, moedinhas, traços, bordão, amizades e rivalidades" style="max-width:100%;height:auto;border-radius:6px" /></td>
+  </tr>
+  <tr>
+    <td><b>No espelho.</b> Quem é de vaidade passa no banheiro sempre que pode — e aparece refletido.</td>
+    <td><b>Nos detalhes do agente.</b> O que está fazendo, a carteira, o placar, a personalidade, amizades e rivalidades (com o retrospecto) e o extrato.</td>
+  </tr>
+</table>
+
+### Personalidades
+
+Cada agente tem 2 ou 3 traços, sorteados pela semente dele (é sempre a mesma pessoa, em qualquer navegador):
+
+🏆 Competição · 🎲 Apostas · 🎮 Games · 📺 Séries e TV · 🗣️ Fofoca · 💄 Vaidade · ☕ Cafeína · 😂 Piadas · 🏓 Esporte ·
+🙈 Timidez · 💰 Economia · 😴 Sonecas · 🧘 Calma · 📚 Leitura
+
+Os traços mudam o que cada um escolhe (quem é de séries liga a TV, quem é de esporte chama para o ping-pong), quem
+chama (amigos se procuram; rivais se desafiam nos jogos), o que fala e até quem joga melhor. Cada um também tem um
+bordão ("Tá pago!", "Bora codar!"). Passe o mouse sobre um traço nos detalhes do agente para ver o que ele faz.
+
+### Moedinhas
+
+Moedinhas fictícias (🪙), só para dar graça às apostas:
+
+| | |
+| --- | --- |
+| **Chegou ao escritório** | 🪙100 (subagentes, 🪙30) |
+| **Tarefa concluída** (item da lista de tarefas) | +🪙10 |
+| **Pedido atendido** (fim de turno) | +🪙5 |
+| **Subagente entregou o resultado** | +🪙15 |
+| **Apostas** (jokenpô; partidas entre rivais ou com quem é de apostas) | o que perder vai para quem ganhar |
+
+Cada ganho aparece como "+🪙10" sobre a cabeça; as partidas e apostas entram no feed de atividade. O saldo, o placar
+e o extrato ficam salvos no navegador (cada navegador tem a sua economia: as apostas são sorteadas ali) e são
+esquecidos três dias depois de o agente sair.
+
+> Tudo isso é encenação do Pixel Crew: nada muda nos agentes do Claude Code, que continuam trabalhando normalmente.
+
+---
 
 <p align="center">
-  <sub>Feito para quem quer ver o que seus agentes realmente estão fazendo.</sub>
+  Feito com ☕ e muitos agentes do <a href="https://code.claude.com">Claude Code</a>.
 </p>

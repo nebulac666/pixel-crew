@@ -177,14 +177,36 @@ for (const p of README_LANGS) {
   const text = read(p);
   const lines = text.split('\n').length;
   const sections = (text.match(/^## /gm) || []).length;
+  const subsections = (text.match(/^### /gm) || []).length;
   const envCount = new Set(text.match(/OFFICECREW_[A-Z0-9_]+/g) || []).size;
   expect(lines >= 450, `${p} 只有 ${lines} 行，文档内容不完整`);
-  expect(sections >= 18, `${p} 只有 ${sections} 个二级章节，缺少安装/交互/社交/World/配置/排查等章节`);
+  expect(sections >= 14, `${p} 只有 ${sections} 个二级章节，缺少安装/交互/社交/World/配置/排查等章节`);
+  expect(subsections >= 28, `${p} 只有 ${subsections} 个三级章节，操作细节不完整`);
   expect(envCount >= 44, `${p} 仅覆盖 ${envCount} 个环境变量，配置速查不完整`);
-  const heads = new Set(text.split('\n').filter((l) => l.startsWith('## ')).map((l) => slug(l.slice(3))));
+  // GitHub 锚点由二/三/四级标题共同生成（逐级去重）
+  const heads = new Set(text.split('\n').filter((l) => /^#{2,4} /.test(l)).map((l) => slug(l.replace(/^#{2,4} /, ''))));
   for (const m of text.matchAll(/\]\(#([^)]+)\)/g)) {
-    expect(heads.has(m[1]), `${p} 目录锚点 #${m[1]} 没有对应的二级章节`);
+    expect(heads.has(m[1]), `${p} 目录锚点 #${m[1]} 没有对应标题`);
   }
+}
+
+// 12) 上游已取消/修改的功能不得在五语言 README 中回退
+const STALE_CLAIMS = [
+  /Appeal by e-mail/i, /Dispute by e-mail/i, /Apelar por correo/i, /Impugnar por correo/i,
+  /Faire appel par e-mail/i, /Contester par e-mail/i, /Recorrer por e-mail/i, /Contestar por e-mail/i,
+  /邮件申诉|邮件争议/,
+  /only refreshes while some session is running/i, /solo se renueva mientras/i,
+  /ne se met à jour que/i, /só se renova enquanto/i, /只在有会话运行时刷新/,
+  /arrives with a random name/i, /llega con un nombre y una apariencia sorteados/i,
+  /arrive avec un nom et une apparence tirés au sort/i, /chega com um nome e uma aparência sorteados/i,
+  /每个会话进场时带随机姓名与外观/,
+];
+for (const p of README_LANGS) {
+  const text = read(p);
+  for (const re of STALE_CLAIMS) {
+    expect(!re.test(text), `${p} 仍含上游已取消/修改的旧功能表述: ${re}`);
+  }
+  expect(text.includes('/api/refresh'), `${p} 缺少手动刷新接口的说明`);
 }
 
 console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据 + ${linkCount} 条文档本地链接`);

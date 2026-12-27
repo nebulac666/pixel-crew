@@ -1,5 +1,5 @@
 // 计划第 3.3 节的示例（docs/world/privacidade.md）对照 schema.json，使用自带的简易校验器（
-// OfficeCrew 没有运行时依赖，也没有 Ajv；世界服务器用 Ajv 校验同一个文件），以及
+// Pixel Crew 没有运行时依赖，也没有 Ajv；世界服务器用 Ajv 校验同一个文件），以及
 // 对照代码其余部分校验的协议列表。
 import { describe, expect, it } from 'vitest';
 import * as appearance from '../appearance';

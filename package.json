@@ -1,17 +1,21 @@
 {
-  "name": "officecrew",
+  "name": "pixel-crew",
   "version": "1.0.0",
   "private": true,
-  "description": "Pixel Crew：把 WorkBuddy / Codex / Claude Code 等 7 款 AI 编程助手变成一间实时像素办公室，含统一 token 口径与每日看板。基于 OfficeCrew（Apache-2.0）改造。",
+  "description": "Pixel Crew：把 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek 变成一间实时像素办公室，含统一 token 口径与每日看板。基于 OfficeCrew（Apache-2.0）改造。",
   "license": "Apache-2.0",
   "author": {
-    "name": "musenli",
-    "url": "https://github.com/musenli-agent"
+    "name": "nebulac666",
+    "url": "https://github.com/nebulac666"
   },
   "contributors": [
     {
       "name": "nebulac666",
       "url": "https://github.com/nebulac666"
+    },
+    {
+      "name": "musenli",
+      "url": "https://github.com/musenli-agent"
     }
   ],
   "repository": {
@@ -19,7 +23,7 @@
     "url": "git+https://github.com/nebulac666/pixel-crew.git"
   },
   "homepage": "https://github.com/nebulac666/pixel-crew#readme",
-  "desktopName": "officecrew",
+  "desktopName": "pixel-crew",
   "type": "module",
   "main": "electron/main.cjs",
   "engines": {
@@ -43,6 +47,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p server/tsconfig.json",
     "test": "vitest run",
     "i18n:check": "tsx scripts/i18n-check.ts",
+    "brand:check": "node scripts/brand-audit.mjs",
+    "verify": "npm run typecheck && npm run i18n:check && npm run brand:check && npm test && npm run build",
     "docker:up": "tsx scripts/docker-up.ts",
     "docker:down": "tsx scripts/docker-up.ts --down",
     "docker:logs": "docker compose logs -f officecrew",
@@ -83,9 +89,9 @@
     "node-pty": "^1.1.0"
   },
   "build": {
-    "appId": "com.officecrew.desktop",
-    "productName": "OfficeCrew",
-    "copyright": "Copyright © 2026 musenli; Pixel Crew modifications © 2026 nebulac666",
+    "appId": "com.pixelcrew.desktop",
+    "productName": "Pixel Crew",
+    "copyright": "Copyright © 2026 nebulac666; based on OfficeCrew © 2026 musenli",
     "directories": {
       "output": "release"
     },
@@ -94,17 +100,28 @@
       "!node_modules/**"
     ],
     "extraResources": [
-      { "from": "dist", "to": "officecrew/dist" },
-      { "from": "electron/runtime-package.json", "to": "officecrew/package.json" }
+      {
+        "from": "dist",
+        "to": "officecrew/dist"
+      },
+      {
+        "from": "electron/runtime-package.json",
+        "to": "officecrew/package.json"
+      }
     ],
     "npmRebuild": false,
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.developer-tools",
       "icon": "electron/icon.icns"
     },
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "electron/icon.icns",
       "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
     },
@@ -116,11 +133,16 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
-      "shortcutName": "OfficeCrew",
-      "installerLanguages": ["zh_CN", "en_US"]
+      "shortcutName": "Pixel Crew",
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
     },
     "linux": {
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Development",
       "icon": "electron/icon.icns",
       "syncDesktopName": true,

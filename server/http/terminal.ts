@@ -278,9 +278,23 @@ export class TerminalStreams {
   /**
    * 通过 transcript `path` 打开历史会话的对话（路由已校验账号、id 和路径）。
    * `streamId` 会写进 `init`（例如 "session:<conta>:<sessionId>"）；`createParser` 是会话所属工具的
-   * （HistorySession.createParser；默认：Claude Code 的那个）。错误与 attach 相同（429/500）。
+   * （HistorySession.createParser；默认：Claude Code 的那个）。
+   * 非单一 JSONL 的来源（DeepSeek zstd / TRAE 多文件）传 `entries`，与 agent 终端一样走整份重读。
+   * 错误与 attach 相同（429/500）。
    */
-  attachSession(req: IncomingMessage, res: ServerResponse, streamId: string, path: string, createParser?: () => TerminalParser): void {
+  attachSession(
+    req: IncomingMessage,
+    res: ServerResponse,
+    streamId: string,
+    path: string | undefined,
+    createParser?: () => TerminalParser,
+    entries?: () => TerminalEntry[],
+  ): void {
+    if (entries) {
+      this.serve(req, res, streamId, new SnapshotSource(streamId, entries, this.initEntries, this.sessionPollMs));
+      return;
+    }
+    if (!path) return sendJson(res, 404, { error: tr('未找到会话') });
     const o = { transcriptPathOf: () => undefined, createParser: createParser ?? this.createParser, initTailBytes: this.initTailBytes, initEntries: this.initEntries };
     this.serve(req, res, streamId, new TranscriptSource(streamId, path, o, this.sessionPollMs));
   }

@@ -1,4 +1,4 @@
-// OfficeCrew World 玩家的自我介绍短语：协议只传 id（IntroId）；文本在
+// Pixel Crew World 玩家的自我介绍短语：协议只传 id（IntroId）；文本在
 // 查看者的浏览器中翻译。纯代码：无 Node 也无 DOM。
 import { tr } from '../i18n';
 import { INTRO_IDS, type IntroId } from './protocol';

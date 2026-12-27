@@ -1,20 +1,20 @@
-// OfficeCrew 在 Docker 中运行时，用于向 Codex 发消息的辅助进程。在“宿主机”（Mac）上用 tsx 运行：
+// Pixel Crew 在 Docker 中运行时，用于向 Codex 发消息的辅助进程。在“宿主机”（Mac）上用 tsx 运行：
 //
 //   npm run codex:bridge     （选项：--port <n>、--once）
 //
 // 发往 Codex 的消息通过 `codex queue --thread <threadId> --message <文本>` 进入会话，该命令必须在
 // Mac 上运行（Codex 和账户目录都在这里）；在 Docker 中服务端无法访问该二进制。本进程
-// 每 2 秒向 OfficeCrew 询问是否有发给 Codex 会话的消息（POST /api/codex/bridge/poll），按顺序为每条
+// 每 2 秒向 Pixel Crew 询问是否有发给 Codex 会话的消息（POST /api/codex/bridge/poll），按顺序为每条
 // 运行命令，并带上账户的 CODEX_HOME，然后确认结果（POST /api/codex/bridge/ack）。
-// 它运行期间，办公室允许向 Codex 代理发消息（OfficeCrew 在最后一次轮询之后最多 10 秒
+// 它运行期间，办公室允许向 Codex 代理发消息（Pixel Crew 在最后一次轮询之后最多 10 秒
 // 内仍认为它在线）。在 Docker 之外不需要它：服务端自己会运行该命令。
 //
 // 二进制：OFFICECREW_CODEX_BIN 或 PATH 中的 `codex`。绝不用 -c、--enable、--disable 或 --no-daemon 运行 Codex，并且
 // 会先检查每条消息（thread id、存在的 Codex 目录）。消息文本绝不会显示在屏幕上。
-// 它还会启动在办公室中新建的代理（OfficeCrew 中需 OFFICECREW_PTY=1；附件写入
+// 它还会启动在办公室中新建的代理（Pixel Crew 中需 OFFICECREW_PTY=1；附件写入
 // ~/.officecrew/attachments/），读取交付文件（只来自已知项目目录、临时目录和
 // 附件目录），并用本地 Whisper 转写口述（whisper-cli + ffmpeg + 模型；见 server/dictation/whisper.ts）。
-// 文件和口述使用带等待的轮询：OfficeCrew 只在有工作时才应答（或每 20 秒一次）。
+// 文件和口述使用带等待的轮询：Pixel Crew 只在有工作时才应答（或每 20 秒一次）。
 // 按 Ctrl+C 停止。
 import { statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
@@ -34,17 +34,17 @@ import { readFileSync } from 'node:fs';
 export const DEFAULT_PORT = 8181;
 /** 两轮轮询之间的间隔。 */
 export const POLL_MS = 2_000;
-/** 带等待的轮询之间的最小间隔（旧版 OfficeCrew 会立即应答），以及被拒绝之后。 */
+/** 带等待的轮询之间的最小间隔（旧版 Pixel Crew 会立即应答），以及被拒绝之后。 */
 export const WAIT_ROUND_MIN_MS = 500;
 export const REFUSED_RETRY_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 5_000;
 
 const USAGE = tr(`用法：npm run codex:bridge [-- 选项]
 
-OfficeCrew 在 Docker 中运行时，将办公室消息送达 Codex 会话（请在电脑上持续运行）。
+Pixel Crew 在 Docker 中运行时，将办公室消息送达 Codex 会话（请在电脑上持续运行）。
 
 选项：
-  --port <n>   OfficeCrew 端口（默认 OFFICECREW_PORT 或 {0}）
+  --port <n>   Pixel Crew 端口（默认 OFFICECREW_PORT 或 {0}）
   --once       执行一轮后退出
   -h, --help   显示此帮助
 
@@ -102,7 +102,7 @@ function isDir(p: string): boolean {
 }
 
 /**
- * 在运行命令之前检查来自 OfficeCrew 的消息：id、文本、thread id（UUID）以及这台机器上存在的
+ * 在运行命令之前检查来自 Pixel Crew 的消息：id、文本、thread id（UUID）以及这台机器上存在的
  * Codex 目录（绝不是 Claude Code 的目录）。返回该消息或拒绝原因。
  */
 export function checkMessage(raw: unknown): BridgeMessage | { id?: string; error: string } {
@@ -116,7 +116,7 @@ export function checkMessage(raw: unknown): BridgeMessage | { id?: string; error
   return { id, account: typeof r.account === 'string' ? r.account : '', codexHome: resolve(home), thread: r.thread, text: r.text };
 }
 
-/** 向本地 OfficeCrew 发送 JSON POST；null = 未运行、超时或应答无法解析。 */
+/** 向本地 Pixel Crew 发送 JSON POST；null = 未运行、超时或应答无法解析。 */
 export type Post = (path: string, body: unknown) => Promise<{ status: number; json: unknown } | null>;
 
 export function httpPost(port: number, timeoutMs = REQUEST_TIMEOUT_MS): Post {
@@ -124,7 +124,7 @@ export function httpPost(port: number, timeoutMs = REQUEST_TIMEOUT_MS): Post {
     try {
       const res = await fetch(`http://127.0.0.1:${port}${path}`, {
         method: 'POST',
-        // OfficeCrew 的守卫要求 API 的每个 POST 都是 JSON（即使是这一轮的空请求体）。
+        // Pixel Crew 的守卫要求 API 的每个 POST 都是 JSON（即使是这一轮的空请求体）。
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
@@ -183,7 +183,7 @@ export async function round(post: Post, run: CodexQueueRunner, log: (line: strin
   return { state: 'ok', results };
 }
 
-/** 来自 OfficeCrew 的请求的附件：文件名安全、base64 有效、大小和数量在限制之内。 */
+/** 来自 Pixel Crew 的请求的附件：文件名安全、base64 有效、大小和数量在限制之内。 */
 export function checkFiles(raw: unknown): Attachment[] | { error: string } {
   if (raw === undefined) return [];
   if (!Array.isArray(raw) || raw.length > ATTACHMENTS_PER_SPAWN) return { error: tr('附件无效') };
@@ -357,8 +357,8 @@ async function main(): Promise<void> {
   const log = (line: string) => console.log(`[codex-bridge] ${line}`);
   log(
     bin
-      ? tr('正在通过 {1} 将 OfficeCrew（http://127.0.0.1:{0}）消息送达 Codex 会话，并启动办公室请求的新智能体。Ctrl+C 停止。', [parsed.port, bin])
-      : tr('未找到 Codex（PATH 中的 codex 或 OFFICECREW_CODEX_BIN），仅启动 OfficeCrew（http://127.0.0.1:{0}）中请求的新智能体。Ctrl+C 停止。', [parsed.port]),
+      ? tr('正在通过 {1} 将 Pixel Crew（http://127.0.0.1:{0}）消息送达 Codex 会话，并启动办公室请求的新智能体。Ctrl+C 停止。', [parsed.port, bin])
+      : tr('未找到 Codex（PATH 中的 codex 或 OFFICECREW_CODEX_BIN），仅启动 Pixel Crew（http://127.0.0.1:{0}）中请求的新智能体。Ctrl+C 停止。', [parsed.port]),
   );
   log(cli ? tr('新智能体通过 {0} --bg 在后台运行（已信任文件夹；否则在 Claude 应用中打开）。', [claudeBin]) : tr('PATH 中无 claude（或 OFFICECREW_CLAUDE_BIN）：新智能体将在 Claude 应用中打开并等待 Enter。'));
   const whisper = findWhisper(process.env);
@@ -381,7 +381,7 @@ async function main(): Promise<void> {
     }
   }
   let last = '';
-  // OfficeCrew 中新建代理已关闭（没有 OFFICECREW_PTY=1）：改为每分钟再询问一次。
+  // Pixel Crew 中新建代理已关闭（没有 OFFICECREW_PTY=1）：改为每分钟再询问一次。
   let spawnRetryAt = 0;
   let spawned: RoundResult = { state: 'ok', results: [] };
   for (;;) {
@@ -392,12 +392,12 @@ async function main(): Promise<void> {
     const r = run ? await round(post, run, log) : spawned;
     const state =
       r.state === 'down'
-        ? tr('http://127.0.0.1:{0} 的 OfficeCrew 未运行，每 {1} 秒重试。', [parsed.port, POLL_MS / 1_000])
+        ? tr('http://127.0.0.1:{0} 的 Pixel Crew 未运行，每 {1} 秒重试。', [parsed.port, POLL_MS / 1_000])
         : r.state === 'refused'
-          ? tr('OfficeCrew 已拒绝（{0}{1}）。', [r.status, r.error ? `: ${r.error}` : ''])
+          ? tr('Pixel Crew 已拒绝（{0}{1}）。', [r.status, r.error ? `: ${r.error}` : ''])
           : run
             ? tr('已连接：Codex 智能体现在可接收办公室消息。')
-            : tr('已连接 OfficeCrew。');
+            : tr('已连接 Pixel Crew。');
     if (state !== last) log(state);
     last = state;
     if (parsed.once) {

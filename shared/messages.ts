@@ -5,16 +5,16 @@ import { tr } from './i18n';
 
 /** 单条消息的最大长度（字符数）。 */
 export const MESSAGE_MAX = 20_000;
-/** 活动 "Mensagem pelo OfficeCrew" 的 `Activity.tool`（并非 agent 的工具：而是你输入的文字进来了）。 */
-export const MESSAGE_TOOL = 'OfficeCrewMessage';
+/** 活动 "Mensagem pelo Pixel Crew" 的 `Activity.tool`（并非 agent 的工具：而是你输入的文字进来了）。 */
+export const MESSAGE_TOOL = 'Pixel CrewMessage';
 /** 活动详情：文本开头，已脱敏并截断（完整文本只发送给会话）。 */
 const DETAIL_MAX = 300;
 
 /**
- * 投递给会话的消息所对应的 "Mensagem pelo OfficeCrew" 活动（已进入会话或其队列：不表示
+ * 投递给会话的消息所对应的 "Mensagem pelo Pixel Crew" 活动（已进入会话或其队列：不表示
  * agent 已经读过）。
  */
 export function describeMessage(text: string): ActivityDescription & { tool: string } {
   const detail = truncate(maskSecrets(text.slice(0, DETAIL_MAX * 4)), DETAIL_MAX);
-  return { kind: 'communicate', icon: '✉️', text: tr('通过 OfficeCrew 发送的消息'), tool: MESSAGE_TOOL, ...(detail ? { detail } : {}) };
+  return { kind: 'communicate', icon: '✉️', text: tr('通过 Pixel Crew 发送的消息'), tool: MESSAGE_TOOL, ...(detail ? { detail } : {}) };
 }

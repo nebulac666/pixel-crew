@@ -6,7 +6,7 @@ import type { UiComponent, UiContext } from './context';
 import { computeCounters } from './model';
 import { tr } from '../../../shared/i18n';
 
-const BASE_TITLE = 'OfficeCrew';
+const BASE_TITLE = 'Pixel Crew';
 
 export type NotificationState = 'unsupported' | 'default' | 'granted' | 'denied';
 
@@ -53,7 +53,7 @@ export class Notifier implements UiComponent {
     else if (n.level === 'success') this.sounds.play('pop');
     if (n.level === 'alert' && prefs.browserNotifications && document.hidden && notificationState() === 'granted') {
       try {
-        const notification = new Notification(tr('OfficeCrew — 需要你处理'), {
+        const notification = new Notification(tr('Pixel Crew — 需要你处理'), {
           body: n.text,
           tag: n.agentId ?? n.id,
           icon: '/assets/brand/favicon-32.png',

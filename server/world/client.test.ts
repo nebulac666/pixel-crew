@@ -54,7 +54,7 @@ describe('WorldClient', () => {
       'GET /v1/me auth',
     ]);
     expect(w.requests[3].authorization).toBe(`Bearer ${ver.data.token}`);
-    expect(w.requests.every((r) => r.userAgent === 'OfficeCrew/9.9.9')).toBe(true);
+    expect(w.requests.every((r) => r.userAgent === 'Pixel Crew/9.9.9')).toBe(true);
     // token 绝不出现在 URL 中。
     expect(w.requests.some((r) => r.path.includes(ver.data.token))).toBe(false);
   });

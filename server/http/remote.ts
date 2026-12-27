@@ -301,7 +301,7 @@ function esc(text: string): string {
 
 export function loginPage(opts: { caDownload: boolean }): string {
   const ca = opts.caDownload
-    ? `<p class="ca">${esc(tr('第一次在此手机上使用？'))} <a href="${CA_PATH}" download="officecrew-ca.crt">${esc(tr('安装 OfficeCrew 证书'))}</a> ${esc(tr('以消除安全提示（请核对 npm run remote:setup 显示的指纹）。'))}</p>`
+    ? `<p class="ca">${esc(tr('第一次在此手机上使用？'))} <a href="${CA_PATH}" download="officecrew-ca.crt">${esc(tr('安装 Pixel Crew 证书'))}</a> ${esc(tr('以消除安全提示（请核对 npm run remote:setup 显示的指纹）。'))}</p>`
     : '';
   // 位于 <script> 内部：JSON 中 "<" 已转义，任何文本都无法闭合标签。
   const js = (text: string) => JSON.stringify(text).replace(/</g, '\\u003c');
@@ -311,12 +311,12 @@ export function loginPage(opts: { caDownload: boolean }): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>${esc(tr('OfficeCrew · 登录'))}</title>
+<title>${esc(tr('Pixel Crew · 登录'))}</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="OfficeCrew">
+<meta name="apple-mobile-web-app-title" content="Pixel Crew">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root { color-scheme: dark; }
@@ -340,7 +340,7 @@ export function loginPage(opts: { caDownload: boolean }): string {
 </head>
 <body>
 <form id="f" autocomplete="on">
-  <h1>OfficeCrew</h1>
+  <h1>Pixel Crew</h1>
   <p>${esc(tr('手机访问。请使用 npm run remote:setup 中设置的用户名和密码登录。'))}</p>
   <label for="u">${esc(tr('用户名'))}</label>
   <input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -361,7 +361,7 @@ export function loginPage(opts: { caDownload: boolean }): string {
       if (r.ok) { location.replace('/'); return; }
       const body = await r.json().catch(() => ({}));
       err.textContent = body.error || ${js(tr('无法登录。'))};
-    } catch { err.textContent = ${js(tr('未连接到 OfficeCrew。'))}; }
+    } catch { err.textContent = ${js(tr('未连接到 Pixel Crew。'))}; }
     b.disabled = false;
   });
 </script>
@@ -507,7 +507,7 @@ export function createRemoteGate(deps: RemoteGateDeps): (req: IncomingMessage, r
 
     req.resume();
     if (path === '/api' || path.startsWith('/api/')) {
-      sendJson(res, 401, { error: tr('请在浏览器中通过此端口打开 OfficeCrew，并输入用户名和密码登录') });
+      sendJson(res, 401, { error: tr('请在浏览器中通过此端口打开 Pixel Crew，并输入用户名和密码登录') });
     } else {
       res.writeHead(302, { Location: '/login', 'Cache-Control': 'no-store' });
       res.end();

@@ -1,4 +1,4 @@
-// 最小的 JSON Schema 校验器，供测试用 shared/world/schema.json 校验数据包（OfficeCrew 没有
+// 最小的 JSON Schema 校验器，供测试用 shared/world/schema.json 校验数据包（Pixel Crew 没有
 // 运行时依赖，也没有 Ajv；世界服务器用 Ajv 校验同一个文件）。只支持
 // schema.json 用到的关键字：任何其他关键字都会抛错，避免某条规则被悄悄忽略。仅用于测试。
 

@@ -1,6 +1,6 @@
-// OfficeCrew World 在办公区中的轻量社交（阶段 5）：
+// Pixel Crew World 在办公区中的轻量社交（阶段 5）：
 // - 「离开期间发生了什么」：主人不在时谁经过了大楼（来访、点赞以及他们留在门厅的印章，
-//   不留名字）。显示在「你的大楼」卡片（OfficeCrew World 窗口）中，连接时还会在办公区角落
+//   不留名字）。显示在「你的大楼」卡片（Pixel Crew World 窗口）中，连接时还会在办公区角落
 //   显示浮动卡片；关闭或「好，看到了」会发送 `summary.seen`（POST /api/world/summary/seen）。
 // - 大楼代码（"HB-4F2K"），可以发给朋友，带「复制」。
 // - 敲门：开启「有人敲门时提醒」后，当 `meta.world.building.knocks` 上升时提示
@@ -80,7 +80,7 @@ export function summaryKey(s: AwaySummary | undefined): string {
 export function newKnocks(last: number | null, now: number | undefined): { last: number; fresh: number } {
   const cur = now ?? 0;
   if (last === null) return { last: cur, fresh: 0 };
-  // OfficeCrew 重启了（计数回退）：重新记录
+  // Pixel Crew 重启了（计数回退）：重新记录
   if (cur < last) return { last: cur, fresh: 0 };
   return { last: cur, fresh: cur - last };
 }
@@ -212,7 +212,7 @@ export interface WorldSocialHooks {
   active(): boolean;
   /** 快速提示（办公区的 toast）。 */
   toast(n: Notice): void;
-  /** 打开 OfficeCrew World 窗口（「你的大楼」卡片在那里）。 */
+  /** 打开 Pixel Crew World 窗口（「你的大楼」卡片在那里）。 */
   openWorld(): void;
 }
 

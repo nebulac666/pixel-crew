@@ -7,7 +7,7 @@
 // - 按顺序保存每个代理的消息并跟踪其状态（queued → sent → delivered/failed）；
 // - 让无人领取的、会话未确认的、代理已离开的、以及对话已被切换的（/clear、/resume）消息失败：
 //   每条消息只对发送时的那个会话有效；
-// - 会话确认投递后，给代理加上"通过 OfficeCrew 发送消息"的动态；
+// - 会话确认投递后，给代理加上"通过 Pixel Crew 发送消息"的动态；
 // - 对演示代理模拟投递（不会有任何内容真正发到会话）。
 // 文字按原样送达会话（它来自使用者本人），且绝不出现在页面的响应中，也不写入日志；
 // 只有动态流会带上它的开头部分，且经过遮盖和截断。
@@ -47,7 +47,7 @@ export const ERR_GONE = tr('智能体已离开办公室');
 export const ERR_REFUSED = tr('会话未接受消息');
 export const ERR_SESSION_CHANGED = tr('送达前智能体对话已变更（/clear 或 /resume）');
 export const ERR_CODEX_UNAVAILABLE =
-  tr('暂时无法送达 Codex：请在 Docker 外运行 OfficeCrew，并让 PATH 中存在 `codex`（或设置 OFFICECREW_CODEX_BIN）；Docker 模式下请在 Mac 上持续运行 npm run codex:bridge');
+  tr('暂时无法送达 Codex：请在 Docker 外运行 Pixel Crew，并让 PATH 中存在 `codex`（或设置 OFFICECREW_CODEX_BIN）；Docker 模式下请在 Mac 上持续运行 npm run codex:bridge');
 export const ERR_CODEX_NOT_FETCHED = tr('Codex 辅助程序未获取消息：Mac 上是否在运行 npm run codex:bridge？');
 export const ERR_CODEX_SLOW = tr('Codex 处理此智能体的前序消息耗时过长');
 export const ERR_CODEX_NOT_CONFIRMED = tr('Codex 辅助程序未确认送达');

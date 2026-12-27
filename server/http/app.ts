@@ -95,7 +95,7 @@ export interface ApiDeps {
    */
   remote?: { is(req: IncomingMessage): boolean; allows(feature: RemoteFeature): boolean };
   /**
-   * OfficeCrew World 的路由（/api/world/*，server/world/http.ts）。缺省 = OFFICECREW_WORLD=0：全部返回 404。只经
+   * Pixel Crew World 的路由（/api/world/*，server/world/http.ts）。缺省 = OFFICECREW_WORLD=0：全部返回 404。只经
    * 本地端口且 Host 为本地时可用：通过手机端口时，即使已登录也不行（403 `local_only`）。
    */
   world?: (req: IncomingMessage, res: ServerResponse, url: URL) => void;
@@ -350,18 +350,18 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
 
     if (isRemote(req) && isLocalOnlyPath(path)) {
       req.resume();
-      sendJson(res, 403, { error: tr('此路由仅供运行 OfficeCrew 的电脑使用（hooks、插件和主机辅助程序）') });
+      sendJson(res, 403, { error: tr('此路由仅供运行 Pixel Crew 的电脑使用（hooks、插件和主机辅助程序）') });
       return true;
     }
     if (path === '/api/world' || path.startsWith('/api/world/')) {
-      // OfficeCrew World 的账号以自己的名义行事：只允许本机，和终端一样。仅凭本地 Host
+      // Pixel Crew World 的账号以自己的名义行事：只允许本机，和终端一样。仅凭本地 Host
       // 不够（Tailscale 会经 loopback 到达，Host 也能被仿造）：远程端口永远不放行，即使已登录。
       if (!deps.world) {
         req.resume();
         sendJson(res, 404, { error: tr('未知路由') });
       } else if (isRemote(req) || !isLoopbackHost(req.headers.host)) {
         req.resume();
-        sendJson(res, 403, { error: { code: 'local_only', message: tr('OfficeCrew World 仅可从本机访问（http://localhost）') } });
+        sendJson(res, 403, { error: { code: 'local_only', message: tr('Pixel Crew World 仅可从本机访问（http://localhost）') } });
       } else deps.world(req, res, url);
       return true;
     }
@@ -440,9 +440,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (terminalMatch) {
       if (method !== 'GET') methodNotAllowed(res, 'GET');
       else if (!terminals) {
-        sendJson(res, 403, { error: tr('终端已禁用：仅当 OfficeCrew 只能从本机访问时可用') });
+        sendJson(res, 403, { error: tr('终端已禁用：仅当 Pixel Crew 只能从本机访问时可用') });
       } else if (!trusted(req, 'terminal')) {
-        sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑打开终端（http://localhost 或 http://127.0.0.1）')) });
+        sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑打开终端（http://localhost 或 http://127.0.0.1）')) });
       } else {
         let id: string;
         try {
@@ -467,9 +467,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/permissions' || path.startsWith('/api/permissions/')) {
       // 代表办公室作答会作用于会话：与终端相同的开关（本地绑定 + 本地 Host）。
       if (!deps.permissions) {
-        sendJson(res, 403, { error: tr('办公室回复已禁用：仅当 OfficeCrew 只能从本机访问时可用') });
+        sendJson(res, 403, { error: tr('办公室回复已禁用：仅当 Pixel Crew 只能从本机访问时可用') });
       } else if (!trusted(req, 'permissions')) {
-        sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑回答权限请求（http://localhost 或 http://127.0.0.1）')) });
+        sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑回答权限请求（http://localhost 或 http://127.0.0.1）')) });
       } else {
         deps.permissions(req, res, path);
       }
@@ -478,7 +478,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/pty' || path.startsWith('/api/pty/') || AGENT_ACTION_ROUTE.test(path)) {
       // 在本机执行命令：永远不走远程端口，即使已登录也不行（Host 和连接方地址都
       // 不够：Tailscale 会经 loopback 到达，Host 也能被仿造）。
-      if (isRemote(req)) sendJson(res, 403, { error: tr('交互式终端仅可在运行 OfficeCrew 的电脑上使用') });
+      if (isRemote(req)) sendJson(res, 403, { error: tr('交互式终端仅可在运行 Pixel Crew 的电脑上使用') });
       else if (!deps.pty) sendJson(res, 403, { error: tr('交互式终端已禁用（详见服务器日志）') });
       else deps.pty(req, res, path);
       return true;
@@ -488,9 +488,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       // 修改角色会作用于办公室：与终端相同的开关（本地绑定 + 本地 Host）。
       if (method !== 'PUT' && method !== 'DELETE') methodNotAllowed(res, 'PUT, DELETE');
       else if (!deps.terminal) {
-        sendJson(res, 403, { error: tr('角色编辑已禁用：仅当 OfficeCrew 只能从本机访问时可用') });
+        sendJson(res, 403, { error: tr('角色编辑已禁用：仅当 Pixel Crew 只能从本机访问时可用') });
       } else if (!trusted(req)) {
-        sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑编辑角色（http://localhost 或 http://127.0.0.1）')) });
+        sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑编辑角色（http://localhost 或 http://127.0.0.1）')) });
       } else {
         let id: string;
         try {
@@ -509,7 +509,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       // 端口进来，带着网关地址。
       if (method !== 'POST') methodNotAllowed(res, 'POST');
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
-        sendJson(res, 403, { error: denied(req, tr('仅接受运行 OfficeCrew 的电脑发送的 Codex 事件（http://localhost 或 http://127.0.0.1）')) });
+        sendJson(res, 403, { error: denied(req, tr('仅接受运行 Pixel Crew 的电脑发送的 Codex 事件（http://localhost 或 http://127.0.0.1）')) });
       } else handleCodexEvent(req, res, { live: deps.codexLive, entries: () => accounts.entriesOf('codex') }).catch((err) => fail(res, err));
       return true;
     }
@@ -517,7 +517,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       // 在 Claude 应用里打开新会话：会在本机执行代码，所以与消息相同的开关。
       const spawn = deps.spawn;
       if (!spawn) sendJson(res, 403, { error: tr('在办公室新建智能体已禁用') });
-      else if (!trusted(req, 'spawn')) sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑打开新智能体（http://localhost）')) });
+      else if (!trusted(req, 'spawn')) sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑打开新智能体（http://localhost）')) });
       else if (path === '/api/spawn' && isRead) sendJson(res, 200, { available: spawn.available(), mode: spawn.mode() });
       else if (path === '/api/spawn/folders') {
         if (!isRead) methodNotAllowed(res, 'GET');
@@ -558,7 +558,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       const dictation = deps.dictation;
       if (!dictation) sendJson(res, 403, { error: tr('听写已禁用') });
       else if (!trusted(req, 'spawn') && !trusted(req, 'messages')) {
-        sendJson(res, 403, { error: denied(req, tr('听写仅可从运行 OfficeCrew 的电脑使用（http://localhost）')) });
+        sendJson(res, 403, { error: denied(req, tr('听写仅可从运行 Pixel Crew 的电脑使用（http://localhost）')) });
       }
       else if (path === '/api/dictation' && isRead) sendJson(res, 200, { available: dictation.available() });
       else if (path === '/api/dictation' && method === 'POST') {
@@ -581,7 +581,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       const deliveries = deps.deliveries;
       if (!deliveries) sendJson(res, 403, { error: tr('交付已禁用（需要本地访问的终端功能）') });
       else if (!isRead) methodNotAllowed(res, 'GET');
-      else if (!trusted(req, 'terminal')) sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑打开交付（http://localhost）')) });
+      else if (!trusted(req, 'terminal')) sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑打开交付（http://localhost）')) });
       else if (path === '/api/deliveries') deliveries.list().then((list) => sendJson(res, 200, { deliveries: list }), (err) => fail(res, err));
       else if (path.startsWith('/api/deliveries/file/')) {
         const att = deliveries.attachment(decodeURIComponent(path.slice('/api/deliveries/file/'.length)));
@@ -602,7 +602,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       if (method !== 'POST') methodNotAllowed(res, 'POST');
       else if (!files) sendJson(res, 403, { error: tr('文件已禁用') });
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
-        sendJson(res, 403, { error: denied(req, tr('仅限运行 OfficeCrew 的电脑上的辅助程序')) });
+        sendJson(res, 403, { error: denied(req, tr('仅限运行 Pixel Crew 的电脑上的辅助程序')) });
       } else if (path === '/api/host/files/poll') {
         req.resume();
         hostWait(res, url, (ms, signal) => files.pollWait(ms, signal)).then((list) => list && sendJson(res, 200, { files: list }), (err) => fail(res, err));
@@ -622,7 +622,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       if (method !== 'POST') methodNotAllowed(res, 'POST');
       else if (!dictation) sendJson(res, 403, { error: tr('听写已禁用') });
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
-        sendJson(res, 403, { error: denied(req, tr('仅限运行 OfficeCrew 的电脑上的辅助程序')) });
+        sendJson(res, 403, { error: denied(req, tr('仅限运行 Pixel Crew 的电脑上的辅助程序')) });
       } else if (path === '/api/host/dictation/poll') {
         req.resume();
         hostWait(res, url, (ms, signal) => dictation.pollWait(ms, signal)).then((list) => list && sendJson(res, 200, { dictations: list }), (err) => fail(res, err));
@@ -642,7 +642,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       if (method !== 'POST') methodNotAllowed(res, 'POST');
       else if (!spawn) sendJson(res, 403, { error: tr('在办公室新建智能体已禁用') });
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
-        sendJson(res, 403, { error: denied(req, tr('仅限运行 OfficeCrew 的电脑上的辅助程序')) });
+        sendJson(res, 403, { error: denied(req, tr('仅限运行 Pixel Crew 的电脑上的辅助程序')) });
       } else if (path === '/api/host/spawn/poll') {
         req.resume();
         sendJson(res, 200, { spawns: spawn.poll() });
@@ -660,10 +660,10 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       // 消息像你自己输入的一样进入会话：同样的开关（功能开启 + 本地 Host）。
       if (!deps.messages) {
         sendJson(res, 403, {
-          error: tr('办公室消息已禁用：仅当 OfficeCrew 只能从本机访问且未设置 OFFICECREW_MENSAGENS=0 时可用'),
+          error: tr('办公室消息已禁用：仅当 Pixel Crew 只能从本机访问且未设置 OFFICECREW_MENSAGENS=0 时可用'),
         });
       } else if (!trusted(req, 'messages')) {
-        sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑发送消息（http://localhost 或 http://127.0.0.1）')) });
+        sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑发送消息（http://localhost 或 http://127.0.0.1）')) });
       } else {
         deps.messages(req, res, path);
       }
@@ -689,8 +689,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/rooms/rename') {
       // 和角色一样：与终端相同的开关（本地绑定 + 本地 Host）。
       if (method !== 'POST') methodNotAllowed(res, 'POST');
-      else if (!deps.terminal) sendJson(res, 403, { error: tr('房间重命名已禁用：仅当 OfficeCrew 只能从本机访问时可用') });
-      else if (!trusted(req)) sendJson(res, 403, { error: denied(req, tr('仅可从运行 OfficeCrew 的电脑重命名房间（http://localhost）')) });
+      else if (!deps.terminal) sendJson(res, 403, { error: tr('房间重命名已禁用：仅当 Pixel Crew 只能从本机访问时可用') });
+      else if (!trusted(req)) sendJson(res, 403, { error: denied(req, tr('仅可从运行 Pixel Crew 的电脑重命名房间（http://localhost）')) });
       else
         readJson(req)
           .then((body) => {
@@ -717,7 +717,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/paths') {
       if (!isLoopbackHost(req.headers.host)) {
         req.resume();
-        sendJson(res, 403, { error: tr('此路由仅供运行 OfficeCrew 的电脑使用（hooks、插件和主机辅助程序）') });
+        sendJson(res, 403, { error: tr('此路由仅供运行 Pixel Crew 的电脑使用（hooks、插件和主机辅助程序）') });
         return true;
       }
       if (!deps.paths) {

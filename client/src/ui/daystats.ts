@@ -50,7 +50,7 @@ const REFRESH_MS = 30_000;
 const NOTE =
   tr('智能体时长为所有智能体时间之和：两个智能体各工作 1 小时，共计 2 小时。') +
   tr('“等待你处理”指在办公室举手等待的时间（权限审批、提问或选择）。') +
-  tr('OfficeCrew 只统计自身运行期间的活动。');
+  tr('Pixel Crew 只统计自身运行期间的活动。');
 
 /** 数据的来源：服务器，或 ?mock=1 时的本地累加器。 */
 interface DaySource {
@@ -338,7 +338,7 @@ export class DayPanel implements UiComponent {
         h('p', {
           class: 'ui-day__empty',
           text: today
-            ? tr('今天还没有时间记录。保持 OfficeCrew 运行，智能体开始工作后即可看到数据。')
+            ? tr('今天还没有时间记录。保持 Pixel Crew 运行，智能体开始工作后即可看到数据。')
             : tr('这一天没有记录。'),
         }),
       );

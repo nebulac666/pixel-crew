@@ -1,4 +1,4 @@
-// OfficeCrew 桌面版主进程：用 Electron 自带的 Node（ELECTRON_RUN_AS_NODE）启动
+// Pixel Crew 桌面版主进程：用 Electron 自带的 Node（ELECTRON_RUN_AS_NODE）启动
 // 内置服务器，再打开一个窗口加载 http://127.0.0.1:8181。服务器代码与前端产物放在
 // extraResources（打包后）或项目 dist/（开发时）里，用户无需单独安装 Node。
 const { app, BrowserWindow, dialog, utilityProcess } = require('electron');
@@ -43,8 +43,8 @@ function pipeChildOutput(stream, prefix) {
     for (const line of d.toString().split(/\r?\n/)) {
       if (!line.trim()) continue;
       appendLog(`${prefix}${line}`);
-      if (prefix.startsWith('err')) console.error(`[officecrew] ${line}`);
-      else console.log(`[officecrew] ${line}`);
+      if (prefix.startsWith('err')) console.error(`[pixel-crew] ${line}`);
+      else console.log(`[pixel-crew] ${line}`);
     }
   });
 }
@@ -121,7 +121,7 @@ function startServer() {
   pipeChildOutput(child.stderr, 'err ');
   child.on('error', (err) => {
     appendLog(`无法启动服务器进程：${err.message}`);
-    dialog.showErrorBox('OfficeCrew 启动失败', `无法启动服务器进程：${err.message}`);
+    dialog.showErrorBox('Pixel Crew 启动失败', `无法启动服务器进程：${err.message}`);
   });
   child.on('exit', (code, signal) => {
     serverProc = null;
@@ -161,7 +161,7 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    title: 'OfficeCrew',
+    title: 'Pixel Crew',
     backgroundColor: '#171722',
     autoHideMenuBar: true,
     webPreferences: {
@@ -190,7 +190,7 @@ app.whenReady().then(async () => {
   if (!ok) {
     const tail = serverLog.slice(-30).join('\n') || '（没有服务器输出）';
     dialog.showErrorBox(
-      'OfficeCrew 启动失败',
+      'Pixel Crew 启动失败',
       `内置服务器没有在预期时间内就绪。\n\n日志：${desktopLogFile()}\n\n${tail}`,
     );
     app.quit();

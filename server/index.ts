@@ -1,6 +1,6 @@
 // Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 // Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
-// OfficeCrew 服务端：观察所有账号下打开的 Claude Code 会话，
+// Pixel Crew 服务端：观察所有账号下打开的 Claude Code 会话，
 // 维护办公室模型并通过 SSE 推送。无运行时依赖。
 //   npm run dev    -> tsx server/index.ts --dev（Vite 以 middleware 模式运行，HMR 走同一服务器）
 //   npm start      -> node dist/server/index.js（提供 dist/client）
@@ -54,6 +54,9 @@ import { currentHost } from './host/host';
 import { discoverDesktopDirs } from './sources/desktop-dirs';
 import { CLI_ACCOUNTS, discoverDesktopCliDir } from './sources/desktop-cli';
 import { CursorHistory } from './sources/cursor-history';
+import { TraeHistory } from './sources/trae-history';
+import { DoubaoHistory } from './sources/doubao-history';
+import { DeepSeekHistory } from './sources/deepseek-history';
 import { CursorSource, discoverCursorDir } from './sources/cursor-source';
 import { discoverDeepseekDir, discoverWorkbuddyDir, inspectToolPaths, writeToolPathFile } from './sources/tool-paths';
 import { pathKey, slash } from './path-key';
@@ -110,8 +113,9 @@ const updates = new UpdateChecker({
   onChange: () => late.office?.markDirty(),
 });
 updates.load();
-// OfficeCrew World（server/world/）：本机上的账号与角色。默认开启（server.officecrew.com，或
-// OFFICECREW_WORLD_URL）；在用户创建账号并登录之前，不会有任何数据离开本机。OFFICECREW_WORLD=0 会隐藏全部内容
+// Pixel Crew World（server/world/）：本机上的账号与角色。默认关闭；显式设置 OFFICECREW_WORLD=1
+// 与 OFFICECREW_WORLD_URL（默认 server.officecrew.com）后才连接世界服务端。在用户创建账号并登录之前，
+// 不会有任何数据离开本机；OFFICECREW_WORLD=0 会隐藏全部内容
 // （路由返回 404，界面上也不显示）；OFFICECREW_WORLD_URL 被拒绝时该功能保持关闭。
 const worldStore = new WorldSettingsStore(join(config.dataDir, 'world.json'));
 if (config.world.enabled && config.world.url) worldStore.load();
@@ -264,7 +268,7 @@ const doubaoCliDir = !config.inDocker ? discoverDesktopCliDir('doubao', config.t
 if (!config.inDocker) addLocalDesktop('doubao', desktopDirs.doubao, doubaoCliDir);
 const deepseekDir = !config.inDocker ? discoverDeepseekDir(config.toolEnv, config.home) : undefined;
 if (deepseekDir) {
-  agents.add(new LocalDesktopSource('deepseek', deepseekDir, accounts, office));
+  agents.add(new LocalDesktopSource('deepseek', deepseekDir, accounts, office, undefined, undefined, { onChange: () => scheduleUsageRefresh() }));
 }
 const cursorDir = !config.inDocker ? discoverCursorDir(config.toolEnv, config.home) : undefined;
 const cursor = cursorDir ? new CursorSource(cursorDir, accounts, office, config.home, () => scheduleUsageRefresh()) : undefined;
@@ -314,7 +318,7 @@ process.on('exit', stopDesktopWatch);
 // “我的一天”：每秒采样一次办公室并持久化到 <dataDir>/stats/（见 history/daystats.ts）。
 const stats = new DayStatsService({ dir: join(config.dataDir, 'stats'), snapshot: () => hub.current() });
 stats.load();
-// OfficeCrew World 里的楼（world/uplink.ts）：仅在已接受世界服务器时存在。已批准的账号、已创建的角色、
+// Pixel Crew World 里的楼（world/uplink.ts）：仅在已接受世界服务器时存在。已批准的账号、已创建的角色、
 // 终端开关都满足且未暂停时自动连接；数据包只来自投影（shared/world/projection.ts）。
 const worldTokens = new BuildingTokens({ stats });
 const worldUplink =
@@ -376,7 +380,8 @@ let sessionUsage = new Map<string, AgentUsage>();
 let roomUsage = new Map<string, AgentUsage>();
 let sessionStats = new Map<string, AgentStats>();
 let subSessionUsage = new Map<string, AgentUsage>();
-hub.setDecorator((snap) => applyUsageToSnapshot(snap, sessionUsage, roomUsage, sessionStats, subSessionUsage));
+let sessionModels = new Map<string, string>();
+hub.setDecorator((snap) => applyUsageToSnapshot(snap, sessionUsage, roomUsage, sessionStats, subSessionUsage, sessionModels));
 let usageBusy = false;
 let usagePending = false;
 let usageDebounce: ReturnType<typeof setTimeout> | undefined;
@@ -413,6 +418,7 @@ const refreshSessionUsage = async (): Promise<void> => {
       roomUsage = all.rooms;
       sessionStats = all.stats;
       subSessionUsage = all.subSessions;
+      sessionModels = all.models;
       hub.flush(true);
     } while (usagePending);
   } catch (err) {
@@ -434,6 +440,21 @@ if (history && cursorDir) {
     }),
   );
 }
+// TRAE CN / 豆包工作 / DeepSeek 与上面七端同口径：各自账号目录的会话进入历史日历与交付物索引。
+const openHistoryAgent = (acc: string, sid: string) => openMainAgent(office.list(), acc, sid);
+// 账号在 sources.start() 时才注册（见下方），因此这里按 provider 惰性读取，无条件注册。
+if (history) {
+  history.add(
+    new TraeHistory({
+      accounts: () => accounts.entriesOf('trae'),
+      openAgentOf: openHistoryAgent,
+      workspaceStorage: desktopDirs.traeWorkspaces,
+      traeEvents: desktopDirs.traeEvents,
+    }),
+  );
+  history.add(new DoubaoHistory({ accounts: () => accounts.entriesOf('doubao'), openAgentOf: openHistoryAgent }));
+  history.add(new DeepSeekHistory({ accounts: () => accounts.entriesOf('deepseek'), openAgentOf: openHistoryAgent }));
+}
 // 交付物：每个请求结束时的产物，从历史 transcript 中读取（与终端同样的开关）。交付的文件
 // 在这里读取（Node，或 Docker 里挂载的账号目录），或者由 host 辅助程序读取。
 const deliveries = history
@@ -441,7 +462,7 @@ const deliveries = history
       sessions: () => history.list(),
       resolve: (account, sessionId) => {
         const r = history.resolve(account, sessionId);
-        return 'path' in r ? r : undefined;
+        return 'path' in r && r.path ? { path: r.path, createParser: r.createParser } : undefined;
       },
       isBusy: (id) => {
         const st = office.list().find((a) => a.id === id)?.status;
@@ -737,7 +758,7 @@ if (config.remote) {
 
 server.listen(config.port, config.host, () => {
   const host = config.host === '0.0.0.0' || config.host === '::' ? 'localhost' : config.host;
-  log.info(tr('🏢 OfficeCrew {0}{1}{2} 正在 http://{3}:{4} 运行', [config.version, config.dev ? ' (dev)' : '', config.inDocker ? ' (docker)' : '', host, config.port]));
+  log.info(tr('🏢 Pixel Crew {0}{1}{2} 正在 http://{3}:{4} 运行', [config.version, config.dev ? ' (dev)' : '', config.inDocker ? ' (docker)' : '', host, config.port]));
   const list = accounts.entries();
   if (!list.length) log.warn(tr('未找到 Claude Code 文件夹（请设置 OFFICECREW_CLAUDE_DIRS）。'));
   for (const dir of codexDirsRefused(config.toolEnv, config.home)) {
@@ -790,10 +811,10 @@ server.listen(config.port, config.host, () => {
   if (config.world.warning) log.warn(`   ${config.world.warning}.`);
   log.info(
     !world
-      ? tr('   OfficeCrew World：已关闭（设置 OFFICECREW_WORLD=1 和 OFFICECREW_WORLD_URL 才开启）。')
+      ? tr('   Pixel Crew World：已关闭（设置 OFFICECREW_WORLD=1 和 OFFICECREW_WORLD_URL 才开启）。')
       : !config.world.url
-        ? tr('   OfficeCrew World：已关闭（OFFICECREW_WORLD_URL 被拒绝）。')
-        : tr('   OfficeCrew World：{0}，本机账号：{1}{2}。', [
+        ? tr('   Pixel Crew World：已关闭（OFFICECREW_WORLD_URL 被拒绝）。')
+        : tr('   Pixel Crew World：{0}，本机账号：{1}{2}。', [
             config.world.url,
             world.state(),
             config.terminal ? '' : tr('（只读：终端访问已关闭）'),

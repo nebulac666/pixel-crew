@@ -1,4 +1,4 @@
-// OfficeCrew World 章节在演示模式下的截图（?mock=1&world=approved：只有 FakeWorldApi 的虚构数据，
+// Pixel Crew World 章节在演示模式下的截图（?mock=1&world=approved：只有 FakeWorldApi 的虚构数据，
 // 不含真实办公室的任何内容）：“你的楼”（docs/screenshots/world-predio.png）、“查看发送了什么”窗口
 // （docs/screenshots/world-enviado.png）、傍晚时分那个假城市（&scene=city：只有 FakeWorldStream 的
 // 虚构建筑和玩家，client/src/net/world-stream.ts）（world-cidade.png）、
@@ -7,7 +7,7 @@
 //（world-visita-painel.png）。拜访期间，页面不会发出任何 /api 请求（演示模式没有
 // 服务端；在线时该场景只与 /api/world/* 通信）。轻量社交（阶段 5）：带气泡的打招呼转盘
 //（world-social.png）和带目标温度计的夜晚广场与烟花（world-praca.png，通过测试按钮
-// &fireworks=1）。它会自行启动 Vite（或用 --url 指向已在运行的 OfficeCrew），并用 Playwright 的
+// &fireworks=1）。它会自行启动 Vite（或用 --url 指向已在运行的 Pixel Crew），并用 Playwright 的
 // headless Chromium 截图，不触碰运行者的浏览器。
 //
 // 用法：npm run shots:world [-- --url http://localhost:8181] [--out docs/screenshots] [--chromium /caminho/do/chrome]
@@ -48,7 +48,7 @@ try {
   await page.addInitScript(() => localStorage.setItem('officecrew:locale', 'pt-BR'));
   await page.goto(`${base}/?mock=1&world=approved`, { waitUntil: 'load', timeout: 60_000 });
 
-  // 顶部栏的“在世界中”标签会打开“设置 › OfficeCrew World”。
+  // 顶部栏的“在世界中”标签会打开“设置 › Pixel Crew World”。
   await page.locator('.ui-world-chip').click({ timeout: 20_000 });
   const card = page.locator('.ui-world__building.is-connected');
   await card.waitFor({ timeout: 10_000 });

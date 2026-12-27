@@ -1,4 +1,4 @@
-// 消息输入框：通过 OfficeCrew 把文本发给主 agent（POST /api/messages），由
+// 消息输入框：通过 Pixel Crew 把文本发给主 agent（POST /api/messages），由
 // officecrew-mensagens 插件像你亲手输入那样交给会话（Codex 中用 `codex queue` 放进
 // 会话队列，会话空闲时使用）。它出现在 agent 抽屉和终端底部（仅实时会话）。Enter 发送，
 // Shift+Enter 换行；状态行跟踪投递进度（GET /api/messages/:id）直到解决。在这里输入的按键

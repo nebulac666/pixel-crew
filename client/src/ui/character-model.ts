@@ -9,7 +9,7 @@ import { tr } from '../../../shared/i18n';
 export interface EditGate {
   /** 该 agent 仍在办公区。 */
   live: boolean;
-  /** meta.terminal：OfficeCrew 只能从本机访问（本地绑定）。 */
+  /** meta.terminal：Pixel Crew 只能从本机访问（本地绑定）。 */
   terminal: boolean;
   /** 页面是通过 localhost/127.x 打开的（其他来源服务器会拒绝）。 */
   local: boolean;

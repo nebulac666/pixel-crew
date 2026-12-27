@@ -280,8 +280,8 @@ export class PathsSettingsGroup {
       }
       this.loaded = (await res.json()) as PathStatus;
       this.fill(this.loaded);
-      this.ctx.announce(tr('已保存。新接入的工具会在下次启动 OfficeCrew 时出现。'));
-      setText(this.statusEl, tr('已保存。新接入的工具会在下次启动 OfficeCrew 时出现。'));
+      this.ctx.announce(tr('已保存。新接入的工具会在下次启动 Pixel Crew 时出现。'));
+      setText(this.statusEl, tr('已保存。新接入的工具会在下次启动 Pixel Crew 时出现。'));
     } catch {
       this.ctx.announce(tr('无法连接服务器。'));
       setText(this.statusEl, tr('无法连接服务器。'));

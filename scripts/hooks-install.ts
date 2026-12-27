@@ -1,8 +1,8 @@
-// 为每个 Claude Code 账户安装（或移除）OfficeCrew 的权限 hook。在“宿主机”上用 tsx 运行：
+// 为每个 Claude Code 账户安装（或移除）Pixel Crew 的权限 hook。在“宿主机”上用 tsx 运行：
 //
 //   npm run hooks:install     # 在 <账户>/settings.json 中加入 PermissionRequest hook（写入前先备份）
-//   npm run hooks:uninstall   # 只移除 OfficeCrew 的 hook（你自己的 hook 保留）
-//   npm run hooks:status      # 按账户显示是否已安装，以及 OfficeCrew 是否在响应请求
+//   npm run hooks:uninstall   # 只移除 Pixel Crew 的 hook（你自己的 hook 保留）
+//   npm run hooks:status      # 按账户显示是否已安装，以及 Pixel Crew 是否在响应请求
 //   （选项：--dry-run、--node <路径>、--port <n>、--timeout <秒>）
 //
 // 在 Claude Code 2.1.287+ 中，同一个 hook 已随本仓库 marketplace 的 `officecrew-permissoes` 插件提供
@@ -10,11 +10,11 @@
 // 以及用于清除旧安装。
 //
 // 该 hook（mod/officecrew-permissoes/hooks/permission-hook.mjs）让你通过办公室批准或拒绝权限
-// 请求（"Do you want to…"）：Claude Code 仍会在终端显示对话框，以你先回答的为准。OfficeCrew 未运行
+// 请求（"Do you want to…"）：Claude Code 仍会在终端显示对话框，以你先回答的为准。Pixel Crew 未运行
 // 或没有打开任何页面时，hook 会立刻退出，一切照旧。
 //
 // 在 <账户>/settings.json 中只有 hooks.PermissionRequest 列表会变：加入一个 {matcher: "*", hooks:
-// [{type: "command", command: 'node "<OfficeCrew>/mod/officecrew-permissoes/hooks/permission-hook.mjs"', timeout,
+// [{type: "command", command: 'node "<Pixel Crew>/mod/officecrew-permissoes/hooks/permission-hook.mjs"', timeout,
 // statusMessage}]} 组（其余 hook 和键保持原样）。写入之前，会复制一份到
 // settings.json.officecrew-backup-<日期>。再次运行会更新路径/选项而不会重复（并替换
 // 0.3 之前的旧路径 scripts/permission-hook.mjs，以及旧名称 mod/officecrew-permissoes/ 的路径）。
@@ -41,19 +41,19 @@ export const DEFAULT_PORT = 8181;
 export const DEFAULT_TIMEOUT_S = 300;
 /** Claude Code 超时相对 hook 超时的余量（hook 总是先放弃）。 */
 const TIMEOUT_SLACK_S = 30;
-export const STATUS_MESSAGE = tr('等待在 OfficeCrew 中回答');
+export const STATUS_MESSAGE = tr('等待在 Pixel Crew 中回答');
 
 const USAGE = tr(`用法：npm run hooks:<install|uninstall|status> [-- 选项]
 
-  install     为各账号添加 OfficeCrew 权限 hook（备份 settings.json）
-  uninstall   移除 OfficeCrew hook（保留其他 hooks）
-  status      检查 hook 安装状态和 OfficeCrew 请求处理状态
+  install     为各账号添加 Pixel Crew 权限 hook（备份 settings.json）
+  uninstall   移除 Pixel Crew hook（保留其他 hooks）
+  status      检查 hook 安装状态和 Pixel Crew 请求处理状态
 
 选项：
   --dry-run        预览修改，不写入文件
   --node <cmd>     hook 使用的 Node 命令（默认从 PATH 检测）
-  --port <n>       OfficeCrew 端口（默认 OFFICECREW_PORT 或 {0}）
-  --timeout <s>    hook 等待你在 OfficeCrew 中回答的时长，之后交回终端
+  --port <n>       Pixel Crew 端口（默认 OFFICECREW_PORT 或 {0}）
+  --timeout <s>    hook 等待你在 Pixel Crew 中回答的时长，之后交回终端
                    （默认 {1} 秒）
   -h, --help       显示此帮助
 
@@ -108,7 +108,7 @@ function eventList(settings: Settings): { hooks: Rec; list: unknown[] } | string
   return { hooks, list: (hooks[EVENT] as unknown[] | undefined) ?? [] };
 }
 
-/** 去掉 OfficeCrew 的 hook 之后的列表（变空的组会被移除）；`removed` = 移除了几个。 */
+/** 去掉 Pixel Crew 的 hook 之后的列表（变空的组会被移除）；`removed` = 移除了几个。 */
 function withoutOurs(list: unknown[]): { list: unknown[]; removed: number } {
   let removed = 0;
   const out: unknown[] = [];
@@ -140,10 +140,10 @@ export function planInstall(settings: Settings, entry: Rec): PlanAction {
   }
   const rest = withoutOurs(ev.list).list;
   const next: Settings = { ...settings, hooks: { ...ev.hooks, [EVENT]: [...rest, { matcher: '*', hooks: [entry] }] } };
-  return { action: 'install', settings: next, message: mine.length ? tr('已更新（OfficeCrew 路径、Node 路径或选项变更）') : tr('已安装｜instalado') };
+  return { action: 'install', settings: next, message: mine.length ? tr('已更新（Pixel Crew 路径、Node 路径或选项变更）') : tr('已安装｜instalado') };
 }
 
-/** 移除计划：只移除 OfficeCrew 的 hook（以及因此变空的内容）。 */
+/** 移除计划：只移除 Pixel Crew 的 hook（以及因此变空的内容）。 */
 export function planUninstall(settings: Settings): PlanAction {
   const ev = eventList(settings);
   if (typeof ev === 'string') return { action: 'skip', message: ev };
@@ -155,10 +155,10 @@ export function planUninstall(settings: Settings): PlanAction {
   const next: Settings = { ...settings };
   if (Object.keys(hooks).length) next.hooks = hooks;
   else delete next.hooks;
-  return { action: 'uninstall', settings: next, message: tr('OfficeCrew hook 已移除') };
+  return { action: 'uninstall', settings: next, message: tr('Pixel Crew hook 已移除') };
 }
 
-/** 该账户中已安装的 OfficeCrew hook（第一个），或 undefined。 */
+/** 该账户中已安装的 Pixel Crew hook（第一个），或 undefined。 */
 export function installedHook(settings: Settings): Rec | undefined {
   const ev = eventList(settings);
   if (typeof ev === 'string') return undefined;
@@ -182,7 +182,7 @@ export function scriptPathOf(command: string): string | undefined {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 副作用（文件以及 OfficeCrew 的 /api/health）
+// 副作用（文件以及 Pixel Crew 的 /api/health）
 // ---------------------------------------------------------------------------------------------
 
 export interface RunOptions extends HookOptions {
@@ -197,7 +197,7 @@ export interface RunContext {
   now: Date;
   hookPath: string;
   out: (line: string) => void;
-  /** 查询 OfficeCrew 的 /api/health（测试会注入一个假的）。 */
+  /** 查询 Pixel Crew 的 /api/health（测试会注入一个假的）。 */
   health?: (port: number) => Promise<{ permissions?: boolean } | undefined>;
 }
 
@@ -305,13 +305,13 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
   }
   if (opts.command === 'status') {
     const health = await (ctx.health ?? fetchHealth)(opts.port);
-    if (!health) out(tr('http://127.0.0.1:{0} 的 OfficeCrew 未运行（停止期间 hook 立即退出，终端正常工作）。', [opts.port]));
-    else if (health.permissions) out(tr('http://127.0.0.1:{0} 的 OfficeCrew 正在处理权限请求（需打开页面）。', [opts.port]));
-    else out(tr('http://127.0.0.1:{0} 的 OfficeCrew 已运行，但办公室回复已关闭（端口暴露到网络或 OFFICECREW_TERMINAL=0）。', [opts.port]));
+    if (!health) out(tr('http://127.0.0.1:{0} 的 Pixel Crew 未运行（停止期间 hook 立即退出，终端正常工作）。', [opts.port]));
+    else if (health.permissions) out(tr('http://127.0.0.1:{0} 的 Pixel Crew 正在处理权限请求（需打开页面）。', [opts.port]));
+    else out(tr('http://127.0.0.1:{0} 的 Pixel Crew 已运行，但办公室回复已关闭（端口暴露到网络或 OFFICECREW_TERMINAL=0）。', [opts.port]));
   }
   if (opts.command === 'install' && changed) {
     out('');
-    out(tr('完成。在浏览器打开 OfficeCrew 后，权限请求将显示在办公室中，你可以'));
+    out(tr('完成。在浏览器打开 Pixel Crew 后，权限请求将显示在办公室中，你可以'));
     out(tr('在此批准或拒绝；终端对话框仍然打开，以最先收到的回答为准。'));
     out(tr('已打开的会话通常会自动重新加载 settings.json，否则请重开会话。'));
     out(tr('撤销：npm run hooks:uninstall'));

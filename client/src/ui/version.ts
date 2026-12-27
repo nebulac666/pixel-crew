@@ -1,4 +1,4 @@
-// OfficeCrew 版本：顶栏上的版本号，GitHub 上有更新版本时显示「新版本」徽标
+// Pixel Crew 版本：顶栏上的版本号，GitHub 上有更新版本时显示「新版本」徽标
 //（由服务器查询，server/updates/checker.ts），每个版本只提示一次，以及设置中的「关于」
 // 区块（检查状态、「立即检查」、更新内容以及如何更新）。
 import type { Notice, OfficeSnapshot, UpdateStatus } from '../../../shared/types';
@@ -57,8 +57,8 @@ export function updateStatusLine(version: string, s: UpdateStatus | undefined, n
 
 /** 顶栏版本号的气泡提示。 */
 export function versionChipTitle(version: string, s: UpdateStatus | undefined, now: number): string {
-  if (s?.available && s.latest) return tr('OfficeCrew 新版本：v{0}（当前 v{1}）。点击查看更新内容和更新方法。', [s.latest, version]);
-  return tr('OfficeCrew v{0}。点击查看详情。', [version]);
+  if (s?.available && s.latest) return tr('Pixel Crew 新版本：v{0}（当前 v{1}）。点击查看更新内容和更新方法。', [s.latest, version]);
+  return tr('Pixel Crew v{0}。点击查看详情。', [version]);
 }
 
 /** 顶栏上的版本号；有更新的 release 时变成「新版本」徽标。 */
@@ -114,7 +114,7 @@ export class UpdateToaster implements UiComponent {
     } catch {
       // 没有存储：每个打开的页面提示一次。
     }
-    this.push({ id: `update:${s.latest}`, level: 'success', text: tr('OfficeCrew 新版本：v{0}。在“设置 › 关于”中查看更新内容和更新方法。', [s.latest]), at: this.ctx.now() });
+    this.push({ id: `update:${s.latest}`, level: 'success', text: tr('Pixel Crew 新版本：v{0}。在“设置 › 关于”中查看更新内容和更新方法。', [s.latest]), at: this.ctx.now() });
   }
 }
 
@@ -142,7 +142,7 @@ export class AboutGroup {
       h(
         'p',
         { class: 'ui-set__hint' },
-        tr('要更新，请在 OfficeCrew 文件夹中执行：'),
+        tr('要更新，请在 Pixel Crew 文件夹中执行：'),
         h('code', { class: 'ui-usage-setup__cmd', text: 'git pull' }),
         tr('然后执行'),
         h('code', { class: 'ui-usage-setup__cmd', text: 'npm run docker:up' }),
@@ -156,8 +156,8 @@ export class AboutGroup {
       'div',
       { class: 'ui-set-group ui-about', attrs: { id: 'ui-about' } },
       h('h3', { text: tr('关于'), tabIndex: -1 }),
-      h('div', { class: 'ui-about__head' }, h('span', { class: 'ui-about__name' }, 'OfficeCrew ', this.name), this.checkBtn),
-      h('p', { class: 'ui-about__copy', text: tr('© {0} musenli', ['2026']) }),
+      h('div', { class: 'ui-about__head' }, h('span', { class: 'ui-about__name' }, 'Pixel Crew ', this.name), this.checkBtn),
+      h('p', { class: 'ui-about__copy', text: tr('© {0} nebulac666', ['2026']) }),
       this.status,
       this.fresh,
       this.repo,
@@ -203,9 +203,9 @@ export class AboutGroup {
     this.failure = undefined;
     this.render();
     try {
-      if (!(await this.ctx.store.checkUpdates())) this.failure = tr('无法连接 OfficeCrew 服务器。');
+      if (!(await this.ctx.store.checkUpdates())) this.failure = tr('无法连接 Pixel Crew 服务器。');
     } catch {
-      this.failure = tr('无法连接 OfficeCrew 服务器。');
+      this.failure = tr('无法连接 Pixel Crew 服务器。');
     } finally {
       this.checking = false;
       this.render();

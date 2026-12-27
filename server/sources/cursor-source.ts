@@ -1,12 +1,14 @@
 // Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 // Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
 import { existsSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import type { AccountsService } from '../accounts/service';
 import { OFFLINE_GRACE_MS, type Office } from '../model/office';
 import type { Activity } from '../../shared/types';
 import type { AgentSource } from './source';
+import { addBackfilledHistory, desktopActivities, fnv } from './desktop-activities';
 import { createDesktopTerminalParser } from './desktop-terminal';
 import type { TerminalParser } from './terminal';
 import { cursorSessions, type CursorSession } from './cursor-sessions';
@@ -22,12 +24,6 @@ const ACCOUNT: { id: string; name: string; short: string; color: string } = {
   short: 'R',
   color: '#7c8cff',
 };
-
-function fnv(text: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return h.toString(16);
-}
 
 function titleActivity(session: CursorSession): Activity[] {
   if (!session.title) return [];
@@ -48,6 +44,7 @@ export class CursorSource implements AgentSource {
   private visible = new Map<string, { cwd: string; path: string }>();
   private transcripts = new Map<string, string>();
   private currentCwds = new Map<string, string>();
+  private recentCache = new Map<string, { mtime: number; items: Activity[] }>();
   private timer?: ReturnType<typeof setTimeout>;
   private running?: Promise<void>;
   private stopped = false;
@@ -98,6 +95,22 @@ export class CursorSource implements AgentSource {
     return this.sessionOf(agentId) ? createDesktopTerminalParser('cursor') : undefined;
   }
 
+  /** 小人详情历史：优先从真实 JSONL 提取最近消息，读不到时退回标题。 */
+  private async recentOf(session: CursorSession): Promise<Activity[]> {
+    const info = await stat(session.path).catch(() => undefined);
+    if (info?.isFile()) {
+      const cached = this.recentCache.get(session.path);
+      if (cached && cached.mtime === info.mtimeMs) return cached.items;
+      const items = await desktopActivities('cursor', session.id, session.path, session.updatedAt);
+      if (items.length) {
+        this.recentCache.set(session.path, { mtime: info.mtimeMs, items });
+        if (this.recentCache.size > 200) this.recentCache.delete(this.recentCache.keys().next().value!);
+        return items;
+      }
+    }
+    return titleActivity(session);
+  }
+
   private sessionOf(agentId: string): string | undefined {
     const prefix = `${this.accountId}:`;
     return agentId.startsWith(prefix) ? agentId.slice(prefix.length) : undefined;
@@ -145,9 +158,11 @@ export class CursorSource implements AgentSource {
             displayName: session.title,
             startedAt: session.updatedAt,
             status,
+            at: session.updatedAt,
           });
         }
-        for (const activity of titleActivity(session)) this.office.addActivity(id, activity, false);
+        if (status === 'working') this.office.fillWorkingActivity(id);
+        addBackfilledHistory(this.office, id, await this.recentOf(session));
       }
       for (const [sessionId, prev] of this.visible) {
         if (!next.has(sessionId)) {

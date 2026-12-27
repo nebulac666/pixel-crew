@@ -15,6 +15,7 @@ interface FakeOffice {
   setStatus: (id: string, status: string, waitingFor?: string, at?: number) => void;
   closeMain: (id: string, graceMs?: number) => void;
   addActivity: (id: string, a: unknown, current?: boolean) => void;
+  fillWorkingActivity: (id: string) => void;
   beginBoot: () => void;
   endBoot: () => void;
   calls: Array<{ op: string; id?: string; name?: string; cwd?: string; graceMs?: number; at?: number }>;
@@ -24,12 +25,13 @@ function fakeOffice(): FakeOffice {
   const calls: FakeOffice['calls'] = [];
   return {
     calls,
-    addMain: (a) => calls.push({ op: 'addMain', id: String(a.id), cwd: String(a.cwd), name: a.displayName as string | undefined }),
+    addMain: (a) => calls.push({ op: 'addMain', id: String(a.id), cwd: String(a.cwd), name: a.displayName as string | undefined, at: a.at as number | undefined }),
     updateDisplayName: (id, name) => calls.push({ op: 'updateDisplayName', id, name }),
     moveMain: (id, cwd) => calls.push({ op: 'moveMain', id, cwd }),
     setStatus: (id, status, _waitingFor, at) => calls.push({ op: 'setStatus', id, name: status, at }),
     closeMain: (id, graceMs) => calls.push({ op: 'closeMain', id, graceMs }),
     addActivity: () => {},
+    fillWorkingActivity: (id) => calls.push({ op: 'fillWorkingActivity', id }),
     beginBoot: () => {},
     endBoot: () => {},
   };
@@ -64,12 +66,13 @@ describe('桌面来源与三端统一同步口径', () => {
       try {
         await source.start();
         const id = `.cursor:${SID}`;
-        expect(office.calls.some((c) => c.op === 'addMain' && c.id === id && c.name === '旧标题')).toBe(true);
+        expect(office.calls.some((c) => c.op === 'addMain' && c.id === id && c.name === '旧标题' && Math.abs((c.at ?? 0) - old) < 1000)).toBe(true);
 
-        // 标题改名 → 同一小人改名，不新建第二个。
+        // 标题改名 → 同一小人改名，不新建第二个；最近活动为 working 时补「正在处理任务」气泡。
         writeCursorSession(root, home, proj, '新标题', Date.now() - 1000);
         await source.pollNow();
         expect(office.calls.some((c) => c.op === 'updateDisplayName' && c.id === id && c.name === '新标题')).toBe(true);
+        expect(office.calls.some((c) => c.op === 'fillWorkingActivity' && c.id === id)).toBe(true);
 
         // 项目目录迁移 → moveMain 即时同步。
         const proj2 = join(home, 'proj2');

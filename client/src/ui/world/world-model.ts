@@ -1,4 +1,4 @@
-// 界面中的 OfficeCrew World，纯逻辑部分（不碰 DOM）：World 窗口和发布弹窗何时出现、
+// 界面中的 Pixel Crew World，纯逻辑部分（不碰 DOM）：World 窗口和发布弹窗何时出现、
 // 区块的状态机、密码 / 玩家名 / 特征的规则，以及每种错误的文案。这些都是事先的
 // 检查，以便即时反馈：真正决定的是服务器（例如名字还要经过只有它才有的
 // 屏蔽词列表）。还有「你的大楼」卡片（阶段 2）：状态、计数、上报被拒的原因、
@@ -34,7 +34,7 @@ export interface WorldGate {
   remote: boolean;
   /** 由本机打开的页面（本地 Host）。 */
   local: boolean;
-  /** meta.terminal：OfficeCrew 只能从本机访问（账号操作的锁）。 */
+  /** meta.terminal：Pixel Crew 只能从本机访问（账号操作的锁）。 */
   terminal: boolean;
   /** 使用 FakeWorldApi 的演示模式：没有服务器，所有锁都不生效。 */
   fake: boolean;
@@ -116,8 +116,8 @@ export function serializePopupMemory(m: WorldPopupMemory): { launch: string | nu
 }
 
 /**
- * 现在该显示哪个 OfficeCrew World 弹窗（按账号状态一次只显示一个），以及要写入记忆的内容：
- * - launch：没有账号（「新功能：OfficeCrew World」）；每 3 天一次、最多 3 次，点击
+ * 现在该显示哪个 Pixel Crew World 弹窗（按账号状态一次只显示一个），以及要写入记忆的内容：
+ * - launch：没有账号（「新功能：Pixel Crew World」）；每 3 天一次、最多 3 次，点击
  *  「不再显示」或创建了账号（任何非 `logged_out` 的状态都会写入 `never`）之后永不再现；
  * - waitlist：在等候名单中，每个浏览器一次（注册之后很快，或打开页面时已在等待）；
  * - approved：访问已放行但角色还未创建，每个浏览器一次。
@@ -393,16 +393,16 @@ export function notifyInactivityOn(v: Pick<WorldVisibility, 'notifyInactivity'> 
 /** 「下载我的数据」的文件名（与 GET /api/world/export 的附件相同）。 */
 export const EXPORT_FILENAME = 'officecrew-world-dados.json';
 
-/** 申诉（账号被暂停或封禁、大楼「未验证」）以及关于数据的请求发往哪里。 */
-export const APPEAL_EMAIL = 'privacidade@officecrew.com';
+/** 申诉（账号被暂停或封禁、大楼「未验证」）以及关于数据的请求发往新仓库的 Issues。 */
+export const APPEAL_URL = 'https://github.com/nebulac666/pixel-crew/issues';
 
-/** 申诉的固定主题（用葡萄牙语：这是受理方信箱的过滤条件），知道账号 id 时一并附上。 */
-export const APPEAL_SUBJECT = 'Recurso OfficeCrew World';
+/** 申诉的固定标题，知道账号 id 时一并附上。 */
+export const APPEAL_TITLE = 'Pixel Crew World appeal';
 
-/** 「通过邮件申诉」链接：指向 APPEAL_EMAIL 的 mailto，带主题以及（若有）账号 id。 */
-export function appealMailto(accountId?: string): string {
+/** 「在 GitHub 申诉」链接：指向新仓库的新建 Issue 页，带标题以及（若有）账号 id。 */
+export function appealUrl(accountId?: string): string {
   const id = accountId && /^[A-Za-z0-9_-]{1,64}$/.test(accountId) ? accountId : '';
-  return `mailto:${APPEAL_EMAIL}?subject=${encodeURIComponent(id ? `${APPEAL_SUBJECT} ${id}` : APPEAL_SUBJECT)}`;
+  return `${APPEAL_URL}/new?title=${encodeURIComponent(id ? `${APPEAL_TITLE} ${id}` : APPEAL_TITLE)}`;
 }
 
 /** 被标记为「未验证」的大楼徽标（WorldBuildingPublic.unverified），用于城市中的卡片。 */
@@ -463,13 +463,13 @@ export function worldErrorText(raw: WorldErrorCode | string, action: WorldAction
     case 'email_not_verified':
       return tr('邮箱尚未验证，已重新发送验证码。');
     case 'banned':
-      return tr('此账号已被 OfficeCrew World 封禁。如需申诉，请回复封禁邮件。');
+      return tr('此账号已被 Pixel Crew World 封禁。如需申诉，请回复封禁邮件。');
     case 'suspended':
-      return tr('此账号暂时被 OfficeCrew World 停权。');
+      return tr('此账号暂时被 Pixel Crew World 停权。');
     case 'unauthorized':
     case 'not_logged_in':
     case 'session_expired':
-      return tr('此电脑的 OfficeCrew World 会话已结束，请重新登录。');
+      return tr('此电脑的 Pixel Crew World 会话已结束，请重新登录。');
     case 'name_taken':
       return tr('此名称在世界中已被使用，请换一个。');
     case 'name_invalid':
@@ -495,18 +495,18 @@ export function worldErrorText(raw: WorldErrorCode | string, action: WorldAction
     case 'no_player':
       return tr('请先创建角色。');
     case 'unavailable':
-      return tr('OfficeCrew World 正在维护，请稍后重试。');
+      return tr('Pixel Crew World 正在维护，请稍后重试。');
     case 'maintenance':
       return tr('世界正在维护，我们会稍后重试。');
     case 'not_found':
-      return action === 'revoke' ? tr('此设备已不属于该账号。') : tr('OfficeCrew World 服务器未找到请求的内容。');
+      return action === 'revoke' ? tr('此设备已不属于该账号。') : tr('Pixel Crew World 服务器未找到请求的内容。');
     case 'invalid_json':
     case 'too_large':
     case 'unsupported_media_type':
     case 'method_not_allowed':
-      return tr('请求格式不被服务器接受，请更新 OfficeCrew 后重试。');
+      return tr('请求格式不被服务器接受，请更新 Pixel Crew 后重试。');
     case 'not_configured':
-      return tr('当前 OfficeCrew 未启用 OfficeCrew World（OFFICECREW_WORLD_URL 被拒绝，详见服务器日志）。');
+      return tr('当前 Pixel Crew 未启用 Pixel Crew World（OFFICECREW_WORLD_URL 被拒绝，详见服务器日志）。');
     case 'rate_limited':
       return action === 'export'
         ? tr('每天可下载一次数据，请明天再试。')
@@ -514,27 +514,27 @@ export function worldErrorText(raw: WorldErrorCode | string, action: WorldAction
     case 'network':
     case 'world_unreachable':
     case 'world_timeout':
-      return tr('OfficeCrew World 服务器未响应，请稍后重试。');
+      return tr('Pixel Crew World 服务器未响应，请稍后重试。');
     case 'world_bad_response':
-      return tr('OfficeCrew World 服务器返回了意外响应，请稍后重试。');
+      return tr('Pixel Crew World 服务器返回了意外响应，请稍后重试。');
     case 'account_deleted':
-      return tr('OfficeCrew World 账号已删除，建筑和资料立即离开世界，其余数据将在 7 天内从数据库删除、30 天内从备份删除。');
+      return tr('Pixel Crew World 账号已删除，建筑和资料立即离开世界，其余数据将在 7 天内从数据库删除、30 天内从备份删除。');
     case 'storage_failed':
-      return tr('无法在此电脑保存会话，会话仅持续到 OfficeCrew 重启。');
+      return tr('无法在此电脑保存会话，会话仅持续到 Pixel Crew 重启。');
     case 'too_many_streams':
-      return tr('城市已在其他 OfficeCrew 标签页打开，请先关闭其中一个。');
+      return tr('城市已在其他 Pixel Crew 标签页打开，请先关闭其中一个。');
     case 'no_stream':
-      return tr('世界场景与 OfficeCrew 的连接已断开，请重新打开城市。');
+      return tr('世界场景与 Pixel Crew 的连接已断开，请重新打开城市。');
     case 'not_connected':
-      if (action === 'unblock') return tr('当前无法连接 OfficeCrew World，取消屏蔽需要建筑亮灯或城市打开。');
-      return tr('当前无法连接 OfficeCrew World，OfficeCrew 会自动重试。');
+      if (action === 'unblock') return tr('当前无法连接 Pixel Crew World，取消屏蔽需要建筑亮灯或城市打开。');
+      return tr('当前无法连接 Pixel Crew World，Pixel Crew 会自动重试。');
     case 'offline':
-      return tr('未连接到 OfficeCrew。');
+      return tr('未连接到 Pixel Crew。');
     case 'forbidden':
     case 'local_only':
-      return tr('World 账号仅可在本机通过 localhost 打开的 OfficeCrew 中管理。');
+      return tr('World 账号仅可在本机通过 localhost 打开的 Pixel Crew 中管理。');
     case 'terminal_off':
-      return tr('仅当 OfficeCrew 只能从此电脑访问时可管理 World 账号（本地访问，监听 127.0.0.1）。');
+      return tr('仅当 Pixel Crew 只能从此电脑访问时可管理 World 账号（本地访问，监听 127.0.0.1）。');
     case 'invalid':
       switch (action) {
         case 'register':
@@ -561,7 +561,7 @@ export function worldErrorText(raw: WorldErrorCode | string, action: WorldAction
 /**
  * 「你的大楼」卡片的状态（账号已通过）。没有角色时大楼不进入世界；「不在世界里」（
  * 「退出世界」）和暂停优先于连接状态（两者都不上报任何数据包）；其次是世界服务器要求的
- * 停止（`stopped`，带原因）；连接未建立时，OfficeCrew 正在连接或重试。
+ * 停止（`stopped`，带原因）；连接未建立时，Pixel Crew 正在连接或重试。
  */
 export type BuildingState = 'connected' | 'reconnecting' | 'paused' | 'stopped' | 'left' | 'no_player';
 
@@ -577,7 +577,7 @@ export function buildingState(b: WorldBuildingStatus | undefined, hasPlayer: boo
 export function buildingStopView(reason: WorldBuildingStop): { label: string; desc: string; toggle: BuildingView['toggle'] } {
   switch (reason) {
     case 'update':
-      return { label: tr('更新 OfficeCrew'), desc: tr('此 OfficeCrew 版本已无法加入世界，请更新以重新点亮建筑。'), toggle: null };
+      return { label: tr('更新 Pixel Crew'), desc: tr('此 Pixel Crew 版本已无法加入世界，请更新以重新点亮建筑。'), toggle: null };
     case 'other-device':
       return {
         label: tr('已在其他电脑连接'),
@@ -585,11 +585,11 @@ export function buildingStopView(reason: WorldBuildingStop): { label: string; de
         toggle: { action: 'resume', text: tr('转移到此电脑'), hint: tr('建筑将从此电脑重新上传，其他电脑停止发送。') },
       };
     case 'banned':
-      return { label: tr('账号已封禁'), desc: tr('OfficeCrew World 已封禁此账号，建筑已离开世界，此电脑将不再发送数据。'), toggle: null };
+      return { label: tr('账号已封禁'), desc: tr('Pixel Crew World 已封禁此账号，建筑已离开世界，此电脑将不再发送数据。'), toggle: null };
     case 'suspended':
       return {
         label: tr('账号已停权'),
-        desc: tr('此账号在 OfficeCrew World 中已停权，建筑将保持熄灯，数据不会离开此电脑。'),
+        desc: tr('此账号在 Pixel Crew World 中已停权，建筑将保持熄灯，数据不会离开此电脑。'),
         toggle: { action: 'resume', text: tr('重试'), hint: tr('若停权已结束，建筑会重新亮灯。') },
       };
     case 'waiting':
@@ -599,7 +599,7 @@ export function buildingStopView(reason: WorldBuildingStop): { label: string; de
     case 'unauthorized':
       return { label: tr('重新登录'), desc: tr('世界服务器无法识别此电脑，请重新登录账号。'), toggle: null };
     case 'deleted':
-      return { label: tr('账号已删除'), desc: tr('OfficeCrew World 账号已删除，建筑和资料已离开世界，此电脑将不再发送数据。'), toggle: null };
+      return { label: tr('账号已删除'), desc: tr('Pixel Crew World 账号已删除，建筑和资料已离开世界，此电脑将不再发送数据。'), toggle: null };
   }
 }
 
@@ -613,7 +613,7 @@ export const UPLINK_REJECT_CODES = UPLINK_ACK_ERRORS;
 export function uplinkRejectText(code: string | undefined): string {
   switch (code) {
     case 'schema':
-      return tr('数据包不符合协议格式，请更新 OfficeCrew。');
+      return tr('数据包不符合协议格式，请更新 Pixel Crew。');
     case 'limits':
       return tr('办公室超过世界限制（64 层、每层 64 个智能体、总计 256 个智能体或 64 KB）。');
     case 'name_pool':
@@ -629,9 +629,9 @@ export function uplinkRejectText(code: string | undefined): string {
     case 'left':
       return tr('账号已从此电脑或其他电脑离开世界，返回世界前将不再发送数据。');
     case 'implausible':
-      return tr('数据包与上一份的差异不符合 OfficeCrew 正常行为，世界已丢弃它，建筑保留上次接受的数据。后续上传将正常进行。');
+      return tr('数据包与上一份的差异不符合 Pixel Crew 正常行为，世界已丢弃它，建筑保留上次接受的数据。后续上传将正常进行。');
     default:
-      return tr('此版本 OfficeCrew 无法识别的原因。');
+      return tr('此版本 Pixel Crew 无法识别的原因。');
   }
 }
 
@@ -660,11 +660,11 @@ export interface BuildingViewOptions {
   maintenance?: boolean;
 }
 
-/** 「通过邮件申诉」，旁边带说明。 */
+/** 「在 GitHub 申诉」，旁边带说明。 */
 function appealFor(kind: 'appeal' | 'contest'): { text: string; hint: string } {
   return kind === 'appeal'
-    ? { text: tr('通过邮件申诉'), hint: tr('打开致 {0} 的邮件：请说明情况，工作人员会复核。', [APPEAL_EMAIL]) }
-    : { text: tr('通过邮件提出异议'), hint: tr('打开致 {0} 的邮件：若存在误判，工作人员会核查数据并移除标记。', [APPEAL_EMAIL]) };
+    ? { text: tr('在 GitHub 申诉'), hint: tr('在 {0} 提交 Issue：请说明情况，维护者会复核。', [APPEAL_URL]) }
+    : { text: tr('在 GitHub 提出异议'), hint: tr('在 {0} 提交 Issue：若存在误判，维护者会核查数据并移除标记。', [APPEAL_URL]) };
 }
 
 /** 葡语文案示例："1 byte"（1 字节）、"1.174 bytes"（1174 字节）。 */
@@ -778,7 +778,7 @@ function buildingViewBase(b: WorldBuildingStatus | undefined, hasPlayer: boolean
     case 'reconnecting': {
       const connected = state === 'connected';
       const first = !b?.lastUplinkAt;
-      // 无连接且世界在维护（503 `maintenance`）：OfficeCrew 会等待后重试。
+      // 无连接且世界在维护（503 `maintenance`）：Pixel Crew 会等待后重试。
       const maintenance = !connected && !!opts.maintenance;
       return {
         state,
@@ -789,7 +789,7 @@ function buildingViewBase(b: WorldBuildingStatus | undefined, hasPlayer: boolean
             ? tr('世界正在维护，我们会稍后重试。')
             : first
               ? tr('首次上传后建筑会亮灯。')
-              : tr('目前无法连接世界，OfficeCrew 会自动重试。超过 2 分钟没有消息，建筑会熄灯。'),
+              : tr('目前无法连接世界，Pixel Crew 会自动重试。超过 2 分钟没有消息，建筑会熄灯。'),
         stats,
         rejected,
         toggle: { action: 'pause', text: tr('暂停'), hint: `${tr('暂停会立即停止发送，并使世界中的建筑熄灯。')} ${later}` },

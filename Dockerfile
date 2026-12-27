@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# OfficeCrew 容器版：Claude Code 代理的虚拟办公室。
+# Pixel Crew 容器版：多款 AI 编程助手的虚拟办公室。
 #
 # 使用 `npm run docker:up`（scripts/docker-up.ts）：它会检测宿主机上的 Claude Code 账户，
 # 生成 docker-compose.override.yml，以只读方式挂载 <账户>/projects、
@@ -40,7 +40,7 @@ WORKDIR /app
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/dist ./dist
 
-# OfficeCrew 状态（持久化的名称）。命名卷在首次挂载时继承这个所有者。
+# Pixel Crew 状态（持久化的名称）。命名卷在首次挂载时继承这个所有者。
 RUN mkdir -p /data && chown node:node /data
 
 # 无特权用户（官方 Node 镜像里已存在）。代码的所有者是 root，

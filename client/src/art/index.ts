@@ -1,4 +1,4 @@
-// OfficeCrew 的美术模块（程序化像素画）——ArtModule 契约（./api.ts）的实现。
+// Pixel Crew 的美术模块（程序化像素画）——ArtModule 契约（./api.ts）的实现。
 //
 // 全部用代码绘制：生成在 PixelBuf 中完成（纯函数，可在 Node 中测试），最后才
 // 转成 canvas，每个参数组合只转换一次（缓存）。每帧调用的 draw* 函数

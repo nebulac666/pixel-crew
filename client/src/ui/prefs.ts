@@ -7,7 +7,7 @@ import { DEFAULT_WORLD_OPTIONS } from '../world/api';
 export const PREFS_KEY = 'officecrew:prefs';
 
 /**
- * 仅识别 OfficeCrew 桌面 App（主进程会在 UA 末尾加上 OfficeCrewDesktop/）。
+ * 仅识别 Pixel Crew 桌面 App（主进程会在 UA 末尾加上 OfficeCrewDesktop/）。
  * 不能只看 Electron：Cursor 等内嵌浏览器的 UA 也带 Electron。
  */
 export function isOfficeCrewDesktop(): boolean {
@@ -45,7 +45,7 @@ export interface UiPrefs {
   hiddenRooms: string[];
   /** 画面中不显示的员工（AgentInfo.id）。 */
   hiddenAgents: string[];
-  /** OfficeCrew World：第一个访客进入你的大楼时提示（每次连接一次）。默认开启。 */
+  /** Pixel Crew World：第一个访客进入你的大楼时提示（每次连接一次）。默认开启。 */
   worldVisitNotify: boolean;
 }
 
@@ -140,7 +140,7 @@ export function safeLocalStorage(): Storage | null {
 }
 
 /**
- * 从旧名称迁移（OfficeCrew，直到 1.0.0）：当时的键是 `officecrew:prefs`、
+ * 从旧名称迁移（Pixel Crew，直到 1.0.0）：当时的键是 `officecrew:prefs`、
  * `officecrew:update-seen`、`officecrew.wallets.v1`……之后改为以 `officecrew` 开头。
  */
 const LEGACY_NAME = 'habblaud';

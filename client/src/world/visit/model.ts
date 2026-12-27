@@ -118,7 +118,7 @@ export function visitPanel(d: WorldBuildingDetail): VisitPanel {
   const light = visitLightOf(d.building);
   const empty =
     light === 'away'
-      ? tr('已熄灯：主人已暂停或未打开 OfficeCrew，房间昏暗且空无一人。')
+      ? tr('已熄灯：主人已暂停或未打开 Pixel Crew，房间昏暗且空无一人。')
       : light === 'discreet'
         ? tr('低调模式：主人不展示智能体，房间亮灯但看起来无人。')
         : null;

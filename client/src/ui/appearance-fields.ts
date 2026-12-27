@@ -1,5 +1,5 @@
 // 人物部件（皮肤、头发与样式、眼睛、上衣、裤子、鞋子、配饰、胡须）带全身预览：
-// 角色编辑器的核心，用于 agent 抽屉（character-editor.ts）以及 OfficeCrew World 中的人物
+// 角色编辑器的核心，用于 agent 抽屉（character-editor.ts）以及 Pixel Crew World 中的人物
 //（world/settings-world.ts）。调用方负责保存名字、存储并决定发送什么；这里只负责选择外观。
 import type { PartKey } from '../../../shared/appearance';
 import { characterSprite, editorConflict, editorOptions, fitToOptions } from '../art';

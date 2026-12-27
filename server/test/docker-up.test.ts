@@ -34,23 +34,23 @@ const acc = (id: string, extra: Partial<DetectedAccount> = {}): DetectedAccount 
 const slash = (p: string) => p.replaceAll('\\', '/');
 
 describe('docker-up', () => {
-  it('a linha do OfficeCrew World: desligado sem URL; ligado com o endereço conferido; o ambiente vale mais que o .env', () => {
-    expect(worldLine({})).toBe('OfficeCrew World: desligado (OFFICECREW_WORLD=0).');
+  it('a linha do Pixel Crew World: desligado sem URL; ligado com o endereço conferido; o ambiente vale mais que o .env', () => {
+    expect(worldLine({})).toBe('Pixel Crew World: desligado (OFFICECREW_WORLD=0).');
     expect(worldLine({ OFFICECREW_WORLD: '1', OFFICECREW_WORLD_URL: 'wss://server.officecrew.com/' })).toBe(
-      'OfficeCrew World: ligado: https://server.officecrew.com',
+      'Pixel Crew World: ligado: https://server.officecrew.com',
     );
     // 来自 .env（Compose 自己会读取），带引号。
     const file = 'OFFICECREW_WORLD=1\nOFFICECREW_WORLD_URL="http://host.docker.internal:4848"\nOFFICECREW_WORLD_DEV=1\n';
-    expect(worldLine({}, file)).toBe('OfficeCrew World: ligado: http://host.docker.internal:4848');
+    expect(worldLine({}, file)).toBe('Pixel Crew World: ligado: http://host.docker.internal:4848');
     // 没有开发模式时，http:// 会被拒绝（并显示原因）；容器中没有 --dev。
     expect(worldLine({ OFFICECREW_WORLD: '1', OFFICECREW_WORLD_URL: 'http://host.docker.internal:4848' })).toMatch(
-      /^OfficeCrew World: desligado \(OFFICECREW_WORLD_URL com http:\/\/.*desenvolvimento/,
+      /^Pixel Crew World: desligado \(OFFICECREW_WORLD_URL com http:\/\/.*desenvolvimento/,
     );
     // 环境变量胜过 .env，即使是空值。
     expect(worldLine({ OFFICECREW_WORLD_URL: '' }, file)).toBe(
-      'OfficeCrew World: desligado (OFFICECREW_WORLD_URL não definida: o OfficeCrew World fica desligado).',
+      'Pixel Crew World: desligado (OFFICECREW_WORLD_URL não definida: o Pixel Crew World fica desligado).',
     );
-    expect(worldLine({ OFFICECREW_WORLD: '0' }, file)).toBe('OfficeCrew World: desligado (OFFICECREW_WORLD=0).');
+    expect(worldLine({ OFFICECREW_WORLD: '0' }, file)).toBe('Pixel Crew World: desligado (OFFICECREW_WORLD=0).');
     // 绝不重复原始 URL（它可能带用户名和密码）。
     expect(worldLine({ OFFICECREW_WORLD: '1', OFFICECREW_WORLD_URL: 'https://ana:segredo@server.officecrew.com' })).not.toContain(
       'segredo',
@@ -201,7 +201,7 @@ describe('docker-up: migração do nome antigo (Habblaud)', () => {
     });
   });
 
-  it('cópia: imagem do OfficeCrew como root, sem rede, volume antigo só leitura', () => {
+  it('cópia: imagem do Pixel Crew como root, sem rede, volume antigo só leitura', () => {
     const args = copyVolumeArgs('velho', 'novo');
     expect(args[0]).toBe('run');
     expect(args).toContain('--rm');

@@ -39,13 +39,13 @@ export class UpdateBanner {
       this.reload();
       return;
     }
-    setText(this.text, tr('OfficeCrew 已更新，将在 {0} 秒后刷新…', [this.left]));
+    setText(this.text, tr('Pixel Crew 已更新，将在 {0} 秒后刷新…', [this.left]));
     this.left--;
   }
 
   private postpone(): void {
     this.stop();
-    setText(this.text, tr('OfficeCrew 已更新，你可以随时刷新页面。'));
+    setText(this.text, tr('Pixel Crew 已更新，你可以随时刷新页面。'));
   }
 
   private stop(): void {

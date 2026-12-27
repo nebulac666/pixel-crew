@@ -76,6 +76,6 @@ describe('demo-timeline', () => {
     expect(() => generateDemoTimeline(opts)).toThrow(/já existe/);
     const again = generateDemoTimeline({ ...opts, force: true });
     expect(readFileSync(again.files[0], 'utf8')).toBe(readFileSync(file, 'utf8'));
-    // 两次模拟 3 小时写入，每次一行：在 Windows 上会超过默认的 5 秒。
-  }, 30_000);
+    // 两次模拟 3 小时写入，每次一行：在 Windows 上或 196 个测试文件并行启动时会超过 30 秒。
+  }, 120_000);
 });

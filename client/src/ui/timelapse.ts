@@ -261,7 +261,7 @@ export class TimelapsePlayer implements UiComponent {
       if (!r.days.length) {
         this.status = 'empty';
         this.message = r.recording
-          ? tr('暂无录制数据：OfficeCrew 运行时会录制办公室，请稍后再来。')
+          ? tr('暂无录制数据：Pixel Crew 运行时会录制办公室，请稍后再来。')
           : tr('此服务器已关闭录制（OFFICECREW_TIMELINE=0），且没有已录制日期。');
         this.ctx.invalidate();
         return;

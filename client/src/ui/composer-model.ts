@@ -36,7 +36,7 @@ export function composerMode(agent: AgentInfo | undefined, env: ComposerEnv): Co
   if (isOfficeWatchOnly(provider)) return { kind: 'off', text: watchOnlyHint(provider) };
   const codex = provider === 'codex';
   if (!env.enabled) return { kind: 'off', text: codex ? tr('请在 Codex 中回复') : tr('请在 Claude Code 终端中回复') };
-  if (!env.local) return { kind: 'off', text: tr('要在此发送消息，请通过 http://localhost（或 127.0.0.1）打开 OfficeCrew') };
+  if (!env.local) return { kind: 'off', text: tr('要在此发送消息，请通过 http://localhost（或 127.0.0.1）打开 Pixel Crew') };
   if (!agent.canMessage) return { kind: 'hint', text: codex ? CODEX_BRIDGE_HINT : PLUGIN_HINT };
   return { kind: 'ready' };
 }
@@ -120,10 +120,10 @@ export function pollDelay(elapsed: number): number {
   return 3_000;
 }
 
-export const LOST_ERROR = tr('OfficeCrew 已找不到此消息（是否重启过？）');
+export const LOST_ERROR = tr('Pixel Crew 已找不到此消息（是否重启过？）');
 export const TIMEOUT_ERROR = tr('未收到送达反馈：请查看 Claude Code 终端');
 export const CODEX_TIMEOUT_ERROR = tr('未收到送达反馈：请查看 Codex');
-export const OFFLINE_ERROR = tr('无法连接 OfficeCrew');
+export const OFFLINE_ERROR = tr('无法连接 Pixel Crew');
 
 /** 查询期限已过仍无消息：去哪里确认。 */
 export function timeoutError(provider: Provider = 'claude'): string {

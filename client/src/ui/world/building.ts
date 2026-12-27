@@ -1,4 +1,4 @@
-// 「你的大楼」卡片（OfficeCrew World 窗口，账号已通过）以及「查看已发送内容」窗口。
+// 「你的大楼」卡片（Pixel Crew World 窗口，账号已通过）以及「查看已发送内容」窗口。
 //
 // 卡片显示连接状态、暂停、世界服务器要求的停止（带原因）和「不在世界里」；「退出世界」按钮
 // 需要两次点击确认，与「退出账号」一致，并解释它与暂停的区别。阶段 6：
@@ -15,7 +15,7 @@ import { formatClock, relativeTime } from '../format';
 import { ICONS } from '../icons';
 import { BuildingSocial } from './away-summary';
 import { extLink, WORLD_PRIVACY_URL } from './links';
-import { ackView, appealMailto, buildingView, bytesText, leaveHint, prettyUplink, worldErrorText } from './world-model';
+import { ackView, appealUrl, buildingView, bytesText, leaveHint, prettyUplink, worldErrorText } from './world-model';
 
 export interface BuildingHost {
   readonly client: WorldClient | null;
@@ -85,7 +85,7 @@ export class BuildingCard {
     this.leaveBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('离开世界'), on: { click: () => void this.leave() } });
     this.leaveRow = h('div', { class: 'ui-world__leave' }, h('p', { class: 'ui-set__hint', text: leaveHint() }), h('div', { class: 'ui-world__actions' }, this.leaveBtn));
     this.unverified = h('p', { class: 'ui-world__unverified', role: 'status', hidden: true });
-    this.appealLink = h('a', { class: 'ui-btn', attrs: { href: appealMailto() } });
+    this.appealLink = h('a', { class: 'ui-btn', attrs: { href: appealUrl() } });
     this.appealHint = h('span', { class: 'ui-set__hint' });
     this.appealRow = h('div', { class: 'ui-world__appeal', hidden: true }, this.appealHint, h('div', { class: 'ui-world__actions' }, this.appealLink));
     this.social = new BuildingSocial({ client: host.client, building: () => host.building(), refresh: () => host.refresh() });
@@ -144,7 +144,7 @@ export class BuildingCard {
     if (v.appeal) {
       setText(this.appealLink, v.appeal.text);
       setText(this.appealHint, v.appeal.hint);
-      setAttr(this.appealLink, 'href', appealMailto(this.host.accountId?.()));
+      setAttr(this.appealLink, 'href', appealUrl(this.host.accountId?.()));
     }
     this.social.sync();
   }
@@ -204,7 +204,7 @@ export class BuildingCard {
 }
 
 /**
- * 「查看已发送内容」窗口。位于 OfficeCrew World 窗口内部（一个 <dialog> 套在另一个里）：以
+ * 「查看已发送内容」窗口。位于 Pixel Crew World 窗口内部（一个 <dialog> 套在另一个里）：以
  * 模态打开时会升到 top layer 顶部而不关闭 World 窗口，Esc 或点击外部只关闭它。
  */
 export class SentDialog {

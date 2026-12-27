@@ -25,7 +25,7 @@ export interface ServerConfig {
   toolEnv: NodeJS.ProcessEnv;
   /** 被观察的 Claude Code config 目录（每个账号一个）。 */
   claudeDirs: string[];
-  /** OfficeCrew 保存自身状态的位置（持久化的名字）。 */
+  /** Pixel Crew 保存自身状态的位置（持久化的名字）。 */
   dataDir: string;
   /**
    * 存放 Claude Code statusline 捕获的用量的目录（scripts/statusline-tap.mjs）：
@@ -35,7 +35,7 @@ export interface ServerConfig {
   /** Host/Origin 头额外接受的名称（OFFICECREW_ALLOWED_HOSTS）；localhost 和 IP 始终有效。 */
   allowedHosts: Set<string>;
   /**
-   * 终端（GET /api/agents/:id/terminal）已开启：仅限本地绑定，即 OfficeCrew 只能从本机访问
+   * 终端（GET /api/agents/:id/terminal）已开启：仅限本地绑定，即 Pixel Crew 只能从本机访问
    * （见 terminalOffReason）。它是所有展示或作用于会话的功能的总开关。
    */
   terminal: boolean;
@@ -59,7 +59,7 @@ export interface ServerConfig {
   remote?: RemoteConfig;
   /** 变量不完整时，远程访问为何处于关闭状态。 */
   remoteWarning?: string;
-  /** OfficeCrew World（server/world/）：账号、角色，以及后续阶段里世界中的楼。 */
+  /** Pixel Crew World（server/world/）：账号、角色，以及后续阶段里世界中的楼。 */
   world: WorldConfig;
 }
 
@@ -74,7 +74,7 @@ export interface WorldConfig {
   url?: string;
   /**
    * `--dev` 或 OFFICECREW_WORLD_DEV=1：对 127.0.0.1 和 host.docker.internal 也接受 `http://` 与 `ws://`（本地的世界
-   * 服务器；从 OfficeCrew 容器里看，那台主机就是 host.docker.internal）。
+   * 服务器；从 Pixel Crew 容器里看，那台主机就是 host.docker.internal）。
    */
   dev: boolean;
   /** OFFICECREW_WORLD_URL 被拒绝的原因（启动时写入日志）。 */
@@ -93,7 +93,7 @@ export function findRoot(from: string): string {
     if (existsSync(pkg)) {
       try {
         const name = (JSON.parse(readFileSync(pkg, 'utf8')) as { name?: unknown }).name;
-        if (name === 'officecrew') return dir;
+        if (name === 'pixel-crew' || name === 'officecrew') return dir;
       } catch {
         // package.json 读不出来：继续向上找
       }
@@ -140,7 +140,7 @@ export function isLoopbackBind(value: string | undefined): boolean {
 }
 
 /**
- * 终端处于关闭状态的原因（undefined = 已开启）。transcript 里有整段对话，所以只有在 OfficeCrew 不暴露到
+ * 终端处于关闭状态的原因（undefined = 已开启）。transcript 里有整段对话，所以只有在 Pixel Crew 不暴露到
  * 本机之外时才开启：
  * - Node：OFFICECREW_HOST 必须是 loopback；
  * - Docker：进程在容器内总是监听 0.0.0.0，决定暴露面的是宿主机上发布的端口
@@ -181,7 +181,7 @@ export function messagesOffReason(env: NodeJS.ProcessEnv, host: string, inDocker
 const LOCAL_WORLD_HOSTS: readonly string[] = ['127.0.0.1', 'host.docker.internal'];
 
 /**
- * 从环境变量解析 OfficeCrew World。默认关闭：OFFICECREW_WORLD 必须为 1（true、yes、on）。它开启但
+ * 从环境变量解析 Pixel Crew World。默认关闭：OFFICECREW_WORLD 必须为 1（true、yes、on）。它开启但
  * 没有 OFFICECREW_WORLD_URL 时仍然关闭（没有默认地址）。URL 只在 `https://` 或 `wss://` 时有效（设备
  * token 绝不在没有 TLS 的情况下传输）；`http://` 与 `ws://` 只在开发模式下、且只对 127.0.0.1 或
  * host.docker.internal 有效（世界服务器跑在本机，从外部或从 Docker 内访问）。不允许
@@ -192,7 +192,7 @@ export function parseWorldConfig(env: NodeJS.ProcessEnv, argv: string[]): WorldC
   const dev = argv.includes('--dev') || isTruthy(env.OFFICECREW_WORLD_DEV);
   if (!enabled) return { enabled, dev };
   const raw = env.OFFICECREW_WORLD_URL?.trim();
-  if (!raw) return { enabled: false, dev, warning: tr('未设置 OFFICECREW_WORLD_URL：OfficeCrew World 保持关闭') };
+  if (!raw) return { enabled: false, dev, warning: tr('未设置 OFFICECREW_WORLD_URL：Pixel Crew World 保持关闭') };
   let u: URL;
   try {
     u = new URL(raw);

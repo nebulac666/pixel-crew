@@ -1,11 +1,19 @@
 {
   "name": "officecrew-mensagens",
-  "displayName": "OfficeCrew：通过办公室发消息",
+  "displayName": "Pixel Crew：通过办公室发消息",
   "version": "1.0.0",
-  "description": "把你在 OfficeCrew 中输入的消息（代理面板或终端）送达 Claude Code 会话，就像你亲自在终端里输入的一样。",
-  "author": { "name": "musenli", "url": "https://github.com/musenli-agent" },
-  "homepage": "https://github.com/musenli-agent/officecrew#readme",
-  "repository": "https://github.com/musenli-agent/officecrew",
+  "description": "把你在 Pixel Crew 中输入的消息（代理面板或终端）送达 Claude Code 会话，就像你亲自在终端里输入的一样。",
+  "author": {
+    "name": "nebulac666",
+    "url": "https://github.com/nebulac666"
+  },
+  "homepage": "https://github.com/nebulac666/pixel-crew#readme",
+  "repository": "https://github.com/nebulac666/pixel-crew",
   "license": "Apache-2.0",
-  "keywords": ["officecrew", "escritorio", "mensagens", "prompt"]
+  "keywords": [
+    "officecrew",
+    "escritorio",
+    "mensagens",
+    "prompt"
+  ]
 }

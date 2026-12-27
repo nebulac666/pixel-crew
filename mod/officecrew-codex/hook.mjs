@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OfficeCrew 面向 OpenAI Codex 的 hook（CLI `codex` 和桌面应用，二者写入同一个 CODEX_HOME）：在办公室里
+// Pixel Crew 面向 OpenAI Codex 的 hook（CLI `codex` 和桌面应用，二者写入同一个 CODEX_HOME）：在办公室里
 // 展示 Codex 会话在做什么，并让你通过办公室批准或拒绝审批请求
 //（PermissionRequest）。`npm run codex:install` 会把它加到 <CODEX_HOME>/hooks.json 的每个事件列表“末尾”，
 // 作为一组运行以下命令的 hook：
@@ -17,7 +17,7 @@
 //    账户（CODEX_HOME 的 basename，与服务端的计算方式一致）和 CODEX_HOME 路径；
 // 3. 仅在 PermissionRequest 时：在 POST /api/permissions 登记请求（provider "codex"），并在
 //    GET /api/permissions/:id/wait 等待决定，直到文件中配置的等待时间（默认 25 秒，范围 5 到 120）。批准：输出
-//    allow 决定；拒绝：deny 并附原因。其他任何情况（“在终端回答”、超时、OfficeCrew 未运行
+//    allow 决定；拒绝：deny 并附原因。其他任何情况（“在终端回答”、超时、Pixel Crew 未运行
 //    或没有打开的页面）：不输出任何内容就退出，Codex 按常规审批继续。注意：Codex 只有在 hook 结束后才会在
 //    终端显示审批（在此期间，终端显示 hook 的 statusMessage）。
 //
@@ -38,19 +38,19 @@ export const MIN_WAIT_S = 5;
 export const MAX_WAIT_S = 120;
 /** 配置文件，位于 ~/.officecrew（由安装器写入）。 */
 export const CONFIG_FILE = 'codex-hook.json';
-/** 发给 OfficeCrew 的事件（PermissionRequest 也在其中，它在登记请求之前发出）。 */
+/** 发给 Pixel Crew 的事件（PermissionRequest 也在其中，它在登记请求之前发出）。 */
 export const OBSERVED = new Set(['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStart', 'SubagentStop', 'PermissionRequest']);
-/** 发送一个事件的超时：OfficeCrew 会立即应答（而且 hook 不能拖慢 Codex）。 */
+/** 发送一个事件的超时：Pixel Crew 会立即应答（而且 hook 不能拖慢 Codex）。 */
 const EVENT_TIMEOUT_MS = 1_500;
 /** SessionEnd 在 Codex 中只有 1 秒（而且始终在前台运行）。 */
 const SESSION_END_TIMEOUT_MS = 600;
-/** 登记请求：如果 OfficeCrew 在这段时间内没有应答，说明它未运行（或卡住了）。 */
+/** 登记请求：如果 Pixel Crew 在这段时间内没有应答，说明它未运行（或卡住了）。 */
 const REGISTER_TIMEOUT_MS = 2_000;
 /** 每次 long-poll 的最长等待（服务端返回 "pending" 后，hook 再问一次）。 */
 const POLL_S = 25;
 const STDIN_TIMEOUT_MS = 5_000;
 const MAX_STDIN = 8 * 1024 * 1024;
-/** 发给 OfficeCrew 的事件和参数文本（服务端只显示预览）。 */
+/** 发给 Pixel Crew 的事件和参数文本（服务端只显示预览）。 */
 const MAX_STRING = 8_000;
 /** 请求体（超过 256 KB 服务端会拒绝）。 */
 const MAX_BODY = 200_000;
@@ -134,7 +134,7 @@ export function eventBody(input, account, codexHome) {
   return body;
 }
 
-/** POST /api/permissions 的请求体：只包含 OfficeCrew 用到的内容（不带 transcript_path）。 */
+/** POST /api/permissions 的请求体：只包含 Pixel Crew 用到的内容（不带 transcript_path）。 */
 export function permissionBody(input, account, codexHome, timeoutMs) {
   const body = { provider: 'codex', account, codexHome, session_id: input.session_id, tool_name: input.tool_name, tool_input: {}, timeout_ms: timeoutMs };
   for (const k of ['agent_id', 'agent_type', 'cwd', 'turn_id']) if (typeof input[k] === 'string') body[k] = input[k];
@@ -142,13 +142,13 @@ export function permissionBody(input, account, codexHome, timeoutMs) {
   return body;
 }
 
-/** 针对 OfficeCrew 的决定生成 hook 输出（undefined = 不做决定就退出）。只有 allow 和 deny（+ message）。 */
+/** 针对 Pixel Crew 的决定生成 hook 输出（undefined = 不做决定就退出）。只有 allow 和 deny（+ message）。 */
 export function decisionOutput(result) {
   if (!result || result.status !== 'decided') return undefined;
   if (result.behavior === 'allow') return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'allow' } } };
   if (result.behavior === 'deny') {
     const reason = typeof result.message === 'string' && result.message.trim() ? result.message.trim().slice(0, 1_000) : '';
-    const message = reason ? `Recusado pelo usuário no OfficeCrew: ${reason}` : 'Recusado pelo usuário no OfficeCrew.';
+    const message = reason ? `Recusado pelo usuário no Pixel Crew: ${reason}` : 'Recusado pelo usuário no Pixel Crew.';
     return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message } } };
   }
   return undefined;
@@ -173,7 +173,7 @@ function readStdin() {
   });
 }
 
-/** 请求本地 OfficeCrew；null = 未运行、超时或应答无法解析。 */
+/** 请求本地 Pixel Crew；null = 未运行、超时或应答无法解析。 */
 async function call(base, method, path, body, timeoutMs) {
   try {
     const res = await fetch(`${base}${path}`, {
@@ -217,16 +217,16 @@ export async function run(env = process.env, stdinText) {
     const account = accountOf(codexHome);
     const base = `http://127.0.0.1:${cfg.port}`;
     const sent = await call(base, 'POST', '/api/codex/events', eventBody(input, account, codexHome), event === 'SessionEnd' ? SESSION_END_TIMEOUT_MS : EVENT_TIMEOUT_MS);
-    debug(`${event}: ${sent ? `${sent.status} ${JSON.stringify(sent.json ?? null)}` : 'OfficeCrew fora do ar'}`);
+    debug(`${event}: ${sent ? `${sent.status} ${JSON.stringify(sent.json ?? null)}` : 'Pixel Crew fora do ar'}`);
     if (event !== 'PermissionRequest' || typeof input.tool_name !== 'string' || !input.tool_name) return undefined;
-    // 连事件都得不到应答：OfficeCrew 未运行（或卡住）；审批继续在终端进行。
+    // 连事件都得不到应答：Pixel Crew 未运行（或卡住）；审批继续在终端进行。
     if (!sent) return undefined;
 
     // 等待时间从 hook 开始时算起（Codex 只在 hook 结束时才在终端显示审批）。
     const deadline = startedAt + cfg.waitMs;
     const reg = await call(base, 'POST', '/api/permissions', permissionBody(input, account, codexHome, Math.max(0, deadline - Date.now())), REGISTER_TIMEOUT_MS);
     if (!reg || reg.status !== 201 || typeof reg.json?.id !== 'string') {
-      debug(`sem desvio (${reg ? `${reg.status} ${JSON.stringify(reg.json ?? null)}` : 'OfficeCrew fora do ar'})`);
+      debug(`sem desvio (${reg ? `${reg.status} ${JSON.stringify(reg.json ?? null)}` : 'Pixel Crew fora do ar'})`);
       return undefined;
     }
     const id = encodeURIComponent(reg.json.id);

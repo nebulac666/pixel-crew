@@ -1,4 +1,4 @@
-// OfficeCrew World 窗口：一个模态 <dialog>（top layer、背景变暗、焦点锁定、Esc 关闭），可由顶栏的
+// Pixel Crew World 窗口：一个模态 <dialog>（top layer、背景变暗、焦点锁定、Esc 关闭），可由顶栏的
 // 专属按钮（城市图标，仅在配置了世界服务器时出现）打开，也可由版本号旁的「在世界里」/「已暂停」chip、
 // 引导弹窗（「创建账号」「创建角色」）以及「离开期间发生了什么」提示打开。内容是
 // WorldSettingsGroup（settings-world.ts）：账号、等候名单、角色、「你的大楼」、设备、账号与数据、
@@ -41,7 +41,7 @@ export class WorldDialog implements UiComponent, WorldThemeLink {
     this.group = new WorldSettingsGroup(ctx, src);
     const badge = h('span', { class: 'ui-world-dialog__badge', attrs: { 'aria-hidden': 'true' } });
     badge.innerHTML = WORLD_BUILDING_ICON;
-    this.title = h('h2', { class: 'ui-world-dialog__title', text: tr('OfficeCrew World'), tabIndex: -1, attrs: { id: TITLE_ID } });
+    this.title = h('h2', { class: 'ui-world-dialog__title', text: tr('Pixel Crew World'), tabIndex: -1, attrs: { id: TITLE_ID } });
     const close = iconButton(ICONS.close, tr('关闭（Esc）'), () => this.close(), 'ui-icon-btn--sm');
     this.body = h('div', { class: 'ui-world-dialog__body' }, this.group.el);
     this.el = h(

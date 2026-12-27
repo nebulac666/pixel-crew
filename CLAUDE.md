@@ -1,6 +1,6 @@
-# OfficeCrew — 面向 AI agent / for AI agents
+# Pixel Crew — 面向 AI agent / for AI agents
 
-OfficeCrew 是一个科技风格的虚拟办公室，实时展示 Claude Code 和 Codex 的 agent 正在做什么：无运行时依赖的 Node
+Pixel Crew 是一个科技风格的虚拟办公室，实时展示 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek 的 agent 正在做什么：无运行时依赖的 Node
 服务器（`server/`）、浏览器页面（`client/`）和公共代码（`shared/`）。所有可见文本都通过 `tr('中文原文')` 输出，
 译文在 `shared/locales/`（`npm run i18n:check`），所有可见改动都会写入 `CHANGELOG.md` 的「未发布」一节。其余内容见
 `CONTRIBUTING.md`。

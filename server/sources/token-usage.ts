@@ -22,7 +22,7 @@ import { contentText, isSystemNotice } from './workbuddy/transcript';
 const POLL_MS = 5 * 60_000;
 const DAY_MS = 86_400_000;
 /** 相邻真实活动间隔超过这个时长视为空闲，不计入工作时长（覆盖长命令但不算跨会话发呆）。 */
-const WORK_GAP_MS = 30 * 60_000;
+export const WORK_GAP_MS = 30 * 60_000;
 
 export interface TokenTotals {
   day: number;
@@ -103,10 +103,12 @@ export interface UsageScan {
   subBySession: Map<string, Map<string, number>>;
   /** 子智能体的工作时长（毫秒）：父 sessionId -> 本地自然日 -> ms。 */
   subWorkBySession: Map<string, Map<string, number>>;
+  /** 会话文件里出现的真实模型名（桌面四家来源用于详情「模型」）。 */
+  modelBySession: Map<string, string>;
 }
 
 /** 把 [from, to] 的工作时长按本地自然日边界拆开归桶。 */
-function splitDayMs(from: number, to: number, add: (day: string, ms: number) => void): void {
+export function splitDayMs(from: number, to: number, add: (day: string, ms: number) => void): void {
   let cur = from;
   for (let i = 0; i < 400 && cur < to; i++) {
     const d = new Date(cur);
@@ -248,6 +250,8 @@ export async function scanUsage(root: string, format: UsageFormat, now = Date.no
     perDay.set(day, (perDay.get(day) ?? 0) + tokens);
   };
   const add = (sid: string | undefined, cwd: string | undefined, ts: number, tokens: number, sub = false) => {
+    // 与 scanDesktopUsage 一致：没有真实 token 的行不建 0 值用量桶，避免污染历史总量与看板。
+    if (!tokens) return;
     const k = dayKey(ts);
     days.set(k, (days.get(k) ?? 0) + tokens);
     if (sid) {
@@ -396,7 +400,7 @@ export async function scanUsage(root: string, format: UsageFormat, now = Date.no
   }
   const scan: UsageScan = {
     at: now, files, days, bySession, byCwd, statsBySession, workBySession, workByCwd,
-    subBySession, subWorkBySession,
+    subBySession, subWorkBySession, modelBySession: new Map(),
   };
   scanCache.set(key, scan);
   if (scanCache.size > 64) scanCache.delete(scanCache.keys().next().value!);

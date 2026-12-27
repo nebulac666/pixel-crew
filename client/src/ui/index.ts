@@ -1,6 +1,6 @@
 // Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 // Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
-// OfficeCrew 界面（办公区 canvas 之上的 DOM 面板）。
+// Pixel Crew 界面（办公区 canvas 之上的 DOM 面板）。
 // 接收 OfficeStore（数据）和 WorldApi（canvas）并组装：带按账号用量的顶栏、
 // 侧边栏、详情抽屉、feed、提示、设置、帮助以及加载/空状态。
 // 增量 DOM：snapshot（最高约 5 次/秒）只把界面标记为「脏」；每帧统一协调一次。
@@ -243,7 +243,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const toasts = new Toasts(ctx);
   ctx.toast = (text) => toasts.push({ id: `ui-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, level: 'info', text, at: Date.now() });
   const updateToaster = new UpdateToaster(ctx, (n) => toasts.push(n));
-  // OfficeCrew World（开发中）：专属窗口（顶栏按钮）和发布弹窗，仅在
+  // Pixel Crew World（开发中）：专属窗口（顶栏按钮）和发布弹窗，仅在
   // 启用 meta.world 时存在。设置只从它那里获得「外观」中的主题提示。
   const hw = worldSource(store);
   worldDialog = new WorldDialog(ctx, hw, topbar.worldBtn);

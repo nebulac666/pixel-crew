@@ -47,7 +47,7 @@ export const INPUT_PREVIEW_LINES = 10;
 /** 过长的用户 prompt（粘贴的文本）：折叠。 */
 export const PROMPT_PREVIEW_LINES = 24;
 
-export const TERMINAL_UNAVAILABLE_HINT = tr('仅在 OfficeCrew 允许本地访问时可使用终端（监听 127.0.0.1）');
+export const TERMINAL_UNAVAILABLE_HINT = tr('仅在 Pixel Crew 允许本地访问时可使用终端（监听 127.0.0.1）');
 const OPEN_ERROR = tr('无法打开终端。此功能仅限本地访问，且智能体会话仍需保持打开。');
 const SESSION_OPEN_ERROR = tr('无法打开会话。历史记录仅限本地访问，且会话记录仍需保存在磁盘上。');
 /** 最后一次按键之后等待多久再搜索（搜索会遍历屏幕上的整个对话）。 */
@@ -373,12 +373,12 @@ export function terminalFooter(agent: AgentInfo | undefined, agents: readonly Ag
     case 'waiting': {
       const text = agent.waitingFor ? tr('等待你处理：{0}', [agent.waitingFor]) : tr('等待你处理');
       if (agent.permission) return { kind: 'waiting', text, since: agent.statusSince };
-      // 请求不在 OfficeCrew 中（hook 已交回会话、会话未加载插件，或请求到达时没有打开的页面）：
+      // 请求不在 Pixel Crew 中（hook 已交回会话、会话未加载插件，或请求到达时没有打开的页面）：
       // 按钮不出现，因而说明在哪里回答。
       const hint =
         agent.provider === 'codex'
-          ? tr('{0} · 请在 Codex 中回答：此请求未送达 OfficeCrew 或已超时', [text])
-          : tr('{0} · 请在 Claude Code 中回答：此请求未送达 OfficeCrew 或已超时', [text]);
+          ? tr('{0} · 请在 Codex 中回答：此请求未送达 Pixel Crew 或已超时', [text])
+          : tr('{0} · 请在 Claude Code 中回答：此请求未送达 Pixel Crew 或已超时', [text]);
       return { kind: 'waiting', text: hint, since: agent.statusSince };
     }
     default:

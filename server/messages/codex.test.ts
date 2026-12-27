@@ -163,7 +163,7 @@ describe('MessageRegistry: Codex no modo Node (o servidor roda o codex queue)', 
     expect(registry.get(id)!.status).toBe('sent');
     expect(await settle(registry, id)).toMatchObject({ status: 'delivered' });
     expect(fakeCodexCalls(log)).toEqual([{ args: ['queue', `--thread=${THREAD}`, '--message=roda os testes'], codexHome }]);
-    expect(snapAgent(office, MAIN)!.recent.some((a) => a.text === 'Mensagem pelo OfficeCrew' && a.detail === 'roda os testes')).toBe(true);
+    expect(snapAgent(office, MAIN)!.recent.some((a) => a.text === 'Mensagem pelo Pixel Crew' && a.detail === 'roda os testes')).toBe(true);
     // 插件的收件箱绝不投递 Codex 的消息（也不认识 Codex 代理）。
     expect(registry.inbox({ session: THREAD, account: '.codex' })).toEqual([]);
   });

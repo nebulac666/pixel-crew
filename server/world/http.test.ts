@@ -1,4 +1,4 @@
-// OfficeCrew World 的本地路由（/api/world/*），配合假的世界服务器（server/test/fake-world.ts）：开关、
+// Pixel Crew World 的本地路由（/api/world/*），配合假的世界服务器（server/test/fake-world.ts）：开关、
 // 校验以及完整的端到端流程（注册 → 验证 → 等候名单 → 登录 →
 // 角色 → 退出），并确证设备 token 绝不会出现在 world.json 之外。
 import http from 'node:http';
@@ -58,7 +58,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-/** OfficeCrew 的本地端口（guard + API），世界部分与 server/index.ts 一致。 */
+/** Pixel Crew 的本地端口（guard + API），世界部分与 server/index.ts 一致。 */
 async function start(opts: { world?: 'off' | 'no-url' | 'on'; terminal?: boolean; meTtlMs?: number; uplink?: boolean } = {}): Promise<Harness> {
   const mode = opts.world ?? 'on';
   const tmp = tempDir();
@@ -230,7 +230,7 @@ describe('OFFICECREW_WORLD e OFFICECREW_WORLD_URL', () => {
     expect(p('ws://127.0.0.1:4848', { OFFICECREW_WORLD_DEV: '1' }).url).toBe('http://127.0.0.1:4848');
     expect(p('http://localhost:4848', {}, ['--dev']).url).toBeUndefined();
     expect(p('http://10.0.0.5:4848', {}, ['--dev']).url).toBeUndefined();
-    // 从 OfficeCrew 容器内部看到的宿主机世界服务器（docker-compose.yml：extra_hosts）。
+    // 从 Pixel Crew 容器内部看到的宿主机世界服务器（docker-compose.yml：extra_hosts）。
     expect(p('http://host.docker.internal:4848', { OFFICECREW_WORLD_DEV: '1' }).url).toBe('http://host.docker.internal:4848');
     expect(p('ws://host.docker.internal:4848', {}, ['--dev']).url).toBe('http://host.docker.internal:4848');
     expect(p('http://host.docker.internal:4848').url).toBeUndefined();
@@ -253,7 +253,7 @@ describe('OFFICECREW_WORLD e OFFICECREW_WORLD_URL', () => {
 });
 
 describe('docker-compose.yml', () => {
-  it('repassa ao container toda variável do OfficeCrew World que o servidor lê', () => {
+  it('repassa ao container toda variável do Pixel Crew World que o servidor lê', () => {
     const compose = readFileSync(join(import.meta.dirname, '..', '..', 'docker-compose.yml'), 'utf8');
     const config = readFileSync(join(import.meta.dirname, '..', 'config.ts'), 'utf8');
     const read = [...new Set([...config.matchAll(/env\.(OFFICECREW_WORLD[A-Z_]*)/g)].map((m) => m[1]))].sort();
@@ -545,7 +545,7 @@ describe('de ponta a ponta com o servidor do mundo de mentira', () => {
     expect([...s.world!.devices.keys()][0]).toBe(s.store.get()?.token);
   });
 
-  it('reinício do OfficeCrew: a sessão volta do world.json', async () => {
+  it('reinício do Pixel Crew: a sessão volta do world.json', async () => {
     const s = await start();
     await call(s.base, 'POST', '/api/world/register', REGISTER);
     await call(s.base, 'POST', '/api/world/verify', { email: EMAIL, code: FAKE_CODE });

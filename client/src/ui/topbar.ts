@@ -38,7 +38,7 @@ export class TopBar implements UiComponent {
   private pill: HTMLElement;
   private pillText: HTMLElement;
   private demoBadge: HTMLElement;
-  /** 品牌下方的行（连接、版本、徽标）：OfficeCrew World 的 chip 放在这里（ui/index.ts）。 */
+  /** 品牌下方的行（连接、版本、徽标）：Pixel Crew World 的 chip 放在这里（ui/index.ts）。 */
   private status: HTMLElement;
   private counters = new Map<keyof Counters, CounterRefs>();
   private shellsBtn: HTMLButtonElement;
@@ -51,7 +51,7 @@ export class TopBar implements UiComponent {
   private feedBtn: HTMLButtonElement;
   private timelapseBtn: HTMLButtonElement;
   readonly settingsBtn: HTMLButtonElement;
-  /** 打开 OfficeCrew World 窗口（在设置旁边）；由窗口自己决定何时出现。 */
+  /** 打开 Pixel Crew World 窗口（在设置旁边）；由窗口自己决定何时出现。 */
   readonly worldBtn: HTMLButtonElement;
   private readonly spawnBtn: HTMLButtonElement;
   private readonly spawnPanel: SpawnPanel;
@@ -60,7 +60,7 @@ export class TopBar implements UiComponent {
   private readonly waitingList: HTMLElement;
   private readonly waitingEmpty: HTMLElement;
   private waitingKey = '';
-  /** 面板按钮组（feed、OfficeCrew World、设置、帮助）；历史按钮也放在这里（ui/index.ts）。 */
+  /** 面板按钮组（feed、Pixel Crew World、设置、帮助）；历史按钮也放在这里（ui/index.ts）。 */
   readonly panelGroup: HTMLElement;
 
   constructor(private ctx: UiContext) {
@@ -133,8 +133,8 @@ export class TopBar implements UiComponent {
     this.sidebarBtn = iconButton(ICONS.sidebar, tr('侧栏（[）'), () => ctx.togglePanel('sidebar'), 'ui-btn-sidebar');
     this.feedBtn = iconButton(ICONS.feed, tr('活动动态：智能体刚刚做了什么（]）'), () => ctx.togglePanel('feed'), 'ui-btn-feed');
     this.timelapseBtn = iconButton(TIMELAPSE_ICONS.timelapse, tr('回放：重播这一天（L）'), () => ctx.toggleTimelapse(), 'ui-btn-timelapse');
-    // OfficeCrew World：一直隐藏，直到它的窗口（ui/world/world-dialog.ts）说明已配置世界服务器。
-    this.worldBtn = iconButton(ICONS.city, tr('OfficeCrew World'), () => ctx.toggleWorld(), 'ui-btn-world');
+    // Pixel Crew World：一直隐藏，直到它的窗口（ui/world/world-dialog.ts）说明已配置世界服务器。
+    this.worldBtn = iconButton(ICONS.city, tr('Pixel Crew World'), () => ctx.toggleWorld(), 'ui-btn-world');
     this.worldBtn.setAttribute('aria-haspopup', 'dialog');
     this.worldBtn.hidden = true;
     this.settingsBtn = iconButton(ICONS.settings, tr('设置'), () => ctx.toggleSettings());
@@ -205,7 +205,7 @@ export class TopBar implements UiComponent {
     for (const btn of this.el.querySelectorAll<HTMLElement>('.ui-topbar__right .ui-icon-btn')) enableHoverHint(btn);
   }
 
-  /** 在品牌状态行版本号之后追加一个徽标（例如 OfficeCrew World 的 chip）。 */
+  /** 在品牌状态行版本号之后追加一个徽标（例如 Pixel Crew World 的 chip）。 */
   addStatus(el: HTMLElement): void {
     this.status.append(el);
   }
@@ -239,7 +239,7 @@ export class TopBar implements UiComponent {
         ? tr('浏览器中的模拟数据（?mock=1）')
         : conn === 'open'
           ? tr('正在实时接收服务器事件')
-          : tr('未连接到 OfficeCrew 服务器'),
+          : tr('未连接到 Pixel Crew 服务器'),
     );
     setHidden(this.demoBadge, !(conn === 'open' && snap?.meta.demo));
 

@@ -1,10 +1,10 @@
-// OfficeCrew World 发布弹窗，是真正的模态（top layer 中的 <dialog>，带背景变暗、焦点锁定
-// 和 Esc 关闭），显示在办公区之上，当 OfficeCrew World 窗口打开时显示在其上方：
-// - 「新功能：OfficeCrew World」，面向还没有账号的用户。「以后再说」关闭后 3 天再出现，最
+// Pixel Crew World 发布弹窗，是真正的模态（top layer 中的 <dialog>，带背景变暗、焦点锁定
+// 和 Esc 关闭），显示在办公区之上，当 Pixel Crew World 窗口打开时显示在其上方：
+// - 「新功能：Pixel Crew World」，面向还没有账号的用户。「以后再说」关闭后 3 天再出现，最
 //   多 3 次；「不再显示」彻底关闭；账号创建后永不再现。当设置或 World 窗口打开时会等待。
 // - 「你在等候名单中」，紧接注册之后（或打开页面时已在等待），每个浏览器一次。
 // - 「访问已放行！」，账号在页面打开时被放行（或打开时已放行但还没有角色），每个
-//   浏览器一次；「创建角色」会在角色界面打开 OfficeCrew World 窗口。
+//   浏览器一次；「创建角色」会在角色界面打开 Pixel Crew World 窗口。
 // 由 nextWorldPopup（world-model.ts，纯逻辑并有测试）决定；弹窗出现时把记忆写入 localStorage
 //（没有存储时只对当前页面有效）。仅在配置了 World 服务器且页面由本机
 // 打开时生效：绝不通过手机端口、在 timelapse 中或演示模式下出现。
@@ -50,7 +50,7 @@ export const WORLD_BUILDING_ICON = pixelIcon(
 );
 
 export interface WorldPopupHooks {
-  /** 在指定界面打开 OfficeCrew World 窗口（注册或角色）。 */
+  /** 在指定界面打开 Pixel Crew World 窗口（注册或角色）。 */
   openWorld(screen: 'register' | 'character'): void;
   /** 设置或 World 窗口已打开：发布弹窗会等待（另外两个在其上方）。 */
   panelOpen(): boolean;
@@ -137,7 +137,7 @@ export class WorldPopups implements UiComponent {
         title: tr('你已加入候补名单'),
         body: [
           para(tr('访问资格将分批开放，轮到你时我们会通过邮件通知。')),
-          hint(tr('期间 OfficeCrew 正常工作，不会发送办公室数据。')),
+          hint(tr('期间 Pixel Crew 正常工作，不会发送办公室数据。')),
         ],
         actions: [ok],
         primary: ok,
@@ -154,7 +154,7 @@ export class WorldPopups implements UiComponent {
     }
     const create = h('button', { class: 'ui-btn ui-btn--primary ui-world-popup__cta', type: 'button', text: tr('创建账号'), attrs: { autofocus: true }, on: { click: () => this.go('register') } });
     return {
-      title: tr('新功能：OfficeCrew World'),
+      title: tr('新功能：Pixel Crew World'),
       body: [
         h('p', { class: 'ui-world-popup__lead', text: tr('你的办公室现在可以成为线上城市中的建筑，在智能体工作时亮起灯光。') }),
         h(

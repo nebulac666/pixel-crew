@@ -19,7 +19,7 @@ function script(pid: number, fileTime: string): string {
 $ErrorActionPreference = 'Stop'
 Add-Type @"
 using System; using System.Runtime.InteropServices;
-public static class OfficeCrewConsole {
+public static class Pixel CrewConsole {
   [DllImport("kernel32.dll")] public static extern bool FreeConsole();
   [DllImport("kernel32.dll")] public static extern bool AttachConsole(uint pid);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
@@ -31,26 +31,26 @@ public static class OfficeCrewConsole {
 "@
 $target = Get-Process -Id ${pid} -ErrorAction SilentlyContinue
 if (-not $target -or $target.StartTime.ToFileTimeUtc() -ne ${fileTime}) { exit 4 }
-[OfficeCrewConsole]::FreeConsole() | Out-Null
-$attached = [OfficeCrewConsole]::AttachConsole(${pid})
+[Pixel CrewConsole]::FreeConsole() | Out-Null
+$attached = [Pixel CrewConsole]::AttachConsole(${pid})
 Stop-Process -Id ${pid} -Force
 if (-not $attached) { exit 3 }
 for ($i = 0; $i -lt 30 -and (Get-Process -Id ${pid} -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 100 }
 Start-Sleep -Milliseconds 150
-$out = [OfficeCrewConsole]::CreateFileW('CONOUT$', ([uint32]3221225472), 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+$out = [Pixel CrewConsole]::CreateFileW('CONOUT$', ([uint32]3221225472), 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
 $m = 0
-if ([OfficeCrewConsole]::GetConsoleMode($out, [ref]$m)) { [OfficeCrewConsole]::SetConsoleMode($out, $m -bor 4) | Out-Null }
+if ([Pixel CrewConsole]::GetConsoleMode($out, [ref]$m)) { [Pixel CrewConsole]::SetConsoleMode($out, $m -bor 4) | Out-Null }
 $s = ${reset}
 $w = 0
-[OfficeCrewConsole]::WriteConsoleW($out, $s, $s.Length, [ref]$w, [IntPtr]::Zero) | Out-Null
-[OfficeCrewConsole]::CloseHandle($out) | Out-Null
-$in = [OfficeCrewConsole]::CreateFileW('CONIN$', ([uint32]3221225472), 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
-if ([OfficeCrewConsole]::GetConsoleMode($in, [ref]$m)) {
+[Pixel CrewConsole]::WriteConsoleW($out, $s, $s.Length, [ref]$w, [IntPtr]::Zero) | Out-Null
+[Pixel CrewConsole]::CloseHandle($out) | Out-Null
+$in = [Pixel CrewConsole]::CreateFileW('CONIN$', ([uint32]3221225472), 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+if ([Pixel CrewConsole]::GetConsoleMode($in, [ref]$m)) {
   # 关闭 VT 输入（0x200），并启用处理、行输入和回显：shell 恢复接收普通按键。
-  [OfficeCrewConsole]::SetConsoleMode($in, (($m -band (-bnot 0x200)) -bor 0x7)) | Out-Null
+  [Pixel CrewConsole]::SetConsoleMode($in, (($m -band (-bnot 0x200)) -bor 0x7)) | Out-Null
 }
-[OfficeCrewConsole]::CloseHandle($in) | Out-Null
-[OfficeCrewConsole]::FreeConsole() | Out-Null
+[Pixel CrewConsole]::CloseHandle($in) | Out-Null
+[Pixel CrewConsole]::FreeConsole() | Out-Null
 `;
 }
 

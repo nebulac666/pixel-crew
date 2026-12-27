@@ -3,8 +3,8 @@ import { PART_KEYS } from '../../../../shared/appearance';
 import { TRAIT_IDS } from '../../../../shared/world/traits';
 import { FAKE_UPLINK, WORLD_UI_ERROR_CODES, type WorldBuildingStatus, type WorldBuildingStop, type WorldMeta } from '../../net/world';
 import {
-  APPEAL_EMAIL,
-  appealMailto,
+  APPEAL_URL,
+  appealUrl,
   EXPORT_FILENAME,
   notifyInactivityOn,
   unverifiedHint,
@@ -401,9 +401,9 @@ describe('cartão "Seu prédio"', () => {
     expect(buildingState({ ...live, left: true }, false)).toBe('no_player');
   });
 
-  it('parado pelo servidor do mundo: cada motivo com o seu texto; "Atualize o OfficeCrew" e "Conectado em outro computador"', () => {
+  it('parado pelo servidor do mundo: cada motivo com o seu texto; "Atualize o Pixel Crew" e "Conectado em outro computador"', () => {
     const stopped = (reason: WorldBuildingStop) => buildingView({ ...live, connected: false, stopped: reason }, true, NOW);
-    expect(stopped('update')).toMatchObject({ state: 'stopped', label: 'Atualize o OfficeCrew', toggle: null, leave: true, rejected: null });
+    expect(stopped('update')).toMatchObject({ state: 'stopped', label: 'Atualize o Pixel Crew', toggle: null, leave: true, rejected: null });
     expect(stopped('other-device')).toMatchObject({ label: 'Conectado em outro computador', toggle: { action: 'resume', text: 'Trazer para este computador' }, leave: true });
     expect(stopped('suspended').toggle).toMatchObject({ action: 'resume', text: 'Tentar de novo' });
     expect(stopped('banned')).toMatchObject({ label: 'Conta banida', toggle: null, leave: false });
@@ -539,29 +539,29 @@ describe('conta e dados (Fase 6)', () => {
     expect(screensFor('logged_out')).not.toContain('account');
   });
 
-  it('recurso por e-mail: mailto com o assunto fixo e o id da conta quando se sabe (só um id limpo)', () => {
-    expect(APPEAL_EMAIL).toBe('privacidade@officecrew.com');
-    expect(appealMailto()).toBe('mailto:privacidade@officecrew.com?subject=Recurso%20OfficeCrew%20World');
-    expect(appealMailto('acc_1')).toBe('mailto:privacidade@officecrew.com?subject=Recurso%20OfficeCrew%20World%20acc_1');
-    expect(appealMailto('x&cc=a@b.co')).toBe(appealMailto());
+  it('recurso no GitHub: issue no repositório com o título fixo e o id da conta quando se sabe (só um id limpo)', () => {
+    expect(APPEAL_URL).toBe('https://github.com/nebulac666/pixel-crew/issues');
+    expect(appealUrl()).toBe(`${APPEAL_URL}/new?title=Pixel%20Crew%20World%20appeal`);
+    expect(appealUrl('acc_1')).toBe(`${APPEAL_URL}/new?title=Pixel%20Crew%20World%20appeal%20acc_1`);
+    expect(appealUrl('x&cc=a@b.co')).toBe(appealUrl());
   });
 
-  it('conta suspensa ou banida: "Recorrer por e-mail"; as outras paradas, não', () => {
+  it('conta suspensa ou banida: "Recorrer no GitHub"; as outras paradas, não', () => {
     const stopped = (reason: WorldBuildingStop) => buildingView({ ...live, connected: false, stopped: reason }, true, NOW);
-    for (const r of ['banned', 'suspended'] as const) expect(stopped(r).appeal).toMatchObject({ text: 'Recorrer por e-mail', hint: expect.stringContaining(APPEAL_EMAIL) });
+    for (const r of ['banned', 'suspended'] as const) expect(stopped(r).appeal).toMatchObject({ text: 'Recorrer no GitHub', hint: expect.stringContaining(APPEAL_URL) });
     for (const r of ['update', 'other-device', 'waiting', 'no_player', 'unauthorized', 'deleted'] as const) expect(stopped(r).appeal, r).toBeNull();
     expect(stopped('deleted')).toMatchObject({ label: 'Conta excluída', toggle: null, leave: false });
     expect(buildingView(live, true, NOW)).toMatchObject({ appeal: null, unverified: null });
   });
 
-  it('não verificado: o selo com "Contestar por e-mail" enquanto o prédio está no mundo; o rótulo da cidade', () => {
+  it('não verificado: o selo com "Contestar no GitHub" enquanto o prédio está no mundo; o rótulo da cidade', () => {
     const v = buildingView({ ...live, unverified: true }, true, NOW);
     expect(v.unverified).toMatch(/não verificado/);
-    expect(v.appeal).toMatchObject({ text: 'Contestar por e-mail' });
-    expect(buildingView({ ...live, unverified: true, paused: true }, true, NOW).appeal?.text).toBe('Contestar por e-mail');
+    expect(v.appeal).toMatchObject({ text: 'Contestar no GitHub' });
+    expect(buildingView({ ...live, unverified: true, paused: true }, true, NOW).appeal?.text).toBe('Contestar no GitHub');
     expect(buildingView({ ...live, unverified: true, left: true }, true, NOW)).toMatchObject({ unverified: null, appeal: null });
     // 暂停优先于徽标：申诉针对的是暂停。
-    expect(buildingView({ ...live, connected: false, unverified: true, stopped: 'suspended' }, true, NOW)).toMatchObject({ unverified: null, appeal: { text: 'Recorrer por e-mail' } });
+    expect(buildingView({ ...live, connected: false, unverified: true, stopped: 'suspended' }, true, NOW)).toMatchObject({ unverified: null, appeal: { text: 'Recorrer no GitHub' } });
     expect(unverifiedLabel()).toBe('Não verificado');
     expect(unverifiedHint()).toMatch(/revisão/);
   });

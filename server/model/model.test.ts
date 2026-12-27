@@ -691,7 +691,7 @@ describe('Office: personagem do projeto', () => {
     expect(names.get('s2')).toBeUndefined();
   });
 
-  describe('reinício do OfficeCrew (names.json em arquivo)', () => {
+  describe('reinício do Pixel Crew (names.json em arquivo)', () => {
     /** 写入 names.json，并新建一个 NameStore 和一个 Office 读取同一个文件。 */
     const restart = (before: NameStore, file: string) => {
       before.flush();

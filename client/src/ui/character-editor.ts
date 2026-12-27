@@ -1,5 +1,5 @@
 // agent 抽屉中的角色编辑器：名字、「随机」以及各部件（皮肤、头发、衣服……）带全身预览
-//（appearance-fields.ts，与 OfficeCrew World 的角色共用）。「保存」把项目（房间）的角色写入
+//（appearance-fields.ts，与 Pixel Crew World 的角色共用）。「保存」把项目（房间）的角色写入
 // 服务器；纯逻辑规则（何时出现、标签、`parts` 里放什么）在 character-model.ts。
 import { NAME_MAX } from '../../../shared/appearance';
 import type { AgentInfo } from '../../../shared/types';

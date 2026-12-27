@@ -15,6 +15,7 @@
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { dayKey } from '../token-usage';
 
 export interface CreditsSpent {
   /** 当天（本地自然日）积分消耗。 */
@@ -30,11 +31,8 @@ const DAY_MS = 86_400_000;
 const MIN_TIME_MS = 1_577_836_800_000;
 const REQUEST_ID = /^[0-9a-fA-F]{32}$/;
 
-/** 与 server/sources/token-usage.ts 的 dayKey 保持一致（本地自然日）。 */
-export function dayKey(ts: number): string {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/** 与 token 统计共用同一个本地自然日分桶函数（保留导出供调用方使用）。 */
+export { dayKey };
 
 function shiftDay(key: string, delta: number): string {
   const [y, m, d] = key.split('-').map(Number);

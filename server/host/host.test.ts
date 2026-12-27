@@ -19,7 +19,7 @@ describe('host', () => {
     expect(host.probePty).toBe(true);
     expect(host.mdnsCommand('myclaude', '192.168.1.10', 443)).toEqual({
       cmd: 'dns-sd',
-      args: ['-P', 'OfficeCrew (myclaude)', '_https._tcp', 'local', '443', 'myclaude.local', '192.168.1.10'],
+      args: ['-P', 'Pixel Crew (myclaude)', '_https._tcp', 'local', '443', 'myclaude.local', '192.168.1.10'],
     });
   });
 

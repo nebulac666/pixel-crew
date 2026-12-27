@@ -123,7 +123,7 @@ interface Waiter {
 /** AskUserQuestion 某个问题的原始格式：用于校验按位置返回的回答。 */
 interface AskFormat {
   multiSelect: boolean;
-  /** 原始问题有多少个选项（包括 OfficeCrew 不显示的那些）。 */
+  /** 原始问题有多少个选项（包括 Pixel Crew 不显示的那些）。 */
   options: number;
 }
 
@@ -225,7 +225,7 @@ function ruleText(raw: unknown): string | undefined {
 }
 
 /**
- * OfficeCrew 提供的"始终允许"建议：只接受 `behavior: "allow"` 且指向已知目标的 `addRules`。
+ * Pixel Crew 提供的"始终允许"建议：只接受 `behavior: "allow"` 且指向已知目标的 `addRules`。
  * 页面按位置选择，hook 应用它从 Claude Code 收到的原始建议
  * （服务器绝不自行编造规则）。
  */
@@ -524,8 +524,8 @@ export class PermissionRegistry {
     const now = this.now();
     const act: Activity =
       d.behavior === 'allow'
-        ? { id: `${p.agentId}#perm-ok:${id}`, at: now, kind: 'other', icon: '✅', text: d.suggestion !== undefined ? tr('已在 OfficeCrew 中批准（始终允许）') : tr('已在 OfficeCrew 中批准'), detail: p.info.title, tool: 'PermissionRequest' }
-        : { id: `${p.agentId}#perm-no:${id}`, at: now, kind: 'wait', icon: '🚫', text: tr('已在 OfficeCrew 中拒绝'), detail: d.message ? `${p.info.title} — ${d.message}` : p.info.title, tool: 'PermissionRequest' };
+        ? { id: `${p.agentId}#perm-ok:${id}`, at: now, kind: 'other', icon: '✅', text: d.suggestion !== undefined ? tr('已在 Pixel Crew 中批准（始终允许）') : tr('已在 Pixel Crew 中批准'), detail: p.info.title, tool: 'PermissionRequest' }
+        : { id: `${p.agentId}#perm-no:${id}`, at: now, kind: 'wait', icon: '🚫', text: tr('已在 Pixel Crew 中拒绝'), detail: d.message ? `${p.info.title} — ${d.message}` : p.info.title, tool: 'PermissionRequest' };
     this.opts.office.addActivity(p.agentId, act, false);
     return 'ok';
   }
@@ -539,7 +539,7 @@ export class PermissionRegistry {
     const answers = checkAnswers(questions, raw);
     if (!answers || answers.some((a) => !fitsFormat(p.askFormat?.[a.question], a))) return 'invalid-answer';
     this.resolve(p, { status: 'decided', behavior: 'answer', answers });
-    const act: Activity = { id: `${p.agentId}#perm-answer:${p.info.id}`, at: this.now(), kind: 'other', icon: '💬', text: tr('已在 OfficeCrew 中回答'), detail: answerSummary(questions, answers), tool: 'PermissionRequest' };
+    const act: Activity = { id: `${p.agentId}#perm-answer:${p.info.id}`, at: this.now(), kind: 'other', icon: '💬', text: tr('已在 Pixel Crew 中回答'), detail: answerSummary(questions, answers), tool: 'PermissionRequest' };
     this.opts.office.addActivity(p.agentId, act, false);
     return 'ok';
   }
@@ -581,7 +581,7 @@ export class PermissionRegistry {
 
   /**
    * 请求对应的 Codex 代理：thread 为 `agent_id ?? session_id` 的那个（子代理有自己的 thread；主代理是
-   * 根 thread）。账号只用于区分（thread id 是 UUID）。OfficeCrew 不显示的子代理：请求交给
+   * 根 thread）。账号只用于区分（thread id 是 UUID）。Pixel Crew 不显示的子代理：请求交给
    * 主代理，并带上它的类型。
    */
   private resolveCodexAgent(sessionId: string, agentId: string | undefined, agentType: string | undefined, account: string | undefined): { id: string; subagent?: string } | undefined {
@@ -612,7 +612,7 @@ export class PermissionRegistry {
   /** 该调用的 tool_result 是否已出现在 transcript 中（在终端里应答了）？永不抛异常。 */
   private answeredInTerminal(p: Pending, now: number): boolean {
     p.lastScanAt = now;
-    // OfficeCrew 不跟踪的子代理（请求显示在主代理上）：它的 transcript 未知，
+    // Pixel Crew 不跟踪的子代理（请求显示在主代理上）：它的 transcript 未知，
     // 主代理的又没有该调用；只剩过期和孤立两种处理。
     if (p.hookAgentId && p.agentId !== `${p.sessionId}:${p.hookAgentId}`) return false;
     const path = this.opts.transcriptPathOf?.(p.agentId);

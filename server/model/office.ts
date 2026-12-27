@@ -86,7 +86,7 @@ export interface OfficeDeps {
   updates?: () => UpdateStatus;
   /** 交互式终端（PtyManager）：功能状态以及已打开的终端。 */
   ptys?: () => { status: PtyStatus; list: PtyInfo[] };
-  /** OfficeCrew World（WorldService.meta；见 OfficeSnapshot.meta.world）。 */
+  /** Pixel Crew World（WorldService.meta；见 OfficeSnapshot.meta.world）。 */
   world?: () => WorldMeta;
   now?: () => number;
 }
@@ -119,6 +119,8 @@ export interface MainInput {
   startedAt: number;
   status: AgentStatus;
   waitingFor?: string;
+  /** 真实状态/活动时刻（用于首次进场即回填 lastWorkEndAt，与七端空闲口径一致）。 */
+  at?: number;
 }
 
 export interface SubInput {
@@ -362,7 +364,7 @@ export class Office {
       if (p.role) existing.info.role = p.role;
       // 会话标题更新时同步小人名字；用户在编辑器里手动选定角色后不再覆盖。
       if (displayName && !existing.info.custom) existing.info.name = displayName;
-      this.setStatus(p.id, p.status, p.waitingFor);
+      this.setStatus(p.id, p.status, p.waitingFor, p.at);
       if (returning) {
         const acc = this.deps.accountName(p.account);
         this.notice(
@@ -411,6 +413,8 @@ export class Office {
     const rec: AgentRecord = { info, history: [] };
     if (p.status === 'working') rec.turnStart = now;
     this.agents.set(p.id, rec);
+    // 与 CodexSource.enter / ClaudeWatcher.syncSession 一致：首次进场就用真实活动时刻回填空闲起点。
+    this.setStatus(p.id, p.status, p.waitingFor, p.at);
     const acc = this.deps.accountName(p.account);
     this.notice('arrive', p.id, 'info', tr('👋 {0} 来到 {1}{2}', [info.name, this.roomName(roomId), acc ? ` (${acc})` : '']), roomId);
     this.markDirty();

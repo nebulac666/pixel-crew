@@ -1,6 +1,6 @@
 // Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 // Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
-// 帮助（"?"）：状态与图标说明、操作方式、办公区展示的内容、账号与用量，以及 Codex。
+// 帮助（"?"）：状态与图标说明、操作方式、办公区展示的内容、账号与用量，以及七端各自的运作说明。
 import type { AgentStatus } from '../../../shared/types';
 import type { HelpSection } from './context';
 import { h, iconButton, prefersReducedMotion } from './dom';
@@ -80,7 +80,7 @@ const WORKBUDDY_HELP: string[] = [
   tr('活动消息、历史总用量 / 当天用量与工作时长均从本机只读会话文件解析，并累加该会话历史启动过的子智能体消耗（交付时立即刷新）；重启后自动回填历史，不会把近期消息删掉。调用过子智能体的小人，用量区显示总量，并分「本人」与「调用的子智能体」两栏显示各自的 token 与工作时长。'),
   tr('顶栏 WorkBuddy 卡片显示积分余量（来自本机已登录桌面端只读查询，每 5 分钟刷新），并在 token 用量下方按 30天 / 7天 / 当天同列对齐显示积分消耗（直接写「XX分」，按请求时间从本机 session_usage 归到本地自然日）。'),
   tr('顶栏「每日看板」按总量（本人 + 调用的子智能体）展示历史token、历史工作时间、今日token、今日工作时间四榜排名，前三名有冠亚季军标志；「今日摸鱼榜」列出今日 token 与工作时长均为 0 的小人。'),
-  tr('用 WorkBuddy 终端继续对话；OfficeCrew 只读展示，不向 WorkBuddy 发送消息。'),
+  tr('用 WorkBuddy 终端继续对话；Pixel Crew 只读展示，不向 WorkBuddy 发送消息。'),
 ];
 
 /** 等待结束（服务器用一条 ✅ 或 ❌ 活动标记）。 */
@@ -89,8 +89,37 @@ const SHELL_END_HELP: [string, string][] = [
   ['🌧️', tr('失败或中断：头顶出现小雨云，垂头丧气。')],
 ];
 
+/** 后四端共用的统一口径（与前三端同一套状态、房间、统计与同步规则）。 */
+const DESKTOP_COMMON: string[] = [
+  tr('与 Codex、Claude Code、WorkBuddy 一致：最近 30 天内修改过的会话各占一个小人，按真实项目目录归房间；打开中的会话实时更新状态，历史会话在办公室里空闲，改名、删除/归档与项目移动实时同步；工作时长按相邻真实活动间隔不超过 30 分钟累计，房间按真实目录汇总全部历史会话，顶栏按 30天 / 7天 / 当天显示 token 用量，每日看板按总量（本人 + 调用的子智能体）排名。'),
+];
+
+/** 办公区中的 Cursor：只读查看，token 与工时来自本机会话 JSONL。 */
+const CURSOR_HELP: string[] = [
+  tr('在 Cursor 中打开的项目按真实 cwd 归入房间；token（含缓存命中）与工作时长从本机会话 JSONL 只读解析，按本地自然日归桶，每 5 分钟自动刷新。'),
+  tr('Cursor 只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的历史会话对话，不显示子智能体小人。'),
+];
+
+/** 办公区中的 TRAE CN：原文加密，token 保持 0，不估算不编造。 */
+const TRAE_HELP: string[] = [
+  tr('TRAE CN 的会话按工作区映射归入房间；原文会话库加密，读不到 token 时保持 0，绝不估算或编造，工作时长依据本机明文事件与命令记录中的真实活动累计。'),
+  tr('TRAE CN 只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的会话摘要与命令输出。'),
+];
+
+/** 办公区中的豆包工作：trajectory.jsonl 明文解析，子智能体消耗累加到主会话。 */
+const DOUBAO_HELP: string[] = [
+  tr('豆包工作的会话按真实项目目录归房间；用量（含缓存命中 token）与工作时长从本机 trajectory.jsonl 只读解析，子智能体的消耗累加到调用它的主会话。'),
+  tr('豆包工作只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的会话对话。'),
+];
+
+/** 办公区中的 DeepSeek：8 小时内有活动的会话进场，zstd 正文不进消息索引。 */
+const DEEPSEEK_HELP: string[] = [
+  tr('DeepSeek Harness 在 8 小时内有活动的会话各占一个小人，按真实 cwd 归房间；用量（含缓存命中 token）与工作时长从本机 session.vN.jsonl(.zstd) 只读解析，按本地自然日归桶。'),
+  tr('DeepSeek 只能查看，不能从办公室发消息或审批；终端可查看最近 30 天的会话对话（正文 zstd 不进消息索引）。'),
+];
+
 const INTRO =
-  tr('在 Claude Code 或 Codex 中打开的项目都会成为一个房间（同一项目共用房间），每个会话都是一个有独立名字的角色。') +
+  tr('在 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作或 DeepSeek 中打开的项目都会成为一个房间（同一项目共用房间），每个会话都是一个有独立名字的角色。') +
   tr('子智能体像新同事一样到来，在同一个房间工作，完成后离开。') +
   tr('房间的最后一个会话关闭时，离开的角色会关灯，房间随后拆除。') +
   tr('员工连续 8 小时没有新聊天或任务就会离开；之后再聊或再跑任务，同一个人会回来。');
@@ -171,7 +200,7 @@ export class HelpDialog {
               text: tr('终端支持搜索（放大镜或 Ctrl/⌘+F）、“全部 / 仅提示 / 隐藏工具”筛选，以及逐条复制。顶部日历可按日期打开会话历史（默认最近 7 天），包括已结束会话。'),
             }),
             h('li', {
-              text: tr('安装 OfficeCrew mod（npm run mod:install，含权限插件）后，权限请求会在详情中显示命令或修改，以及“批准”“拒绝”“在终端回答”按钮；提问会显示可选答案及“其他”输入项。终端对话框仍然打开，以最先收到的回答为准。'),
+              text: tr('安装 Pixel Crew mod（npm run mod:install，含权限插件）后，权限请求会在详情中显示命令或修改，以及“批准”“拒绝”“在终端回答”按钮；提问会显示可选答案及“其他”输入项。终端对话框仍然打开，以最先收到的回答为准。'),
             }),
           ),
           shortcuts,
@@ -179,6 +208,10 @@ export class HelpDialog {
         this.usageSection(),
         this.codexSection(),
         this.workbuddySection(),
+        this.desktopSection('Cursor', CURSOR_HELP, 'cursor'),
+        this.desktopSection('TRAE CN', TRAE_HELP, 'trae'),
+        this.desktopSection('豆包工作', DOUBAO_HELP, 'doubao'),
+        this.desktopSection('DeepSeek', DEEPSEEK_HELP, 'deepseek'),
       ),
     );
     // 点击背景（内容之外）关闭。
@@ -251,7 +284,7 @@ export class HelpDialog {
         class: 'ui-help__lead',
         text:
           tr('智能体的 GitHub 操作（gh pr create/merge、git push、gh run watch、gh pr checks、gh release create 及 GitHub MCP）会生成通知，') +
-          tr('记录到动态中，并为项目房间增添特效。仅对实时活动生效；OfficeCrew 启动前已有的会话内容只会进入历史记录。'),
+          tr('记录到动态中，并为项目房间增添特效。仅对实时活动生效；Pixel Crew 启动前已有的会话内容只会进入历史记录。'),
       }),
       h('ul', { class: 'ui-shell-legend' }, ...GITHUB_HELP.map(([e, t]) => item(e, t))),
     );
@@ -299,6 +332,18 @@ export class HelpDialog {
       h('h3', { text: 'WorkBuddy', tabIndex: -1 }),
       h('ul', { class: 'ui-help__list' }, ...WORKBUDDY_HELP.map((text) => h('li', {}, ...richText(text)))),
     );
+    return el;
+  }
+
+  /** 办公区中的 Cursor / TRAE CN / 豆包工作 / DeepSeek：共用统一口径 + 各自数据来源与限制。 */
+  private desktopSection(name: string, lines: readonly string[], anchor: 'cursor' | 'trae' | 'doubao' | 'deepseek'): HTMLElement {
+    const el = h(
+      'section',
+      { class: 'ui-help__usage', attrs: { 'aria-labelledby': `ui-help-${anchor}` } },
+      h('h3', { text: name, tabIndex: -1, attrs: { id: `ui-help-${anchor}` } }),
+      h('ul', { class: 'ui-help__list' }, ...[...DESKTOP_COMMON, ...lines].map((text) => h('li', {}, ...richText(text)))),
+    );
+    this.sections.set(anchor, el);
     return el;
   }
 

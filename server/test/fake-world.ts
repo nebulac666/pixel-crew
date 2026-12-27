@@ -1,6 +1,6 @@
-// 用于本地侧测试（server/world/）的假 OfficeCrew World 服务器：契约第一阶段
+// 用于本地侧测试（server/world/）的假 Pixel Crew World 服务器：契约第一阶段
 // 的 REST 路由，全部在内存中，带一个真的（很小的）ALTCHA，并记录每个收到的请求；以及手工基于 http 的
-// `upgrade` 实现的 WebSocket（`/v1/socket`，第二阶段）（RFC 6455，仅文本，无扩展：OfficeCrew 没有
+// `upgrade` 实现的 WebSocket（`/v1/socket`，第二阶段）（RFC 6455，仅文本，无扩展：Pixel Crew 没有
 // `ws` 包），它像真服务器一样回应 `hello`，确认每个 `uplink`，并回应 `ping`。
 // 第三阶段：DELETE /v1/me/building 之后，数据包会被以 `left` 拒绝，直到 POST /v1/me/building/join；
 // 城市（view、move……）只记录在 `messages` 中：测试用 `conn.send` 发送区域和玩家。

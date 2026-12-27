@@ -95,7 +95,7 @@ export function tempRoots(): string[] {
 /**
  * 该文件（真实路径）是否位于主机辅助程序可读取的目录中：某个 Claude Code 账号认识的
  * 项目目录（它本身或它的某个上层目录中有 <conta>/projects/<编码后的目录>），或某个 `roots`
- * （临时目录、OfficeCrew 的附件）。这样来自容器的请求就无法触及电脑上的其他内容。
+ * （临时目录、Pixel Crew 的附件）。这样来自容器的请求就无法触及电脑上的其他内容。
  */
 export function insideKnownFolder(
   path: string,

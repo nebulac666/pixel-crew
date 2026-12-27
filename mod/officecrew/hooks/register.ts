@@ -1,4 +1,4 @@
-// OfficeCrew 的 mod（Claude Code 2.1.287+）：在不读取对话的前提下把每个会话接入办公室。
+// Pixel Crew 的 mod（Claude Code 2.1.287+）：在不读取对话的前提下把每个会话接入办公室。
 //
 // 它只做三件小事，而 `claude plugin validate` 会精确列出模块调用了什么（输出
 // 见 mod/README.md）：
@@ -8,7 +8,7 @@
 //    <OFFICECREW_USAGE_DIR 或 ~/.officecrew/usage>/<账户>.json，格式与 scripts/statusline-tap.mjs 完全相同
 //   （{accountId, configDir, fetchedAt, five_hour, seven_day}，`resets_at` 以秒为单位），再加
 //   `source: "mod"`。服务端在 server/accounts/statusline.ts 中读取这些文件。
-// 2. 当“另一个”会话需要你时，在提示符下方显示一行：每 5 秒向本地 OfficeCrew
+// 2. 当“另一个”会话需要你时，在提示符下方显示一行：每 5 秒向本地 Pixel Crew
 //   询问一次（GET /api/mod/summary，它已把本会话及其子代理从列表中排除）。未运行时，
 //   该行消失，询问改为每 30 秒一次，直到它恢复。只在会话会绘制界面处生效
 //   （`$.session.surfaces()` 为空 = `claude -p`/SDK：没有可显示的，也没有可询问的）。
@@ -23,12 +23,12 @@
 // 始终是字符串字面量，并且 `$` 只会传给本文件顶部声明的函数。
 import type { EngineInterface, Register, SessionRateLimit } from 'claude-code'
 
-/** OfficeCrew 的默认端口（与服务端、权限 hook 和 docker-compose 一致）。 */
+/** Pixel Crew 的默认端口（与服务端、权限 hook 和 docker-compose 一致）。 */
 export const DEFAULT_PORT = 8181
-/** 向 OfficeCrew 询问的间隔；它未运行时退避到第二个值，直到它恢复。 */
+/** 向 Pixel Crew 询问的间隔；它未运行时退避到第二个值，直到它恢复。 */
 export const POLL_MS = 5_000
 export const OFFLINE_POLL_MS = 30_000
-/** 等待本地 OfficeCrew 应答的时间（`$.http.fetch` 不接受 AbortSignal：用计时器与它竞速）。 */
+/** 等待本地 Pixel Crew 应答的时间（`$.http.fetch` 不接受 AbortSignal：用计时器与它竞速）。 */
 export const FETCH_TIMEOUT_MS = 2_000
 /** 与之相同的数值若写入间隔短于此值，就不重复写入（与 tap 的规则相同）。 */
 export const MIN_REWRITE_MS = 10_000
@@ -70,7 +70,7 @@ export interface Summary {
   waiting: WaitingAgent[]
 }
 
-/** 一次询问 OfficeCrew 的结果：有应答、未运行，或是缺少 mod 路由的旧版本。 */
+/** 一次询问 Pixel Crew 的结果：有应答、未运行，或是缺少 mod 路由的旧版本。 */
 type Asked = { kind: 'ok'; summary: Summary } | { kind: 'offline' } | { kind: 'outdated' }
 
 interface ModEnv {
@@ -225,21 +225,21 @@ export function statusText(waiting: readonly WaitingAgent[]): string | undefined
   return `🏢 ${waiting.length} precisam de você: ${shown.join(', ')}${rest > 0 ? ` e mais ${rest}` : ''}`
 }
 
-/** OfficeCrew 在线时 /officecrew 的应答。 */
+/** Pixel Crew 在线时 /officecrew 的应答。 */
 export function summaryText(s: Summary, url: string): string {
   const agents = s.agents === 1 ? '1 agente' : `${s.agents} agentes`
   const waiting = s.waiting.length === 0 ? 'ninguém precisa de você' : s.waiting.length === 1 ? '1 precisa de você' : `${s.waiting.length} precisam de você`
-  const lines = [`OfficeCrew ${s.version} em ${url}`, `${agents} · ${s.working} trabalhando · ${waiting}`]
+  const lines = [`Pixel Crew ${s.version} em ${url}`, `${agents} · ${s.working} trabalhando · ${waiting}`]
   for (const w of s.waiting) lines.push(`✋ ${w.name} (${w.room}): ${w.waitingFor}${w.answerable ? ' · dá para responder pelo escritório' : ''}`)
   return lines.join('\n')
 }
 
 export function offlineText(url: string): string {
-  return `O OfficeCrew não respondeu em ${url}. Para subir: npm run docker:up na pasta do OfficeCrew.`
+  return `O Pixel Crew não respondeu em ${url}. Para subir: npm run docker:up na pasta do Pixel Crew.`
 }
 
 export function outdatedText(url: string): string {
-  return `O OfficeCrew em ${url} está numa versão sem a rota do mod. Para atualizar: git pull e npm run docker:up na pasta do OfficeCrew.`
+  return `O Pixel Crew em ${url} está numa versão sem a rota do mod. Para atualizar: git pull e npm run docker:up na pasta do Pixel Crew.`
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -253,7 +253,7 @@ let lastWrite: { key: string; at: number } | undefined
 let lastStatus: string | undefined | null = null
 let timer: { cancel: () => void } | undefined
 let timerMs = 0
-/** 一次只发一个询问：OfficeCrew 响应慢时不会堆积请求。 */
+/** 一次只发一个询问：Pixel Crew 响应慢时不会堆积请求。 */
 let polling = false
 
 /** 会话环境，每次加载只读取一次（每个名字都完整写出，这是静态分析的要求）。 */
@@ -293,7 +293,7 @@ async function writeUsage($: EngineInterface, rateLimits: readonly SessionRateLi
 }
 
 /** 带 2 秒超时的 GET /api/mod/summary；从不抛出。 */
-async function askOfficeCrew($: EngineInterface, port: number, query: string): Promise<Asked> {
+async function askPixel Crew($: EngineInterface, port: number, query: string): Promise<Asked> {
   let wait: { cancel: () => void } | undefined
   const timeout = new Promise<undefined>((resolve) => {
     wait = $.clock.after(FETCH_TIMEOUT_MS, () => resolve(undefined))
@@ -301,7 +301,7 @@ async function askOfficeCrew($: EngineInterface, port: number, query: string): P
   try {
     const res = await Promise.race([$.http.fetch(`http://127.0.0.1:${port}/api/mod/summary${query}`, { headers: { accept: 'application/json' } }), timeout])
     if (!res) return { kind: 'offline' }
-    // 404 JSON = mod 之前的 OfficeCrew（未知路由）；其他任何 404 = 不是 OfficeCrew。
+    // 404 JSON = mod 之前的 Pixel Crew（未知路由）；其他任何 404 = 不是 Pixel Crew。
     if (res.status === 404 && res.text.includes('rota desconhecida')) return { kind: 'outdated' }
     const summary = res.ok ? parseSummary(res.text) : undefined
     return summary ? { kind: 'ok', summary } : { kind: 'offline' }
@@ -319,7 +319,7 @@ function setStatus($: EngineInterface, text: string | undefined): void {
   $.ui.status(text)
 }
 
-/** (重新)安排询问：OfficeCrew 在线时 5 秒一次，未运行时 30 秒一次。 */
+/** (重新)安排询问：Pixel Crew 在线时 5 秒一次，未运行时 30 秒一次。 */
 function schedule($: EngineInterface, ms: number): void {
   if (timer && timerMs === ms) return
   timer?.cancel()
@@ -343,7 +343,7 @@ async function poll($: EngineInterface): Promise<void> {
     const params = new URLSearchParams()
     if (e.accountId) params.set('account', e.accountId)
     params.set('session', await $.session.id())
-    const asked = await askOfficeCrew($, e.port, `?${params.toString()}`)
+    const asked = await askPixel Crew($, e.port, `?${params.toString()}`)
     if (asked.kind !== 'ok') {
       setStatus($, undefined)
       schedule($, OFFLINE_POLL_MS)
@@ -362,7 +362,7 @@ async function poll($: EngineInterface): Promise<void> {
 async function officecrewText($: EngineInterface): Promise<string> {
   const e = await readEnv($)
   const url = `http://localhost:${e.port}`
-  const asked = await askOfficeCrew($, e.port, '')
+  const asked = await askPixel Crew($, e.port, '')
   if (asked.kind === 'outdated') return outdatedText(url)
   if (asked.kind === 'offline') return offlineText(url)
   return summaryText(asked.summary, url)
@@ -371,7 +371,7 @@ async function officecrewText($: EngineInterface): Promise<string> {
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
     try {
-      await $.command.register({ name: 'officecrew', description: 'Resumo do OfficeCrew: quantos agentes, quem trabalha e quem precisa de você' })
+      await $.command.register({ name: 'officecrew', description: 'Resumo do Pixel Crew: quantos agentes, quem trabalha e quem precisa de você' })
     } catch {
       // 没有命令，其余功能继续
     }
@@ -379,7 +379,7 @@ export const register: Register = (on) => {
       const usage = await $.session.usage()
       await writeUsage($, usage.rateLimits)
     } catch {
-      // 写入失败 = 静默（OfficeCrew 继续保留上次的数字）
+      // 写入失败 = 静默（Pixel Crew 继续保留上次的数字）
     }
     try {
       schedule($, POLL_MS)

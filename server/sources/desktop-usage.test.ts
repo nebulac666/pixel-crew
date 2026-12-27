@@ -97,6 +97,55 @@ describe('四家桌面来源统一用量口径', () => {
     }
   });
 
+  it('豆包工作：子 agent trajectory 归入父会话的子智能体 token / 工时 / 数量，并与本人拆分', async () => {
+    const tmp = tempDir('desktop-doubao-sub-');
+    try {
+      const sid = '12345678901234567';
+      const ts = localAt(0, 14, 0);
+      const base = join(tmp.dir, 'Default', '.doubaowork', 'agent_mode', 'workspace', '.sessions', sid, 'agents');
+      const line = (content: string, at: number, input: number, output: number, model: string) => JSON.stringify({
+        role: 'assistant', timestamp: new Date(at).toISOString(), content,
+        usage: { input_tokens: input, output_tokens: output }, model,
+      });
+      writeLines(join(base, 'main', 'system', 'trajectory.jsonl'), [
+        JSON.stringify({ role: 'user', timestamp: ts, content: '做件事' }),
+        line('主回复', ts + 60_000, 100, 10, 'doubao-main'),
+      ]);
+      writeLines(join(base, 'sub_1', 'system', 'trajectory.jsonl'), [
+        line('子回复', ts + 60_000, 40, 5, 'doubao-sub'),
+        line('子回复2', ts + 120_000, 20, 3, 'doubao-sub'),
+      ]);
+      const scan = await scanDesktopUsage('doubao', { doubaoDir: tmp.dir }, ts + 120_000);
+      expect(scan.bySession.get(sid)?.get(dayKey(ts))).toBe(178); // 110 + 68
+      expect(scan.subBySession.get(sid)?.get(dayKey(ts))).toBe(68);
+      expect(scan.statsBySession.get(sid)?.subagents).toBe(1);
+      expect(scan.statsBySession.get(sid)?.toolCalls).toBe(0);
+      expect(scan.modelBySession.get(sid)).toBe('doubao-sub');
+      expect(scan.workBySession.get(sid)?.get(dayKey(ts))).toBe(120_000);
+      expect(scan.subWorkBySession.get(sid)?.get(dayKey(ts))).toBe(60_000);
+      expect(scan.days.has('1970-01-01')).toBe(false);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('无时间戳但有 token 的行不计入任何自然日（不产生 1970 历史总量）', async () => {
+    const tmp = tempDir('desktop-no-ts-');
+    try {
+      const sid = '11111111-2222-4333-8444-555555555555';
+      const cwd = realpathSync(tmp.dir);
+      const slug = 'proj';
+      writeLines(join(tmp.dir, 'projects', slug, 'agent-transcripts', sid, `${sid}.jsonl`), [
+        JSON.stringify({ role: 'assistant', usage: { input_tokens: 50, output_tokens: 10 } }),
+      ]);
+      const scan = await scanDesktopUsage('cursor', { cursorDir: tmp.dir, home: join(cwd, '..') });
+      expect(scan.bySession.size).toBe(0);
+      expect(scan.days.size).toBe(0);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
   it('TRAE CN：无 token 字段时保持 0，不编造数字', async () => {
     const tmp = tempDir('desktop-trae-');
     try {

@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { hookCommand, hookEntry, STATUS_MESSAGE } from '../../scripts/hooks-install';
+import { findRoot } from '../config';
 import { MAX_TIMEOUT_MS } from '../permissions/registry';
 import { posixShell } from './fixtures';
 
@@ -42,8 +43,12 @@ function importsOf(path: string): string[] {
 }
 
 describe('marketplace e plugins do Claude Code', () => {
+  it('findRoot reconhece o package.json renomeado para pixel-crew', () => {
+    expect(findRoot(join(ROOT, 'dist', 'server'))).toBe(ROOT);
+  });
+
   it('plugins e marketplace usam o author do package.json', () => {
-    expect(pkg.author).toEqual({ name: 'musenli', url: 'https://github.com/musenli-agent' });
+    expect(pkg.author).toEqual({ name: 'nebulac666', url: 'https://github.com/nebulac666' });
     expect(market.owner).toEqual(pkg.author);
     for (const name of PLUGINS) {
       expect(json(`mod/${name}/.claude-plugin/plugin.json`).author, name).toEqual(pkg.author);
@@ -61,7 +66,7 @@ describe('marketplace e plugins do Claude Code', () => {
   });
 
   it('marketplace "officecrew" com os três plugins, cada um numa pasta que existe e com o mesmo nome', () => {
-    expect(market.name).toBe('officecrew');
+    expect(market.name).toBe('pixel-crew');
     expect(entries.map((e) => e.name)).toEqual(PLUGINS);
     for (const e of entries) {
       const source = String(e.source);
@@ -124,7 +129,7 @@ describe('plugin officecrew-permissoes', () => {
     for (const spec of specs) expect(spec.startsWith('node:'), spec).toBe(true);
   });
 
-  it.skipIf(!SH)('o comando do plugin roda de verdade: com o OfficeCrew fora do ar, sai rápido e sem decisão', () => {
+  it.skipIf(!SH)('o comando do plugin roda de verdade: com o Pixel Crew fora do ar, sai rápido e sem decisão', () => {
     const input = JSON.stringify({ session_id: 's', hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'ls' } });
     const t0 = Date.now();
     // Claude Code 会在命令中替换 ${CLAUDE_PLUGIN_ROOT} 并同时导出它；sh 从环境展开的效果相同。

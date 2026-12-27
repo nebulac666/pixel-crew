@@ -1,5 +1,5 @@
 // 设置里「显示办公室与员工」：隐藏的房间/员工不出现在画面、侧栏、动态、计数和提醒里。
-// 只影响本机界面，不改服务器发给 OfficeCrew World 的数据。
+// 只影响本机界面，不改服务器发给 Pixel Crew World 的数据。
 import type { AgentInfo, OfficeSnapshot } from '../../../shared/types';
 
 export interface OfficeVisibility {

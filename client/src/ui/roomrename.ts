@@ -10,8 +10,8 @@ import { tr } from '../../../shared/i18n';
 const NAME_MAX = 40;
 
 /**
- * 能否从这里重命名这个房间？服务器会拒绝演示房间、不是通过本机打开 OfficeCrew 的请求，
- * 以及暴露在网络上（没有终端锁）的 OfficeCrew；mock 模式和 timelapse 中没有服务器可写。
+ * 能否从这里重命名这个房间？服务器会拒绝演示房间、不是通过本机打开 Pixel Crew 的请求，
+ * 以及暴露在网络上（没有终端锁）的 Pixel Crew；mock 模式和 timelapse 中没有服务器可写。
  */
 export function canRenameRoom(ctx: UiContext, roomId: string): boolean {
   return (
@@ -29,7 +29,7 @@ async function renameRequest(id: string, name: string): Promise<void> {
   try {
     res = await fetch('/api/rooms/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name }) });
   } catch {
-    throw new Error(tr('OfficeCrew 未响应'));
+    throw new Error(tr('Pixel Crew 未响应'));
   }
   if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? tr('错误 {0}', [res.status]));
 }
@@ -95,7 +95,7 @@ export class RoomRenamer {
       if (this.roomId === id) this.close();
       this.ctx.announce(name ? tr('房间已重命名为 {0}。', [name]) : tr('房间已恢复为文件夹名称。'));
     } catch (err) {
-      // 保持打开并显示原因（例如演示房间、通过其他地址打开的 OfficeCrew）
+      // 保持打开并显示原因（例如演示房间、通过其他地址打开的 Pixel Crew）
       setText(this.hint, tr('未能完成：{0}', [(err as Error).message]));
       this.hint.classList.add('is-error');
     }

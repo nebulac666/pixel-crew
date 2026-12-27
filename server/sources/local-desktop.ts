@@ -1,5 +1,6 @@
 // Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 // Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
+import { addBackfilledHistory, desktopActivities, fnv } from './desktop-activities';
 import { recentTraeTurns } from './trae-turns';
 import { recentTraeWorkdirs } from './trae-workdirs';
 import { doubaoSessions, doubaoLastWrite, type DoubaoMessage } from './doubao-sessions';
@@ -68,13 +69,6 @@ function doubaoActivities(sessionId: string, messages: readonly DoubaoMessage[],
   }));
 }
 
-/** FNV-1a：同一条消息总是同一个 id，每 5 秒重读一次也不会重复进历史。 */
-function fnv(text: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return h.toString(16);
-}
-
 /** WorkBuddy 并不总是稳定地注册桌面会话。这里展示最近的 transcript 活动，不猜测工具状态。 */
 export const LOCAL_ACCOUNTS = {
   workbuddy: { id: '.workbuddy', name: 'WorkBuddy', short: 'W', color: '#5cc97b' },
@@ -101,6 +95,8 @@ export class LocalDesktopSource implements AgentSource {
   private sessionUpdatedAt = new Map<string, number>();
   /** 会话 id -> 房间真实 cwd（用于固定房间顺序）。 */
   private currentCwds = new Map<string, string>();
+  /** 会话文件 -> 最近活动的缓存（按 mtime 失效，避免每 5 秒重复解压/读尾）。 */
+  private recentCache = new Map<string, { mtime: number; items: Activity[] }>();
   private timer?: ReturnType<typeof setTimeout>;
   private running?: Promise<void>;
   private stopped = false;
@@ -146,9 +142,13 @@ export class LocalDesktopSource implements AgentSource {
     return [{ provider: this.provider, path: this.root, label: this.account, sessions: this.visible.size, ok: this.ok }];
   }
 
-  /** 该来源占用房间的固定顺序（与 Codex 0+ / Claude 10000+ 分层，互不冲突）。 */
+  /**
+   * 该来源占用房间的固定顺序（与 Codex 0+ / Claude 10000+ / Cursor 20000+ 分层，互不冲突）。
+   * WorkBuddy 的房间顺序由 workBuddyRoomOrder(db) 的 sort_order 权威决定，这里不覆盖它。
+   */
   roomRanks(): Map<string, number> {
-    const base = { cursor: 20_000, trae: 30_000, doubao: 40_000, deepseek: 50_000, workbuddy: 60_000 }[this.provider] ?? 60_000;
+    const base: number | undefined = ({ trae: 30_000, doubao: 40_000, deepseek: 50_000 } as Record<string, number>)[this.provider];
+    if (base === undefined) return new Map();
     const cwds = [...new Set(this.currentCwds.values())].sort((a, b) => a.localeCompare(b));
     return new Map(cwds.map((cwd, i) => [cwd, base + i]));
   }
@@ -175,6 +175,18 @@ export class LocalDesktopSource implements AgentSource {
     }
     // 没有 JSONL 时仍打开空终端，避免整页报错。
     return [];
+  }
+
+  /** 与豆包/WorkBuddy/Codex/Claude 一致：小人详情历史来自会话文件里的真实消息。 */
+  private async recentOf(kind: 'trae' | 'deepseek', sessionId: string, path: string, updatedAt: number): Promise<Activity[]> {
+    const info = await stat(path).catch(() => undefined);
+    if (!info?.isFile()) return [];
+    const cached = this.recentCache.get(path);
+    if (cached && cached.mtime === info.mtimeMs) return cached.items;
+    const items = await desktopActivities(kind, sessionId, path, updatedAt);
+    this.recentCache.set(path, { mtime: info.mtimeMs, items });
+    if (this.recentCache.size > 200) this.recentCache.delete(this.recentCache.keys().next().value!);
+    return items;
   }
 
   private sessionOf(agentId: string): string | undefined {
@@ -251,6 +263,12 @@ export class LocalDesktopSource implements AgentSource {
         : this.provider === 'deepseek' ? await this.deepseekEvents(cutoff)
         : this.provider === 'trae' ? await this.readTraeEvents(cutoff)
         : new Map<string, LocalEvent>();
+      if (this.provider === 'trae' || this.provider === 'deepseek') {
+        for (const [sessionId, path] of this.nextTranscripts) {
+          const event = events.get(sessionId);
+          if (event) event.recent = await this.recentOf(this.provider, sessionId, path, event.updatedAt);
+        }
+      }
       for (const [sessionId, event] of events) next.set(sessionId, event.cwd);
       if (this.stopped) return;
       const nextCwds = new Map<string, string>();
@@ -276,10 +294,12 @@ export class LocalDesktopSource implements AgentSource {
           // 名字用真实会话标题；为空时由 Office 回退到原来的随机名。
           this.office.addMain({ id, sessionId, cwd, provider: this.provider, account: this.account,
             role: event?.role || this.accountMeta().name, displayName: title,
-            startedAt: turn?.updatedAt ?? updatedAt ?? Date.now(), status });
+            startedAt: turn?.updatedAt ?? updatedAt ?? Date.now(), status, at: updatedAt || undefined });
         }
-        // 豆包工作的对话来自会话文件：逐条补进这个员工的历史（Office 按 id 去重，重复轮询不会重复）。
-        for (const activity of event?.recent ?? []) this.office.addActivity(id, activity, false);
+        // 与 Codex / Claude / WorkBuddy 一致：working 时没有新消息也有「正在处理任务」气泡。
+        if (status === 'working') this.office.fillWorkingActivity(id);
+        // 对话来自会话文件：与 WorkBuddy / Codex 一致，最新一条作当前气泡、其余进历史（不进 feed）。
+        addBackfilledHistory(this.office, id, event?.recent ?? []);
       }
       for (const sessionId of this.visible) {
         if (!next.has(sessionId)) {
@@ -358,6 +378,7 @@ export class LocalDesktopSource implements AgentSource {
         status: now - session.updatedAt < DESKTOP_ACTIVE_MS ? 'working' : 'idle',
         role: session.title,
       });
+      if (session.path) this.nextTranscripts.set(session.id, session.path);
     }
     return result;
   }

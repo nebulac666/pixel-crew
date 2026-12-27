@@ -1,4 +1,4 @@
-// OfficeCrew World 轻量社交的标签（第 5 阶段）：问候语、门厅印章、举报原因和城市
+// Pixel Crew World 轻量社交的标签（第 5 阶段）：问候语、门厅印章、举报原因和城市
 // 目标。协议只传 id；文本（和图标）在这里按查看者的语言生成，与 intro.ts 和 traits.ts 相同。
 // 纯代码：无 Node 也无 DOM。
 import { intlLocale, tr } from '../i18n';

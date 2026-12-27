@@ -48,7 +48,7 @@ export function start(): void {
 }
 
 /**
-   * OfficeCrew World 的城市场景（“世界”按钮）：覆盖在办公室之上的第二个 canvas，只在第一次打开时
+   * Pixel Crew World 的城市场景（“世界”按钮）：覆盖在办公室之上的第二个 canvas，只在第一次打开时
    * 加载（不用 World 的人不会下载城市）。城市显示在屏幕上时，办公室停止绘制，键盘输入交给城市；
    * Esc 或“办公室”按钮返回。
    */

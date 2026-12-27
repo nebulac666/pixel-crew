@@ -41,7 +41,7 @@ export function parseStatsQuery(url: URL, defaultTz: string, today: (tz: string)
   const day = d.value ?? now;
   if (!parseDayKey(day)) return { ok: false, status: 400, error: tr('日期无效：请使用 YYYY-MM-DD（例如 2026-10-08）') };
   if (day > now) return { ok: false, status: 400, error: tr('日期不能在未来') };
-  if (day < addDays(now, -RETENTION_DAYS)) return { ok: false, status: 404, error: tr('OfficeCrew 仅保留最近 {0} 天', [RETENTION_DAYS]) };
+  if (day < addDays(now, -RETENTION_DAYS)) return { ok: false, status: 404, error: tr('Pixel Crew 仅保留最近 {0} 天', [RETENTION_DAYS]) };
   const s = single(url, 'source');
   if (s.error) return { ok: false, status: 400, error: s.error };
   if (s.value !== undefined && s.value !== 'real' && s.value !== 'demo') return { ok: false, status: 400, error: tr('数据源无效：请使用 real 或 demo') };

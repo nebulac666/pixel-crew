@@ -304,7 +304,7 @@ describe('mod-install.ts (funções puras)', () => {
       enabledPlugins: { [MOD_PLUGIN]: true },
     };
 
-    it('com os dois plugins instalados: devolve o statusline original e tira só o hook do OfficeCrew, numa gravação', () => {
+    it('com os dois plugins instalados: devolve o statusline original e tira só o hook do Pixel Crew, numa gravação', () => {
       const m = planMigration(settings, { modInstalled: true, permissionsInstalled: true, permissions: true });
       expect(m.settings).toEqual({
         model: 'opus',
@@ -634,23 +634,23 @@ describe('mod-install.ts (CLI falso, HOME falso)', () => {
     out = [];
     expect(await exec('status')).toBe(0);
     const text = out.join('\n');
-    expect(text).toContain('Claude Code 2.1.293 · OfficeCrew 0.2.0');
+    expect(text).toContain('Claude Code 2.1.293 · Pixel Crew 0.2.0');
     expect(text).toMatch(
       /• \.claude \(~\/\.claude\)\n {4}marketplace officecrew: esta pasta\n {4}officecrew: instalado, ligado, versão 0.2.0\n {4}officecrew-permissoes: não instalado\n {4}officecrew-mensagens: instalado, ligado, versão 0.2.0\n/,
     );
     expect(text).toContain('! tap de statusline antigo ainda instalado junto com o mod');
     expect(text).toContain('hook de permissão antigo instalado (jeito antigo');
     expect(text).toContain('último uso capturado há 5 min (pelo mod)');
-    expect(text).toContain('OfficeCrew em http://127.0.0.1:8181: fora do ar');
+    expect(text).toContain('Pixel Crew em http://127.0.0.1:8181: fora do ar');
     expect(text).not.toContain('Mensagens pelo escritório');
     out = [];
     await exec('status', {}, { permissions: true, messages: true });
-    expect(out.join('\n')).toContain('OfficeCrew em http://127.0.0.1:8181: no ar e respondendo pedidos de permissão');
+    expect(out.join('\n')).toContain('Pixel Crew em http://127.0.0.1:8181: no ar e respondendo pedidos de permissão');
     expect(out.join('\n')).toContain('Mensagens pelo escritório: ligadas (chegam às sessões abertas com o plugin officecrew-mensagens).');
     out = [];
     await exec('status', {}, { permissions: true, messages: false });
-    expect(out.at(-1)).toBe('Mensagens pelo escritório: desligadas no OfficeCrew (porta exposta na rede, OFFICECREW_TERMINAL=0 ou OFFICECREW_MENSAGENS=0).');
-    // 消息功能之前的 OfficeCrew（/api/health 中没这个字段）：完全不提它们。
+    expect(out.at(-1)).toBe('Mensagens pelo escritório: desligadas no Pixel Crew (porta exposta na rede, OFFICECREW_TERMINAL=0 ou OFFICECREW_MENSAGENS=0).');
+    // 消息功能之前的 Pixel Crew（/api/health 中没这个字段）：完全不提它们。
     out = [];
     await exec('status', {}, { permissions: true });
     expect(out.join('\n')).not.toContain('Mensagens pelo escritório');

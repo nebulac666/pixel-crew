@@ -1,6 +1,6 @@
 // 通过办公室新建 agent。最理想的方式是自行运行：一个 Claude Code 后台会话
 // （`claude --bg -n <nome> -- <pedido>`，在选定目录中），立刻开始，像任何会话一样出现在办公室中，
-// 并通过 OfficeCrew 接收消息和权限请求（`claude attach <id>` 会在 Mac 的终端中打开）。
+// 并通过 Pixel Crew 接收消息和权限请求（`claude attach <id>` 会在 Mac 的终端中打开）。
 // Claude Code 只会在对它来说已经受信任的目录中这样做（信任提示已在终端中接受）；如果目录不
 // 受信任，或者这里没有 `claude`，就退回链接 `claude://code/new?folder=<pasta>&q=<pedido>`
 // （Finder 中“New Claude Code Session Here”用的那个），它会打开填好的新建会话界面：在那里按下
@@ -89,11 +89,11 @@ export function spawnUrl(req: SpawnRequest): string {
   return `claude://code/new?${q.toString().replace(/\+/g, '%20')}`;
 }
 
-/** 后台会话的名称："OfficeCrew: " + 请求第 1 行的开头。 */
+/** 后台会话的名称："Pixel Crew: " + 请求第 1 行的开头。 */
 export function sessionName(prompt: string): string {
   const line = prompt.split('\n').map((l) => l.trim()).find(Boolean) ?? '';
   const cut = line.length > NAME_MAX ? `${line.slice(0, NAME_MAX - 1)}…` : line;
-  return cut ? `OfficeCrew: ${cut}` : 'OfficeCrew';
+  return cut ? `Pixel Crew: ${cut}` : 'Pixel Crew';
 }
 
 /** `claude` 的参数：请求放在 `--` 之后（"doctor" 或 "-x" 这样的请求仍然是请求）。 */
@@ -211,7 +211,7 @@ export class SpawnService {
     const req = parseSpawn(raw);
     if ('error' in req) return { error: 'invalid', reason: req.error };
     if (!this.available()) {
-      return { error: 'unavailable', reason: tr('电脑辅助程序未运行：请持续运行 npm run codex:bridge（OfficeCrew 位于 Docker 中）') };
+      return { error: 'unavailable', reason: tr('电脑辅助程序未运行：请持续运行 npm run codex:bridge（Pixel Crew 位于 Docker 中）') };
     }
     let open = 0;
     for (const e of this.entries.values()) if (e.info.status === 'queued' || e.info.status === 'sent') open++;

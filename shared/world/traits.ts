@@ -1,5 +1,5 @@
 // 性格特征：办公室中的角色（client/src/world/social/persona.ts，按种子抽
-// 2 或 3 个）和 OfficeCrew World 的玩家（自己选择 2 或 3 个）使用同一套。id 和不兼容的配对
+// 2 或 3 个）和 Pixel Crew World 的玩家（自己选择 2 或 3 个）使用同一套。id 和不兼容的配对
 // 来自协议；这里放的是标签（tr）和玩家选择的校验。纯代码：无 Node 也无 DOM。
 //
 // 标签都是名词（"Competição"、"Vaidade"）：不依赖任何人的性别。

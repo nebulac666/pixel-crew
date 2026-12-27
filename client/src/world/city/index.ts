@@ -1,4 +1,4 @@
-// OfficeCrew World 的城市场景：连接流（net/world-stream.ts：本地服务器的或演示模式的假城市）、
+// Pixel Crew World 的城市场景：连接流（net/world-stream.ts：本地服务器的或演示模式的假城市）、
 // 状态、我的玩家、相机、绘制、输入、卡片和小地图。由 app.ts 在
 // “世界”按钮打开场景时组装；只有场景在屏幕上时流才存在（显示时打开，隐藏时关闭）。
 // 轻社交（阶段 5：点赞、打招呼、敲门、资料、“前往”、广场和外立面）位于
@@ -72,7 +72,7 @@ export interface CitySceneOptions {
   options: () => WorldOptions;
   /** 顶栏覆盖的边距（CSS px）。 */
   topInset: () => number;
-  /** OfficeCrew 版本（被访问的办公室通过 `meta.version` 携带）。 */
+  /** Pixel Crew 版本（被访问的办公室通过 `meta.version` 携带）。 */
   version?: () => string;
 }
 
@@ -438,7 +438,7 @@ export function createCityScene(o: CitySceneOptions): CityScene {
 
   // ------------------------------------------------------------------ 流
 
-  const offline = () => tr('当前无法连接 OfficeCrew World，OfficeCrew 会自动重试。');
+  const offline = () => tr('当前无法连接 Pixel Crew World，Pixel Crew 会自动重试。');
 
   const onStream = (ev: WorldStreamEvent) => {
     switch (ev.type) {

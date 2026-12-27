@@ -1,4 +1,4 @@
-// OfficeCrew World 的虚构项目名（PLANO.md 第 4.3 和 6.2 节）：一栋楼的每个楼层都从该列表
+// Pixel Crew World 的虚构项目名（PLANO.md 第 4.3 和 6.2 节）：一栋楼的每个楼层都从该列表
 // 获得一个 id（"ipe"、"jade"、"aurora"...），由服务器根据楼层的随机 id 抽取，
 // 访问者的浏览器再翻译（"Projeto Ipê"、"Project Ipê"、"Proyecto Ipê"、"Projet Ipê"）。标签随
 // 楼层 id 一起变化（24 小时 ± 6 小时轮换），因此不会指认任何真实项目。

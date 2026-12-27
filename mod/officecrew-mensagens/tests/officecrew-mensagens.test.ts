@@ -1,6 +1,6 @@
 // 消息插件的测试，由 Claude Code 自身运行：在
 // mod/officecrew-mensagens 里执行 `claude plugin test`（无需会话、无需登录、无需网络）。stub 代替 Claude Code 和
-// OfficeCrew 应答：env、时钟（mock.clock）、$.session.id、$.session.surfaces、$.http.fetch（服务端的两个路由）
+// Pixel Crew 应答：env、时钟（mock.clock）、$.session.id、$.session.surfaces、$.http.fetch（服务端的两个路由）
 // 以及下面的 prompt.submit（会话：接受、某个 hook 拒绝、调用抛出异常或被卡住）。
 import type { HttpResponse, On } from 'claude-code'
 import { describe, expect, mock, test } from 'claude-code/testing'
@@ -12,7 +12,7 @@ const INBOX_URL = `http://127.0.0.1:${PORT}/api/mod/inbox`
 const ACK_URL = `${INBOX_URL}/ack`
 const JSON_HEADERS = { 'content-type': 'application/json', accept: 'application/json' }
 
-/** OfficeCrew 对 inbox 的应答：消息、'offline'（连接被拒）、'hang'（不应答）或原始 HTTP。 */
+/** Pixel Crew 对 inbox 的应答：消息、'offline'（连接被拒）、'hang'（不应答）或原始 HTTP。 */
 type Answer = InboxMessage[] | 'offline' | 'hang' | { status: number; text: string }
 /** 会话如何处理一个提示：接受、某个 hook 拒绝、调用抛出异常，或被卡住（会话忙碌）。 */
 type Fate = 'ok' | 'drop' | 'throw' | 'hang'
@@ -94,7 +94,7 @@ function world(on: On, w: World = {}) {
 const START = { cwd: '/work', surface: 'terminal', isInteractive: true } as const
 
 describe('rodadas', () => {
-  test('a cada 2 s pergunta ao OfficeCrew (marca a presença); sem mensagens, nada vai para a sessão e não há ack', async ($, on) => {
+  test('a cada 2 s pergunta ao Pixel Crew (marca a presença); sem mensagens, nada vai para a sessão e não há ack', async ($, on) => {
     const w = world(on)
     await $.session.start(START)
     expect(w.sent).toEqual([])
@@ -204,7 +204,7 @@ describe('rodadas', () => {
     expect(w.texts()).toEqual(['oi'])
   })
 
-  test('OfficeCrew fora do ar, 403 (mensagens desligadas) ou 404 (versão sem a rota): recua para 30 s até voltar', async ($, on) => {
+  test('Pixel Crew fora do ar, 403 (mensagens desligadas) ou 404 (versão sem a rota): recua para 30 s até voltar', async ($, on) => {
     let answer: Answer = 'offline'
     const w = world(on, { inbox: () => answer })
     await $.session.start(START)
@@ -226,7 +226,7 @@ describe('rodadas', () => {
     expect(w.acks()).toEqual([])
   })
 
-  test('OfficeCrew travado: desiste em 2 s e recua para 30 s', async ($, on) => {
+  test('Pixel Crew travado: desiste em 2 s e recua para 30 s', async ($, on) => {
     let hang = true
     const w = world(on, { inbox: () => (hang ? 'hang' : []) })
     await $.session.start(START)
@@ -239,7 +239,7 @@ describe('rodadas', () => {
     expect(w.inboxes().length).toBe(2)
   })
 
-  test('sessão sem superfície (claude -p, SDK): nem pergunta ao OfficeCrew', async ($, on) => {
+  test('sessão sem superfície (claude -p, SDK): nem pergunta ao Pixel Crew', async ($, on) => {
     const w = world(on, { surfaces: [] })
     await $.session.start({ cwd: '/work', surface: null, isInteractive: false })
     await w.clock.advance(10_000)

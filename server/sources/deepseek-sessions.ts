@@ -21,6 +21,8 @@ export interface DeepSeekSession {
   title?: string;
   /** 会话目录里最新一次写入（用来判断工作中 / 休息中 / 离开）。 */
   updatedAt: number;
+  /** 会话正文（vN jsonl / zstd），用于详情历史与用量扫描。 */
+  path?: string;
 }
 
 /** DeepSeek 把绝对路径编成 `--Users-me-proj--` 这种 slug。解不出来就返回 undefined。 */
@@ -49,12 +51,12 @@ export async function deepseekSessions(root: string, cutoff: number): Promise<Ma
     for (const entry of await readdir(slugDir, { withFileTypes: true }).catch(() => [])) {
       if (!entry.isDirectory() || !SESSION_DIR.test(entry.name) || archived.has(entry.name)) continue;
       const dir = join(slugDir, entry.name);
-      const updatedAt = await sessionMtime(dir);
+      const { updatedAt, path } = await sessionMtime(dir);
       if (updatedAt < cutoff) continue;
       const cwd = pickExisting(cwdOf.get(entry.name), slugCwd);
       if (!cwd) continue;
       const title = titleOf.get(entry.name);
-      out.set(entry.name, { id: entry.name, cwd, updatedAt, ...(title ? { title } : {}) });
+      out.set(entry.name, { id: entry.name, cwd, updatedAt, ...(path ? { path } : {}), ...(title ? { title } : {}) });
     }
   }
   return out;
@@ -67,8 +69,9 @@ function pickExisting(...candidates: Array<string | undefined>): string | undefi
   return undefined;
 }
 
-async function sessionMtime(dir: string): Promise<number> {
+async function sessionMtime(dir: string): Promise<{ updatedAt: number; path?: string }> {
   let newest = 0;
+  let path: string | undefined;
   for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
     if (!entry.isFile()) continue;
     if (entry.name !== 'session.lock' && !PAYLOAD.test(entry.name)) continue;
@@ -76,12 +79,15 @@ async function sessionMtime(dir: string): Promise<number> {
     if (!handle) continue;
     try {
       const info = await handle.stat();
-      if (info.isFile() && info.mtimeMs > newest) newest = info.mtimeMs;
+      if (info.isFile() && info.mtimeMs >= newest) {
+        newest = info.mtimeMs;
+        if (PAYLOAD.test(entry.name)) path = join(dir, entry.name);
+      }
     } finally {
       await handle.close();
     }
   }
-  return newest;
+  return { updatedAt: newest, path };
 }
 
 async function loadMeta(root: string): Promise<{

@@ -314,7 +314,7 @@ export const ICONS = {
   chevronDown: pixelIcon(['#......#', '##....##', '.##..##.', '..####..', '...##...']),
   chevronUp: pixelIcon(['...##...', '..####..', '.##..##.', '##....##', '#......#']),
   arrowDown: pixelIcon(['...##...', '...##...', '...##...', '#######.', '.#####..', '..###...', '...#....'].map((r) => r.padEnd(8, '.'))),
-  /** OfficeCrew World 的城市（世界按钮）：高低不同的大楼。 */
+  /** Pixel Crew World 的城市（世界按钮）：高低不同的大楼。 */
   city: pixelIcon(['......##..', '..##..##..', '..##.####.', '####.#..#.', '#..#.####.', '####.#..#.', '#..#.####.', '####.#..#.', '##########']),
   /** 办公区（从城市返回的按钮）：带门的大楼。 */
   office: pixelIcon(['..######..', '..#.##.#..', '..######..', '..#.##.#..', '..######..', '..#.##.#..', '..##..##..', '..##..##..', '##########']),
@@ -335,7 +335,7 @@ export const ICONS = {
 
 export type IconKey = keyof typeof ICONS;
 
-/** OfficeCrew 的像素标志（在 /assets/brand/logo-mark.png 不存在时使用）：亮着窗户的大楼。 */
+/** Pixel Crew 的像素标志（在 /assets/brand/logo-mark.png 不存在时使用）：亮着窗户的大楼。 */
 export const FALLBACK_MARK = pixelIcon(
   [
     '.....######.....',
@@ -358,19 +358,19 @@ export const FALLBACK_MARK = pixelIcon(
 );
 
 /**
- * 「OfficeCrew」像素 logo，使用与品牌招牌相同的位图字体（assets/brand/signage.png，由
+ * 「Pixel Crew」像素 logo，使用与品牌招牌相同的位图字体（assets/brand/signage.png，由
  * scripts/assets/pixelart.py 生成）：Pixelify Sans 在这个尺寸下不够清晰。
- * c = 「Office」（米色），t = 「Crew」（琥珀色），s = 1 px 阴影。
+ * c = 「Pixel」（米色），t = 「Crew」（琥珀色），s = 1 px 阴影。
  */
 export const WORDMARK_ROWS = [
-  '.ccc....cc...cc..c..............ttt..................',
-  'c...c..c....c..................t...t.................',
-  'c...c..c....c...cc...ccc..ccc..t.....t.tt..ttt..t...t',
-  'c...c.ccc..ccc...c..c....c...c.t.....tt...t...t.t...t',
-  'c...c..c....c....c..c....ccccc.t.....t....ttttt.t.t.t',
-  'c...c..c....c....c..c....c.....t...t.t....t.....t.t.t',
-  '.ccc...c....c...ccc..ccc..ccc...ttt..t.....ttt...t.t.',
-  '..sss...s....s...sss..sss..sss...sss..s.....sss...s.s',
+  'cccc...c..............cc...ttt..........................',
+  'c...c..................c..t...t.........................',
+  'c...c.cc..c...c..ccc...c..t.....t.tt..ttt..t...t........',
+  'cccc...c...c.c..c...c..c..t.....tt...t...t.t...t........',
+  'c......c....c...ccccc..c..t.....t....ttttt.t.t.t........',
+  'c......c...c.c..c......c..t...t.t....t.....t.t.t........',
+  'c.....ccc.c...c..ccc..ccc..ttt..t.....ttt...t.t.........',
+  '.s.....sss.s...s..sss..sss..sss..s.....sss...s.s........',
 ] as const;
 
 export const WORDMARK = pixelIcon(WORDMARK_ROWS, { s: 'rgba(6, 8, 14, 0.62)', c: '#f4f1ea', t: '#fac665' }, 'ui-wordmark');

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OfficeCrew 的 statusline tap：在不读取凭证的前提下采集套餐用量（5 小时与每周）。
+// Pixel Crew 的 statusline tap：在不读取凭证的前提下采集套餐用量（5 小时与每周）。
 //
 // Claude Code 会通过 stdin 向 statusline 命令发送一个包含 `rate_limits` 的 JSON
 //（{five_hour:{used_percentage, resets_at}, seven_day:{...}}，resets_at 以秒为单位）。本脚本
@@ -15,7 +15,7 @@
 //    没有原始命令时不输出任何内容。
 //
 // 规则：纯 Node 且无依赖；采集过程中的任何失败都静默忽略 ——
-// statusline 绝不能因为 OfficeCrew 而崩溃或变慢。自动安装
+// statusline 绝不能因为 Pixel Crew 而崩溃或变慢。自动安装
 //（会备份 settings.json）：npm run usage:install。
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';

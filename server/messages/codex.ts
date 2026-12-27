@@ -17,7 +17,7 @@ import { tr } from '../../shared/i18n';
 
 /** 一次 `codex queue` 的超时时间。 */
 export const QUEUE_TIMEOUT_MS = 20_000;
-/** Codex 的 thread id（UUID；`codex queue --thread` 也接受名称，但 OfficeCrew 只发送 id）。 */
+/** Codex 的 thread id（UUID；`codex queue --thread` 也接受名称，但 Pixel Crew 只发送 id）。 */
 export const THREAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ERROR_MAX = 300;
 

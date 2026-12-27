@@ -48,7 +48,7 @@ function isLoopbackName(name: string): boolean {
 
 /**
  * 是本地 Host 头（`localhost`、`*.localhost`、127.x 或 `[::1]`；端口忽略）吗？终端、权限
- * 和消息用它，它们只服务从本机打开 OfficeCrew 的人：网络 IP 或
+ * 和消息用它，它们只服务从本机打开 Pixel Crew 的人：网络 IP 或
  * OFFICECREW_ALLOWED_HOSTS 里的名称（代理、隧道）都不行。缺失或无效：false。
  */
 export function isLoopbackHost(host: string | undefined): boolean {
@@ -119,7 +119,7 @@ export function createRequestGuard(opts: GuardOptions = {}): (req: IncomingMessa
       reject(
         res,
         403,
-        tr('不允许的 Host：{0}。请通过 http://localhost（或 IP）打开 OfficeCrew，', [String(host).slice(0, 100)]) +
+        tr('不允许的 Host：{0}。请通过 http://localhost（或 IP）打开 Pixel Crew，', [String(host).slice(0, 100)]) +
           tr('或在 OFFICECREW_ALLOWED_HOSTS 中允许此名称。'),
       );
       return true;

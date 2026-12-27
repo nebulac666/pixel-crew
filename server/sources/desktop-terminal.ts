@@ -8,10 +8,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TerminalEntry } from '../../shared/types';
-import { marked, oneLine, prepare, RESULT_MAX, RESULT_MAX_LINES, TEXT_MAX, TITLE_ARG_MAX, type TerminalParser } from './terminal';
+import { createTerminalParser, marked, oneLine, prepare, RESULT_MAX, RESULT_MAX_LINES, TEXT_MAX, TITLE_ARG_MAX, type TerminalParser } from './terminal';
 
 type Rec = Record<string, unknown>;
-type DesktopKind = 'workbuddy' | 'trae' | 'doubao' | 'cursor';
+type DesktopKind = 'workbuddy' | 'trae' | 'doubao' | 'cursor' | 'deepseek' | 'claude';
 
 function rec(v: unknown): Rec | undefined {
   return v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : undefined;
@@ -59,17 +59,20 @@ function speak(kind: 'user' | 'assistant', id: string, at: number, raw: string):
 class DesktopParser implements TerminalParser {
   private seq = 0;
   private lastAt = 0;
+  /** Claude 历史会话直接复用官方 JSONL 终端解析器（与其他工具同一 TerminalEntry 契约）。 */
+  private readonly claudeParser = createTerminalParser();
 
-  constructor(private readonly kind: DesktopKind) {}
+  constructor(private readonly kind: DesktopKind, private readonly fallbackAt = Date.now()) {}
 
   push(line: string): TerminalEntry[] {
+    if (this.kind === 'claude') return this.claudeParser.push(line);
     const row = rec(JSON.parse(line));
     if (!row) return [];
-    const at = toMs(row.timestamp) ?? toMs(row.message_summary_time) ?? (this.lastAt || Date.now());
+    const at = toMs(row.timestamp) ?? toMs(row.message_summary_time) ?? (this.lastAt || this.fallbackAt);
     this.lastAt = at;
     if (this.kind === 'doubao') return this.doubao(row, at);
     if (this.kind === 'trae') return this.trae(row, at);
-    if (this.kind === 'cursor') return this.cursor(row, at);
+    if (this.kind === 'cursor' || this.kind === 'deepseek') return this.cursor(row, at);
     return this.workbuddy(row, at);
   }
 
@@ -131,8 +134,8 @@ class DesktopParser implements TerminalParser {
   }
 }
 
-export function createDesktopTerminalParser(kind: DesktopKind): TerminalParser {
-  return new DesktopParser(kind);
+export function createDesktopTerminalParser(kind: DesktopKind, fallbackAt?: number): TerminalParser {
+  return new DesktopParser(kind, fallbackAt);
 }
 
 const MEMORY_DAY = /^\d{8}$/;

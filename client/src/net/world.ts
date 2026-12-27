@@ -1,4 +1,4 @@
-// 浏览器中的 OfficeCrew World：本地路由 /api/world/* 的客户端（OfficeCrew 本地服务器与
+// 浏览器中的 Pixel Crew World：本地路由 /api/world/* 的客户端（Pixel Crew 本地服务器与
 // 世界服务器通信；设备令牌永远不会到达浏览器），以及用于演示模式和测试的 FakeWorldApi
 // （?mock=1&world=...）。错误以 `{error: {code}}` 形式到达；界面翻译该代码
 // （ui/world/world-model.ts），绝不显示服务器的 `message`。
@@ -100,7 +100,7 @@ export interface WorldStatus {
   building?: WorldBuildingStatus;
   /** 为楼宇保存的主题（PUT /api/world/theme）；缺省 = 'auto'。 */
   theme?: WorldThemeChoice;
-  /** 该账号屏蔽了谁（阶段 5）：设置 › OfficeCrew World › 已屏蔽。 */
+  /** 该账号屏蔽了谁（阶段 5）：设置 › Pixel Crew World › 已屏蔽。 */
   blocked?: WorldBlockedPlayer[];
 }
 
@@ -115,7 +115,7 @@ export interface WorldCharacterInput {
 
 /**
  * 界面会翻译的代码：世界服务器的代码和本地服务器（shared/world/）的代码，另有两个只属于界面的代码：
- * `offline`（本地 OfficeCrew 未响应）和 `forbidden`（403 且无代码：来源校验拒绝了该页面）。
+ * `offline`（本地 Pixel Crew 未响应）和 `forbidden`（403 且无代码：来源校验拒绝了该页面）。
  */
 export const WORLD_UI_ERROR_CODES = [...WORLD_KNOWN_ERROR_CODES, 'offline', 'forbidden'] as const;
 export type WorldErrorCode = WorldKnownErrorCode | 'offline' | 'forbidden';
@@ -222,7 +222,7 @@ export function parseBuildingMeta(v: unknown): WorldBuildingMeta | undefined {
   if (v.left === true) b.left = true;
   if (v.stopped === true) b.stopped = true;
   if (typeof v.visitors === 'number' && Number.isInteger(v.visitors) && v.visitors >= 0) b.visitors = Math.min(v.visitors, 999);
-  // 阶段 5：当天的点赞、自 OfficeCrew 打开以来的敲门次数，以及是否有未查看的摘要。
+  // 阶段 5：当天的点赞、自 Pixel Crew 打开以来的敲门次数，以及是否有未查看的摘要。
   if (typeof v.likesToday === 'number' && Number.isInteger(v.likesToday) && v.likesToday >= 0) b.likesToday = v.likesToday;
   if (count(v.knocks) > 0) b.knocks = count(v.knocks);
   if (v.awaySummary === true) b.awaySummary = true;

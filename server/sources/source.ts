@@ -149,9 +149,15 @@ export class SourceSet {
 
 /** 找到的历史会话：对话文件，以及用于它的终端 parser。 */
 export interface HistorySession {
-  path: string;
+  /** 单一 JSONL 转录的真实路径；交付物索引从它读取（无单一转录的来源可省略）。 */
+  path?: string;
   /** 每次调用都返回**新** parser（文件被截断或替换时终端会新建一个）。 */
   createParser: () => TerminalParser;
+  /**
+   * 非单一 JSONL 的来源（DeepSeek 的 zstd 正文、TRAE 的多文件 memory/topics/命令）整份给出对话。
+   * 存在时历史终端优先用它，与实时 agent 终端的 entriesOf 同一口径。
+   */
+  entries?: () => TerminalEntry[];
 }
 
 /** resolve() 的结果：会话或 HTTP 错误。 */

@@ -1,7 +1,7 @@
-// ALTCHA：OfficeCrew World 服务器在注册和发邮件时要求的工作量证明（代替
+// ALTCHA：Pixel Crew World 服务器在注册和发邮件时要求的工作量证明（代替
 // captcha）。服务器发送 {algorithm, challenge, salt, maxnumber, signature}；求解方找到满足
 // SHA-256(salt + n) = challenge 的数字 n（0..maxnumber），并以 base64 返回 JSON {algorithm, challenge, number, salt, signature, took}
-// （ALTCHA 组件的格式）。求解由 OfficeCrew 的本地服务器用暴力搜索完成，无任何依赖。
+// （ALTCHA 组件的格式）。求解由 Pixel Crew 的本地服务器用暴力搜索完成，无任何依赖。
 //
 // 搜索分批进行，每批之间把控制权交还事件循环：期间办公室仍能正常响应。
 import { createHash } from 'node:crypto';

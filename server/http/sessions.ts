@@ -33,9 +33,9 @@ const TERMINAL_ROUTE = /^\/api\/sessions\/([^/]+)\/([^/]+)\/terminal$/;
 
 /** 开关为什么拒绝请求（undefined = 放行）：与 agent 终端相同的文案。 */
 export function sessionsLockError(enabled: boolean, host: string | undefined, trusted?: boolean): string | undefined {
-  if (!enabled) return tr('终端已禁用：仅当 OfficeCrew 只能从本机访问时可用');
+  if (!enabled) return tr('终端已禁用：仅当 Pixel Crew 只能从本机访问时可用');
   if (trusted === false) return tr('不允许远程访问（详见 OFFICECREW_REMOTE_ALLOW）');
-  if (trusted === undefined && !isLoopbackHost(host)) return tr('仅可从运行 OfficeCrew 的电脑打开终端（http://localhost 或 http://127.0.0.1）');
+  if (trusted === undefined && !isLoopbackHost(host)) return tr('仅可从运行 Pixel Crew 的电脑打开终端（http://localhost 或 http://127.0.0.1）');
   return undefined;
 }
 
@@ -87,5 +87,5 @@ export function handleSessionsRoute(req: IncomingMessage, res: ServerResponse, p
   if (account === undefined || sessionId === undefined) return sendJson(res, 400, { error: tr('地址无效') });
   const found = history.resolve(account, sessionId);
   if ('error' in found) return sendJson(res, found.status, { error: found.error });
-  terminals.attachSession(req, res, `session:${account}:${sessionId}`, found.path, found.createParser);
+  terminals.attachSession(req, res, `session:${account}:${sessionId}`, found.path, found.createParser, found.entries);
 }

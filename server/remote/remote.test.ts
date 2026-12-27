@@ -90,7 +90,7 @@ describe('setup e anúncio', () => {
     expect(isValidDomain('10.0.0.1')).toBe(false);
     expect(mdnsCommand('darwin', 'myclaude', '192.168.1.10', 443)).toEqual({
       cmd: 'dns-sd',
-      args: ['-P', 'OfficeCrew (myclaude)', '_https._tcp', 'local', '443', 'myclaude.local', '192.168.1.10'],
+      args: ['-P', 'Pixel Crew (myclaude)', '_https._tcp', 'local', '443', 'myclaude.local', '192.168.1.10'],
     });
     expect(mdnsCommand('linux', 'myclaude', '192.168.1.10', 443)).toEqual({ cmd: 'avahi-publish', args: ['-a', '-R', 'myclaude.local', '192.168.1.10'] });
     expect(mdnsCommand('win32', 'myclaude', '192.168.1.10', 443)).toBeUndefined();
@@ -232,7 +232,7 @@ describe.skipIf(!HAS_OPENSSL)('certificados (openssl)', () => {
       req.end();
     });
     expect(redirect).toEqual({ status: 308, location: `https://myclaude.local:${port}/x?y=1` });
-    // OfficeCrew 不认识的名字不会触发重定向（绝不把浏览器送去别处）。
+    // Pixel Crew 不认识的名字不会触发重定向（绝不把浏览器送去别处）。
     const foreign = await new Promise<number>((ok, fail) => {
       const req = http.request({ host: '127.0.0.1', port, path: '/', headers: { Host: 'evil.example' } }, (res) => {
         res.resume();

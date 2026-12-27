@@ -82,6 +82,6 @@ export function createMessageRoutes(registry: MessageRegistry): (req: IncomingMe
     }
     const msg = registry.get(id);
     if (msg) sendJson(res, 200, msg);
-    else sendJson(res, 404, { error: tr('未知消息：已处理超过 10 分钟，或 OfficeCrew 已重启') });
+    else sendJson(res, 404, { error: tr('未知消息：已处理超过 10 分钟，或 Pixel Crew 已重启') });
   };
 }

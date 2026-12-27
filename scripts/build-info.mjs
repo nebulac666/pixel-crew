@@ -1,5 +1,5 @@
-// 写入 dist/build.json，记录 OfficeCrew 的 commit 以及该副本是否被修改（由 `npm run build:server` 调用）。
-// server/build.ts 会读取该文件（readBuildInfo），OfficeCrew World 的 `hello` 会发送 {commit, dirty}，让服务端
+// 写入 dist/build.json，记录 Pixel Crew 的 commit 以及该副本是否被修改（由 `npm run build:server` 调用）。
+// server/build.ts 会读取该文件（readBuildInfo），Pixel Crew World 的 `hello` 会发送 {commit, dirty}，让服务端
 // 知道这是不是官方发布（shared/world/protocol.ts，BuildInfo）。
 //
 // - commit: `git rev-parse HEAD`；没有 git（以 .zip 下载的目录、不带 .git 的 Docker 构建）= "unknown"。

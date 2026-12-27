@@ -1,4 +1,4 @@
-"""OfficeCrew 资源的后期处理与合成（由 AI 图像生成像素画）。
+"""Pixel Crew 资源的后期处理与合成（由 AI 图像生成像素画）。
 
 用法（在项目根目录执行；需要 Pillow 和 numpy）：
     python3 -E scripts/assets/postprocess.py                  # 生成全部内容 + manifest + 拼贴图
@@ -215,7 +215,7 @@ def build_brand(detailed: Image.Image | None, out_root: Path) -> dict:
 
 
 def build_og(detailed: Image.Image | None, illustration: Image.Image | None, out_root: Path) -> str:
-    """分享卡片：上方是插图，面板中是楼宇、"OfficeCrew" 和标语。"""
+    """分享卡片：上方是插图，面板中是楼宇、"Pixel Crew" 和标语。"""
     w, h = 600, 315
     # 背景取插图角落的深蓝色，让拼接处看不出来
     night = illustration.convert("RGBA").getpixel((0, 0)) if illustration is not None else px.hex_rgb(NIGHT) + (255,)
@@ -238,9 +238,9 @@ def build_og(detailed: Image.Image | None, illustration: Image.Image | None, out
     mx = 28
     og.alpha_composite(mark, (mx, h - 12 - mark.height))
     tx, ty = mx + mark.width + 20, panel_top + 12
-    og.alpha_composite(art.text_image("Office", "#f4f1ea", 4, shadow="#05070c"), (tx, ty))
-    og.alpha_composite(art.text_image("Crew", "#fac665", 4, shadow="#05070c"), (tx + (art.text_width("Office") + 1) * 4, ty))
-    lines = ["Your Claude Code agents, live,", "in a pixel art office."]
+    og.alpha_composite(art.text_image("Pixel", "#f4f1ea", 4, shadow="#05070c"), (tx, ty))
+    og.alpha_composite(art.text_image("Crew", "#fac665", 4, shadow="#05070c"), (tx + (art.text_width("Pixel") + 1) * 4, ty))
+    lines = ["7 AI coding agents, live,", "in a pixel art office."]
     for i, line in enumerate(lines):
         img = art.text_image(line, "#c9d3e3", 2)
         if tx + img.width > w - 12:

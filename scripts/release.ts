@@ -1,5 +1,5 @@
 // 把 package.json 中的版本发布到 GitHub：检查 CHANGELOG.md 是否有该版本的章节，创建 vX.Y.Z 标签和
-// release，并用该章节的文本作为发布说明（OfficeCrew 在“设置 › 关于 › 查看更新内容”中打开的就是它）。
+// release，并用该章节的文本作为发布说明（Pixel Crew 在“设置 › 关于 › 查看更新内容”中打开的就是它）。
 //   npm run release                -> 发布（需要已认证的 gh）
 //   npm run release -- --dry-run   -> 只检查和显示说明
 // 在此之前：先在 package.json 中升级版本（npm version minor --no-git-tag-version），在 CHANGELOG.md 中写好章节，
@@ -110,7 +110,7 @@ function main(argv: string[]): void {
   if (tagExists) fail(`a tag ${tag} já existe: suba a versão no package.json antes.`);
   const notes = unwrapMarkdown(section);
 
-  console.log(`OfficeCrew ${tag}\n\n${notes}\n`);
+  console.log(`Pixel Crew ${tag}\n\n${notes}\n`);
   if (args.dryRun) {
     console.log('(--dry-run: nada foi publicado)');
     return;
@@ -120,9 +120,9 @@ function main(argv: string[]): void {
   try {
     const file = join(dir, 'notas.md');
     writeFileSync(file, `${notes}\n`);
-    run('git', ['tag', '-a', tag, '-m', `OfficeCrew ${tag}`]);
+    run('git', ['tag', '-a', tag, '-m', `Pixel Crew ${tag}`]);
     run('git', ['push', 'origin', tag]);
-    const url = run('gh', ['release', 'create', tag, '--verify-tag', '--title', `OfficeCrew ${tag}`, '--notes-file', file]);
+    const url = run('gh', ['release', 'create', tag, '--verify-tag', '--title', `Pixel Crew ${tag}`, '--notes-file', file]);
     console.log(`✓ Release publicada: ${url}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });

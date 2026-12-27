@@ -7,71 +7,41 @@
 <h1 align="center">Pixel Crew</h1>
 
 <p align="center">
-  <strong>别再让 AI 躲在终端里。</strong><br />
-  把 WorkBuddy、Codex、Claude Code 等 7 款编程助手请进同一间像素办公室——<br />
+  <strong>你的 AI 智能体，不该躲在终端里。</strong><br />
+  把 <b>WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek</b> 请进同一间像素办公室——<br />
   谁在写代码、谁在等你拍板、谁调了子智能体、谁今天摸鱼，一眼看完。
 </p>
 
 <p align="center">
-  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/node-%E2%89%A522.12-5fa04e?logo=node.js&logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white" />
-  <img alt="零运行时依赖" src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-f08a3c" />
-  <img alt="7 端统一" src="https://img.shields.io/badge/%E7%BB%9F%E4%B8%80%E9%80%82%E9%85%8D-7%20%E7%AB%AF-8e44ad" />
-  <img alt="界面语言" src="https://img.shields.io/badge/%E7%95%8C%E9%9D%A2-%E4%B8%AD%20%C2%B7%20EN%20%C2%B7%20PT%20%C2%B7%20ES%20%C2%B7%20FR-4aa8e8" />
-  <img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
+  <a href="README.md"><b>简体中文</b></a> · <a href="README.en.md">English</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/office.gif" width="860" alt="Pixel Crew 办公室动画：小人在工位上打字，子智能体带着标记和气泡活动" />
+  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/node-%E2%89%A522.12-5fa04e?logo=node.js&logoColor=white" />
+  <img alt="零运行时依赖" src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-f08a3c" />
+  <img alt="七端统一" src="https://img.shields.io/badge/%E7%BB%9F%E4%B8%80%E9%80%82%E9%85%8D-7%20%E7%AB%AF-8e44ad" />
+  <img alt="Apache-2.0 许可" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/overview.png" width="860" alt="Pixel Crew 办公室全景：顶栏显示 PixelCrew 标识，左侧是项目与智能体列表，中央是按真实项目划分的房间，小人在工位打字、等待或在休息区活动" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/office.gif" width="860" alt="Pixel Crew 办公室动画：小人在工位上打字、子智能体带着 SUB 标记活动，气泡实时显示当前工具调用" />
 </p>
 
 ---
 
 ## 为什么是 Pixel Crew
 
-你同时开着好几个 AI 助手，派了子任务，离开屏幕十分钟回来——**谁干完了、谁卡住了、谁在等你回话、昨晚那笔 token 到底花在哪**，全靠翻一堆终端和数据库。
+同时开着 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek，派了子任务，离开屏幕十分钟回来——**谁干完了、谁卡住了、谁在等你回话、昨晚那笔 token 到底花在哪**，全靠翻一堆终端和数据库。
 
-Pixel Crew 把这些散落的会话文件变成一间**有空间感的实时仪表盘**：
+Pixel Crew 只读这些工具本来就会写下的本机会话文件，把它们变成一间**有空间感的实时仪表盘**：每个真实项目是一间房，每个会话是一个有名字、会打字、会举手、会休息的小人。不装插件、不改任何工具的会话数据，**默认只监听 `127.0.0.1`**。
 
-```
-  +-------------------------------------------------------------------+
-  |  Pixel Crew           会话 14 · 工作中 3 · 等待你 1       用量刷新 2 分钟前 |
-  +---------------+------------------------+---------------------------+
-  | 赚赚赚          |  日常生活               |  股票量化                  |
-  |  [A股短线] 打字  |  [交接] 等你拍板        |  [因子回测] shell          |
-  |  [研报] 子智能体 |  [积分自动领取] 空闲    |  [复盘] 休息中             |
-  |  历史 1.2M · 今日 86K | 历史 412K · 今日 0 | 历史 980K · 今日 152K    |
-  +---------------+------------------------+---------------------------+
-  |                          每日看板 / 详情抽屉                          |
-  |  历史 token 榜 · 历史工时榜 · 今日 token 榜 · 今日工时榜 · 今日摸鱼榜      |
-  +-------------------------------------------------------------------+
-```
+## 60 秒跑起来
 
-**全部只读本机会话文件，不读凭据、不上传内容、默认只监听 `127.0.0.1`。**
-
-## 五个让你回不去的细节
-
-| | 能力 | 怎么做到 |
-|---|---|---|
-| **01** | **7 端同口径进场** | WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek 走同一套 30 天窗口、命名、房间归属、状态机与实时同步 |
-| **02** | **算得清的 token 账** | 逐请求求和**含缓存命中**的总处理量（input + output + cache read + cache creation），不是只看输出；本地自然日归 30 天 / 7 天 / 当天 |
-| **03** | **房间按真实项目汇总** | 房间用量 = 该 `cwd` 下**全部历史会话**（含已删/归档），而不是只算当前坐着的那一小人；父子调用拆分「本人 / 调用的子智能体」 |
-| **04** | **每日看板与摸鱼榜** | 历史 token、历史工作时间、今日 token、今日工作时间四榜 + 今日摸鱼榜，冠亚季军标识，点击直达详情 |
-| **05** | **真的实时** | 200ms 数据库监听 + 文件监听 + 5 分钟用量轮询；新增/删除/归档/改名/拖入项目即时同步，不留幽灵小人 |
-
-## 数据口径（不含糊）
-
-| 指标 | 口径 |
-|---|---|
-| `token` | 每条请求 `input + output + cache_read_input + cache_creation_input`，按 `message.id` 去重后求和 |
-| 工作时长 | 相邻真实活动间隔 ≤ 30 分钟合并为一段，跨段累计；与 token 同窗口展示「历史 XX分钟 · 今日 XX分钟」 |
-| 空闲起点 | 从**上次工作结束**算起（`lastWorkEndAt`），不是从会话创建算起；等待团队成员仍记为工作中 |
-| 积分消耗 | 从 `session_usage.credit_json` 按请求时间归本地自然日，顶栏直接显示 `XX分` |
-| 房间归属 | 真实 `cwd` / `space_id` / `project_roots` 最长路径匹配；会话拖入别的项目，小人立刻搬家 |
-| 刷新节奏 | 会话 200ms DB watch / 文件 watch；用量统一 5 分钟刷新，右上角显示「多久前刷新」 |
-| 不估算 | 读不到 token 的来源保持 0，绝不编造统计 |
-
-## 两分钟跑起来
+**需要**：Node.js ≥ 22.12（内置 `node:sqlite`），macOS / Linux / Windows；本机至少用过上面任意一款工具。
 
 ```bash
 git clone https://github.com/nebulac666/pixel-crew.git
@@ -83,13 +53,30 @@ npm run build
 
 打开 **<http://127.0.0.1:8181>**。
 
-`./start-clean.sh` 会清掉沙箱注入的临时变量并以 detached 方式脱离当前终端常驻，适合在带沙箱的 AI 工具里启动；也可以直接 `npm start` 或用 Docker：
+- `./start-clean.sh` 会清掉沙箱注入的临时变量，并以 detached 方式脱离当前终端常驻，适合在带沙箱的 AI 工具里启动；也可以直接 `npm start`。
+- 想用 Docker：`npm run docker:up`（只挂载检测到的工具目录，只读）。
+- 本机还没有真实会话：`OFFICECREW_DEMO=1 npm run dev` 先看模拟效果。
 
-```bash
-npm run docker:up      # 只挂载检测到的工具目录（只读），跟随 Docker 自启
-```
+## 一眼看懂办公室
 
-没有真实会话也能先看效果：`OFFICECREW_DEMO=1 npm run dev`。
+- **七端同口径进场** — WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek 共用同一套 30 天窗口、命名、房间归属、状态机、实时同步与会话历史日历
+- **算得清的 token 账** — 逐请求求和 `input + output + cache_read_input + cache_creation_input`（含缓存命中），按本地自然日归 30 天 / 7 天 / 当天，不是只看输出
+- **房间按真实项目汇总** — 房间用量 = 该 `cwd` 下**全部历史会话**（含已删/归档），而不是只算当前坐着的那一小人；详情拆「本人 / 调用的子智能体」
+- **每日看板与摸鱼榜** — 历史 token、历史工时、今日 token、今日工时四榜 + 今日摸鱼榜，冠亚季军标识，点击直达详情
+- **真的实时** — 200 ms 数据库监听 + 文件监听 + 5 分钟用量轮询；新增 / 删除 / 归档 / 改名 / 拖入项目即时同步，不留幽灵小人
+- **不估算、不编造** — 读不到 token 的来源保持 0；界面支持简体中文 / English / Português / Español / Français，四套译文 3142/3142 覆盖并有强制一致性测试
+
+## 数据口径（不含糊）
+
+| 指标 | 口径 |
+|---|---|
+| `token` | 每条请求 `input + output + cache_read_input + cache_creation_input`，按 `message.id` 去重后求和 |
+| 工作时长 | 相邻真实活动间隔 ≤ 30 分钟合并为一段，跨段累计；与 token 同窗口展示「历史 XX分钟 · 今日 XX分钟」 |
+| 空闲起点 | 从**上次工作结束**算起（`lastWorkEndAt`），不是从会话创建算起；等待团队成员仍记为工作中 |
+| 积分消耗 | 从 `session_usage.credit_json` 按请求时间归本地自然日，顶栏直接显示 `XX分` |
+| 房间归属 | 真实 `cwd` / `space_id` / `project_roots` 最长路径匹配；会话拖入别的项目，小人立刻搬家 |
+| 刷新节奏 | 会话 200 ms DB watch / 文件 watch；用量统一 5 分钟刷新，右上角显示「多久前刷新」 |
+| 不估算 | 读不到 token 的来源保持 0，绝不编造统计 |
 
 ## 支持的工具与可读边界
 
@@ -103,7 +90,9 @@ npm run docker:up      # 只挂载检测到的工具目录（只读），跟随 
 | **豆包工作** | `Application Support/DoubaoWork` 会话目录 | `trajectory.jsonl` 逐请求 token 与工作时长 |
 | **DeepSeek** | `~/.dsh` 会话目录（zstd 解压） | `session.v4.jsonl.zstd` 逐请求 token 与工作时长 |
 
-> 7 端之外，各自独立的 CLI 数据目录（如 `~/.workbuddy-cli`、`~/.trae-cli`、`~/.doubao-cli`）也会在目录不同时接入，避免同一批会话出现两次。
+> 这七款工具之外，各自独立的 CLI 数据目录（如 `~/.workbuddy-cli`、`~/.trae-cli`、`~/.doubao-cli`）也会在目录不同时接入，避免同一批会话出现两次。
+>
+> **做不到的部分如实说明**：Cursor、TRAE CN、豆包工作、DeepSeek 只做只读查看，没有双向消息、权限审批、waiting-shell 精细状态与独立子智能体小人；TRAE CN 会话原文加密，token 记 0 不估算；积分消耗目前仅 WorkBuddy 有。
 
 ## 常用功能
 
@@ -111,7 +100,7 @@ npm run docker:up      # 只挂载检测到的工具目录（只读），跟随 
 - **每日看板**：四榜 + 今日摸鱼榜，前三名有冠亚季军标识，点击直达详情
 - **办公室发消息 / 批准权限**：仅限本机回环地址启用；Codex 走 `codex queue`，Claude Code 可通过 `npm run mod:install` 装插件
 - **主题与回放**：多套节日主题、白天黑夜、当日延时摄影回放
-- **四语言全覆盖**：界面支持中 / 英 / 葡 / 西 / 法；四套词典 3133/3133 覆盖并有强制一致性测试
+- **界面语言切换**：设置页一键切换简体中文 / English / Português / Español / Français
 
 ## 隐私与安全
 
@@ -131,27 +120,30 @@ npm run docker:up      # 只挂载检测到的工具目录（只读），跟随 
 | `OFFICECREW_WORKBUDDY_DAYS` / `*_DAYS` | `30` | 各工具历史进场窗口 |
 | `OFFICECREW_CLAUDE_DIRS` / `OFFICECREW_CODEX_DIRS` | 自动发现 | 逗号分隔的账号目录 |
 | `OFFICECREW_WORKBUDDY_DIR` | `~/.workbuddy` | WorkBuddy 数据根 |
-| `OFFICECREW_TRAE_DIR` / `OFFICECREW_DOUBAO_DIR` / `OFFICECREW_DEEPSEEK_DIR` / `OFFICECREW_CURSOR_DIR` | 按平台自动 | 其余四家数据根 |
+| `OFFICECREW_TRAE_DIR` | 按平台自动 | TRAE CN 数据根 |
+| `OFFICECREW_DOUBAO_DIR` | 按平台自动 | 豆包工作数据根 |
+| `OFFICECREW_DEEPSEEK_DIR` | 按平台自动 | DeepSeek 数据根 |
+| `OFFICECREW_CURSOR_DIR` | 按平台自动 | Cursor 数据根 |
 | `OFFICECREW_LANG` | 跟随系统 | `zh-CN` / `en` / `pt-BR` / `es` / `fr` |
 | `OFFICECREW_TERMINAL` | `1`（仅本机） | `0` 关闭终端与发消息 |
 | `OFFICECREW_WORLD` | `0` | `1` 开启线上世界（需同时配置 `OFFICECREW_WORLD_URL`） |
 
 历史配置项与完整说明见 [上游原始英文文档](docs/upstream/README.en.md)。
 
-## 开发
+## 开发与验证
 
 ```bash
-npm run typecheck   # 类型检查
-npm test            # 2086 通过（194 个测试文件，0 失败）
-npm run i18n:check  # 四套词典 3133/3133 覆盖
-npm run build       # 构建 dist/
+npm run verify     # typecheck + i18n:check + brand:check + test + build
+npm test           # 2103 通过（198 个测试文件，0 失败）
+npm run i18n:check # 四套译文 3142/3142 覆盖
+npm run build      # 构建 dist/
 ```
 
-服务端 `server/`（Node 内置模块，零运行时依赖），前端 `client/`，共享协议 `shared/`；界面文案统一走 `tr('中文原文')`。
+服务端 `server/`（Node 内置模块，零运行时依赖），前端 `client/`，共享协议 `shared/`；界面文案统一走 `tr('中文原文')`，`npm run brand:check` 防止旧品牌回退（包含顶栏像素字模与图片资源检查）。
 
 ## 致谢与许可
 
-**Pixel Crew 站在巨人的肩膀上。** 本项目是 [OfficeCrew](https://github.com/musenli-agent/officecrew)（作者 musenli，Apache-2.0）的独立改造分支，并承袭自 [Habblaud](https://github.com/marmottajr/habblaud)（作者 Márcio Junior，MIT）。原项目搭好了像素办公室、社交模拟、终端与跨工具框架；Pixel Crew 在此基础上把 WorkBuddy 等 7 端重写为统一口径的实时统计与同步适配。
+**Pixel Crew 站在巨人的肩膀上。** 本项目是 [OfficeCrew](https://github.com/musenli-agent/officecrew)（作者 musenli，Apache-2.0）的独立改造分支，并承袭自 [Habblaud](https://github.com/marmottajr/habblaud)（作者 Márcio Junior，MIT）。原项目搭好了像素办公室、社交模拟、终端与跨工具框架；Pixel Crew 在此基础上将 **WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek** 重写为统一口径的实时统计与同步适配，并补齐七端历史提供者与每日看板。
 
 - 完整保留上游 `LICENSE`（Apache-2.0）、`NOTICE` 与 `licenses/` 第三方许可（xterm.js、Pixelify Sans 等）
 - 所有修改过的文件均带有显著 `Modified 2026 by nebulac666 for Pixel Crew` 声明，完整清单见 [MODIFICATIONS.md](MODIFICATIONS.md)

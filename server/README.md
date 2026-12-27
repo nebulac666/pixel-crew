@@ -1,4 +1,4 @@
-# OfficeCrew 服务器
+# Pixel Crew 服务器
 
 纯 Node（无运行时依赖）。监视本机所有账户下 Claude Code **已打开**的会话，维护办公室模型并通过 SSE 广播全部内容。
 
@@ -15,7 +15,7 @@ npm run build && npm start   # 生产：提供 dist/client
 | 活动、任务、标题、数字 | `<config>/projects/<cwd>/<sessionId>.jsonl`（启动时读取最后约 1 MB；开头在后台读取） |
 | 子 agent（包括 workflow 的） | `<config>/projects/<cwd>/<sessionId>/subagents/**/agent-*.jsonl` + `.meta.json` |
 | 账户（邮箱、组织）和用量缓存 | `~/.claude.json`（默认账户）或 `<config>/.claude.json` —— 只读这些字段 |
-| 实时用量（5 h 与每周） | `~/.officecrew/usage/<account>.json`，由 OfficeCrew 的 mod（`npm run mod:install`）或 `scripts/statusline-tap.mjs`（`npm run usage:install`）写入 |
+| 实时用量（5 h 与每周） | `~/.officecrew/usage/<account>.json`，由 Pixel Crew 的 mod（`npm run mod:install`）或 `scripts/statusline-tap.mjs`（`npm run usage:install`）写入 |
 | 账户快捷方式（`c`、`d`…） | `~/.zshrc`、`~/.bashrc`、`~/.zprofile`、`~/.bash_profile` 中的 `alias x='... claude ...'` 行 |
 
 **Forks**（继承父级上下文的子 agent）：transcript 以一行 `fork-context-ref` 开头，其中包含父级 `Agent` 调用的副本

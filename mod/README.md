@@ -1,4 +1,4 @@
-# OfficeCrew 的 Claude Code plugin
+# Pixel Crew 的 Claude Code plugin
 
 本仓库同时也是一个 Claude Code 的 plugin marketplace：`.claude-plugin/marketplace.json`（在根目录）列出 marketplace
 `officecrew`，含三个 plugin，各自位于这里的每个文件夹：`officecrew` mod（只观察）、`officecrew-permissoes`（通过办公室
@@ -21,16 +21,16 @@
   `npm run usage:install`：你的 statusline 保持原样。账户是 `CLAUDE_CONFIG_DIR` 中的文件夹（第一项）或
   `~/.claude`（`~` 即 `HOME`；Windows 上没有它时用 `USERPROFILE`）。与 10 s 内已写入的相同值不会重写；写入失败
   = 静默。
-- **提示符下方的"需要你"：** 每 5 s 询问本地 OfficeCrew
+- **提示符下方的"需要你"：** 每 5 s 询问本地 Pixel Crew
   （`GET http://127.0.0.1:<OFFICECREW_PORT 或 8181>/api/mod/summary`）谁在等待，已排除本会话及其
   子 agent，并显示 `🏢 Valentina precisa de você em loja-virtual` 或
   `🏢 2 precisam de você: Valentina (loja-virtual), Elias (app-mobile)`（最多 3 个名字，之后是"以及另外 N 个"）。
-  无人等待或 OfficeCrew 不在线：该行消失；不在线时，询问改为每 30 s 一次，直到它回来。只在会绘制的会话中
+  无人等待或 Pixel Crew 不在线：该行消失；不在线时，询问改为每 30 s 一次，直到它回来。只在会绘制的会话中
   （在 `claude -p` 中不做任何询问）。
 - **`/officecrew`：** 整个办公室的摘要，由 mod 自己回答（不调用模型，不消耗用量）：
 
   ```
-  OfficeCrew 0.3.0，运行于 http://localhost:8181
+  Pixel Crew 1.0.0，运行于 http://localhost:8181
   7 个智能体 · 3 个工作中 · 2 个需要你处理
   ✋ Valentina（loja-virtual）：批准权限 · 可以在办公室里回答
   ✋ Elias（app-mobile）：在终端回答

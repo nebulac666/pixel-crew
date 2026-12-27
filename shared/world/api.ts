@@ -1,4 +1,4 @@
-// OfficeCrew World 的本地路由（/api/world/*，server/world/http.ts）：OfficeCrew 页面向本地
+// Pixel Crew World 的本地路由（/api/world/*，server/world/http.ts）：Pixel Crew 页面向本地
 // 服务器请求的内容，由本地服务器代为与世界服务器通信。只在本机端口、本机 Host 上提供（绝不通过手机端口），
 // 并且所有以账号身份执行的操作都需要终端锁（本机绑定）。设备 token 永远不会到达这里。
 //
@@ -167,7 +167,7 @@ export interface WorldBuildingStatus {
   lastAck?: { ok: boolean; error?: UplinkAckError };
   /**
    * 世界服务器关闭了连接且楼房已停止：`banned`/`suspended`（账号）、`update`（旧版本：请更新）、
-   * `other-device`（账号在其他地方连接了；通过"恢复"或重新打开 OfficeCrew 回来）、`waiting`、
+   * `other-device`（账号在其他地方连接了；通过"恢复"或重新打开 Pixel Crew 回来）、`waiting`、
    * `no_player`、`unauthorized`（账号在另一端发生变化；这里的状态已更新）。
    */
   stopped?: WorldBuildingStop;
@@ -182,7 +182,7 @@ export interface WorldBuildingStatus {
   unverified?: true;
   /** 今天收到的赞（见 WorldBuildingMeta.likesToday）。 */
   likesToday?: number;
-  /** 从这个 OfficeCrew 打开以来敲门的次数（见 WorldBuildingMeta.knocks）。 */
+  /** 从这个 Pixel Crew 打开以来敲门的次数（见 WorldBuildingMeta.knocks）。 */
   knocks?: number;
   /** "当你不在时"尚未查看（↓ `away.summary` 或 /v1/me）：访问、赞和印章，不含具体是谁。 */
   summary?: AwaySummary;
@@ -209,7 +209,7 @@ export interface WorldBuildingMeta {
   /** 今天收到的赞（↓ `likes.today` 或 /v1/me；第 5 阶段）：工具栏上的 "❤️ 3 hoje" 徽章。 */
   likesToday?: number;
   /**
-   * 从这个 OfficeCrew 打开以来敲门的次数（↓ `knock {}`，不带名字；仅在可见性中开启了 `knocks` 时）：
+   * 从这个 Pixel Crew 打开以来敲门的次数（↓ `knock {}`，不带名字；仅在可见性中开启了 `knocks` 时）：
    * 数字上升时页面会显示提示。
    */
   knocks?: number;
@@ -383,7 +383,7 @@ export interface WorldSceneSnapshot {
 
 /** GET /api/world/status（以及 verify、login 和 logout 的响应）。 */
 export interface WorldStatus {
-  /** 可以在这个 OfficeCrew 中以账号身份操作（终端锁已开启：只能通过本机访问）。 */
+  /** 可以在这个 Pixel Crew 中以账号身份操作（终端锁已开启：只能通过本机访问）。 */
   available: boolean;
   configured: boolean;
   state: WorldState;
@@ -400,7 +400,7 @@ export interface WorldStatus {
   building?: WorldBuildingStatus;
   /** 为楼房保存的主题 (PUT /api/world/theme)；不存在 = 'auto'。 */
   theme?: WorldThemeChoice;
-  /** 本账号屏蔽的人 (/v1/me；第 5 阶段)：设置 › OfficeCrew World › 已屏蔽。 */
+  /** 本账号屏蔽的人 (/v1/me；第 5 阶段)：设置 › Pixel Crew World › 已屏蔽。 */
   blocked?: WorldBlockedPlayer[];
 }
 

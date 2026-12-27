@@ -336,6 +336,7 @@ export class ClaudeWatcher implements AgentSource {
         startedAt: entry.startedAt ?? this.now(),
         status: st.status ?? 'idle',
         waitingFor: st.waitingFor,
+        at: t.state.lastAt || undefined,
       });
     } else if (t.sessionId !== entry.sessionId) {
       // 同一进程中的 /clear 或 /resume：同一个角色，新的 transcript。

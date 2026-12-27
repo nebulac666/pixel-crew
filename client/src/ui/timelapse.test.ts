@@ -25,6 +25,8 @@ vi.mock('./update');
 vi.mock('./viewport');
 vi.mock('./topbar', () => ({ TopBar: class {
   panelGroup = { prepend() {} };
+  // WorldDialog 会据此控制显隐与 aria-expanded；测试桩需给出真实按钮接口。
+  worldBtn = { hidden: false, setAttribute() {}, getAttribute: () => null };
   addPanelButton() {}
   addStatus() {}
   render() {}

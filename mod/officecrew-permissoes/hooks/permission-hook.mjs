@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OfficeCrew 的 PermissionRequest hook：让你通过办公室批准或拒绝 Claude Code 的权限请求
+// Pixel Crew 的 PermissionRequest hook：让你通过办公室批准或拒绝 Claude Code 的权限请求
 //（"Do you want to…"），并回答 AskUserQuestion 的提问。它通过以下方式之一接入会话
 //（本文件是两者的唯一来源）：
 //
@@ -13,7 +13,7 @@
 // Claude Code 在终端显示对话框，同时运行这个 hook（以先回答的为准）；在后台子代理中，
 // 对话框只有在 hook 结束后才会出现。本 hook 会：
 // 1. 从 stdin 读取请求 JSON（session_id、tool_name、tool_input、permission_suggestions...）；
-// 2. 发给 POST http://127.0.0.1:<端口>/api/permissions。如果 OfficeCrew 没有应答、拒绝了
+// 2. 发给 POST http://127.0.0.1:<端口>/api/permissions。如果 Pixel Crew 没有应答、拒绝了
 //   （功能关闭），或表示没有打开的页面、不认识该会话，就立刻退出，不做决定：终端照常继续；
 // 3. 否则在 GET /api/permissions/:id/wait 上等待决定（每次应答最长 25 秒，循环进行）直到
 //   超时（默认 5 分钟：--timeout <秒> 或 OFFICECREW_PERMISSION_TIMEOUT）；
@@ -33,11 +33,11 @@ const MIN_TIMEOUT_S = 5;
 const MAX_TIMEOUT_S = 86_400;
 /** 每次 long-poll 的最长等待（服务端返回 "pending" 后，hook 再问一次）。 */
 const WAIT_S = 25;
-/** 登记请求：如果 OfficeCrew 在这段时间内没有应答，说明它未运行（或卡住了）。 */
+/** 登记请求：如果 Pixel Crew 在这段时间内没有应答，说明它未运行（或卡住了）。 */
 const REGISTER_TIMEOUT_MS = 2_000;
 const STDIN_TIMEOUT_MS = 5_000;
 const MAX_STDIN = 8 * 1024 * 1024;
-/** 发给 OfficeCrew 的参数文本（服务端只显示预览）。 */
+/** 发给 Pixel Crew 的参数文本（服务端只显示预览）。 */
 const MAX_STRING = 8_000;
 /** 请求体（超过 256 KB 服务端会拒绝）。 */
 const MAX_BODY = 200_000;
@@ -71,7 +71,7 @@ export function trimInput(v, max = MAX_STRING, depth = 0) {
 }
 
 /**
- * 发给 OfficeCrew 的请求体：只包含它用到的内容（不带 transcript_path，也不带 stdin 的其余部分）。如果仍然
+ * 发给 Pixel Crew 的请求体：只包含它用到的内容（不带 transcript_path，也不带 stdin 的其余部分）。如果仍然
  * 太大（一次有很多编辑），就把文本截得更短。
  */
 export function requestBody(input, timeoutMs) {
@@ -89,7 +89,7 @@ export function requestBody(input, timeoutMs) {
 const text = (v) => typeof v === 'string' && v.trim() !== '';
 
 /**
- * 由 OfficeCrew 传来的按位置作答，拼出 AskUserQuestion 的 `answers`（{问题的“原始”文本: 所选选项的“原始”标签，
+ * 由 Pixel Crew 传来的按位置作答，拼出 AskUserQuestion 的 `answers`（{问题的“原始”文本: 所选选项的“原始”标签，
  * 按其顺序，自由文本放在最后，一起用 ", " 连接}）。
  * undefined = 无法回答（不做决定就退出，以终端为准）：输入没有 `questions`、问题
  * 没有答案或被回答两次、位置无效、非 multiSelect 却选了多个、问题
@@ -115,13 +115,13 @@ export function answersFor(answers, toolInput) {
     if (!parts.length || (q.multiSelect !== true && parts.length > 1)) return undefined;
     out[q.question] = parts.join(', ');
   }
-  // 每个真实问题都必须有答案（无效的问题 OfficeCrew 根本没显示）。
+  // 每个真实问题都必须有答案（无效的问题 Pixel Crew 根本没显示）。
   if (questions.some((q, i) => q && typeof q === 'object' && text(q.question) && !done.has(i))) return undefined;
   return out;
 }
 
 /**
- * 针对 OfficeCrew 的决定生成 hook 输出（undefined = 不做决定就退出）。页面上选择的“始终允许”规则
+ * 针对 Pixel Crew 的决定生成 hook 输出（undefined = 不做决定就退出）。页面上选择的“始终允许”规则
  * 只以“位置”返回：它会套用到 Claude Code 传来的原始建议上。
  * 提问（AskUserQuestion）：只有 `answer` 才算批准（没有 `answers` 就该调用无法回答）；拒绝也有效。
  */
@@ -144,7 +144,7 @@ export function decisionOutput(result, input) {
   }
   if (result.behavior === 'deny') {
     const reason = typeof result.message === 'string' && result.message.trim() ? result.message.trim().slice(0, 1_000) : '';
-    const decision = { behavior: 'deny', message: reason ? `Recusado pelo usuário no OfficeCrew: ${reason}` : 'Recusado pelo usuário no OfficeCrew.' };
+    const decision = { behavior: 'deny', message: reason ? `Recusado pelo usuário no Pixel Crew: ${reason}` : 'Recusado pelo usuário no Pixel Crew.' };
     if (result.interrupt === true) decision.interrupt = true;
     return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
   }
@@ -170,7 +170,7 @@ function readStdin() {
   });
 }
 
-/** 请求本地 OfficeCrew；null = 未运行、超时或应答无法解析。 */
+/** 请求本地 Pixel Crew；null = 未运行、超时或应答无法解析。 */
 async function call(base, method, path, body, timeoutMs) {
   try {
     const res = await fetch(`${base}${path}`, {
@@ -212,7 +212,7 @@ export async function run(argv = process.argv.slice(2), env = process.env, stdin
     const deadline = Date.now() + opts.timeoutMs;
     const reg = await call(base, 'POST', '/api/permissions', requestBody(input, opts.timeoutMs), REGISTER_TIMEOUT_MS);
     if (!reg || reg.status !== 201 || typeof reg.json?.id !== 'string') {
-      debug(`sem desvio (${reg ? `${reg.status} ${JSON.stringify(reg.json ?? null)}` : 'OfficeCrew fora do ar'})`);
+      debug(`sem desvio (${reg ? `${reg.status} ${JSON.stringify(reg.json ?? null)}` : 'Pixel Crew fora do ar'})`);
       return undefined;
     }
     const id = encodeURIComponent(reg.json.id);

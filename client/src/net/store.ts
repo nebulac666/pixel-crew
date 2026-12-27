@@ -304,7 +304,7 @@ export class OfficeStore {
         body: JSON.stringify(body),
       });
     } catch {
-      return tr('未连接到 OfficeCrew。');
+      return tr('未连接到 Pixel Crew。');
     }
     if (res.ok) return undefined;
     try {

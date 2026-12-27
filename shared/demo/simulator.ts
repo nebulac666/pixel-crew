@@ -150,7 +150,7 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
   { id: '.claude', short: 'C', name: defaultClaudeAccountName('C', 2), email: 'dev@empresa.example', organization: tr('公司'), plan: 'Max', color: '#f08a3c', configDir: '~/.claude' },
   { id: '.claude-conta2', short: 'D', name: defaultClaudeAccountName('D', 2), email: 'dev@pessoal.example', plan: 'Max', color: '#4aa8e8', configDir: '~/.claude-conta2' },
 ];
-/** Codex 账号（一个 CODEX_HOME）：没有邮箱（OfficeCrew 不读取凭据），方案取自 `rate_limits`。 */
+/** Codex 账号（一个 CODEX_HOME）：没有邮箱（Pixel Crew 不读取凭据），方案取自 `rate_limits`。 */
 const DEMO_CODEX_ACCOUNT: DemoAccount = { id: '.codex', provider: 'codex', short: 'X', name: 'Codex', plan: 'Team', color: '#a77bf3', configDir: '~/.codex' };
 const DEMO_DESKTOP_ACCOUNTS: DemoAccount[] = [
   { id: '.workbuddy', provider: 'workbuddy', short: 'W', name: 'WorkBuddy', color: '#5cc97b', configDir: '~/.workbuddy' },
@@ -323,7 +323,7 @@ export class DemoSimulator {
 
   /**
    * 从办公室发给某个主 agent 的消息（虚构：不会发到真实会话）：生成
-   * "Mensagem pelo OfficeCrew" 活动，若它正空闲，则下一个回合立刻开始，就像在回复一样。
+   * "Mensagem pelo Pixel Crew" 活动，若它正空闲，则下一个回合立刻开始，就像在回复一样。
    * false = agent 未知、是子 agent 或已经离开。
    */
   receiveMessage(agentId: string, text: string, now = Date.now()): boolean {
@@ -456,11 +456,11 @@ export class DemoSimulator {
       return true;
     }
     if (answers) {
-      this.activity(a, now, { kind: 'other', icon: '💬', text: tr('已在 OfficeCrew 中回答'), detail: answerSummary(p.questions ?? [], answers), tool: 'PermissionRequest' });
+      this.activity(a, now, { kind: 'other', icon: '💬', text: tr('已在 Pixel Crew 中回答'), detail: answerSummary(p.questions ?? [], answers), tool: 'PermissionRequest' });
     } else if (d.behavior === 'allow') {
-      this.activity(a, now, { kind: 'other', icon: '✅', text: d.suggestion !== undefined ? tr('已在 OfficeCrew 中批准（始终允许）') : tr('已在 OfficeCrew 中批准'), detail: title, tool: 'PermissionRequest' });
+      this.activity(a, now, { kind: 'other', icon: '✅', text: d.suggestion !== undefined ? tr('已在 Pixel Crew 中批准（始终允许）') : tr('已在 Pixel Crew 中批准'), detail: title, tool: 'PermissionRequest' });
     } else {
-      this.activity(a, now, { kind: 'wait', icon: '🚫', text: tr('已在 OfficeCrew 中拒绝'), detail: d.message ? `${title} — ${d.message}` : title, tool: 'PermissionRequest' });
+      this.activity(a, now, { kind: 'wait', icon: '🚫', text: tr('已在 Pixel Crew 中拒绝'), detail: d.message ? `${title} — ${d.message}` : title, tool: 'PermissionRequest' });
     }
     this.resumeFromWaiting(a, now);
     return true;

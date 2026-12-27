@@ -84,7 +84,7 @@ export class Movable {
     return this.box !== null;
   }
 
-  /** 占满整个 OfficeCrew 屏幕（盖在所有东西之上；不可拖动）。 */
+  /** 占满整个 Pixel Crew 屏幕（盖在所有东西之上；不可拖动）。 */
   get maximized(): boolean {
     return this.max;
   }

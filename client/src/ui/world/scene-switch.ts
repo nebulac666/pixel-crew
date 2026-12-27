@@ -1,4 +1,4 @@
-// 顶栏的世界按钮：在办公区和 OfficeCrew World 城市之间切换（「办公区」按钮或 Esc 返回）。
+// 顶栏的世界按钮：在办公区和 Pixel Crew World 城市之间切换（「办公区」按钮或 Esc 返回）。
 // 仅在场景可用时出现：来自本地服务器的 `meta.world.scene.available`（演示模式下需要
 // 账号已放行），页面来自本机（绝不通过手机端口），且从不在 timelapse 中显示。场景本身由 app.ts 挂载
 //（CitySceneHost）；这里只负责按钮、界面的「在城市中」状态（#ui 上的 `is-city` 类）以及往返切换。
@@ -75,7 +75,7 @@ export class SceneSwitch implements UiComponent {
       // 抽屉和终端会关闭：在城市里没有选中的 agent
       if (this.ctx.selection()) this.ctx.select(null);
       await this.host.show();
-      this.ctx.announce(tr('你正在 OfficeCrew World 城市中，按 Esc 返回办公室。'));
+      this.ctx.announce(tr('你正在 Pixel Crew World 城市中，按 Esc 返回办公室。'));
     } catch (err) {
       console.error('[ui] a cidade não abriu', err);
     } finally {
@@ -113,7 +113,7 @@ export class SceneSwitch implements UiComponent {
     const city = this.host.open;
     this.icon.innerHTML = city ? ICONS.office : ICONS.city;
     setText(this.label, city ? tr('办公室') : tr('世界'));
-    const title = city ? tr('返回办公室（Esc）') : tr('世界：在 OfficeCrew World 城市中漫步');
+    const title = city ? tr('返回办公室（Esc）') : tr('世界：在 Pixel Crew World 城市中漫步');
     setTitle(this.button, title);
     setAttr(this.button, 'aria-label', title);
     setAttr(this.button, 'aria-pressed', String(city));

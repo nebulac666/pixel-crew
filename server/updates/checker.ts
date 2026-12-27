@@ -245,7 +245,7 @@ export class UpdateChecker {
     const s = this.status();
     if (!s.available || s.latest === this.announced) return;
     this.announced = s.latest;
-    log.info(tr('⬆️ OfficeCrew 新版本：v{0}（当前运行 v{1}）。更新内容：{2}', [s.latest, this.opts.current, s.url]));
+    log.info(tr('⬆️ Pixel Crew 新版本：v{0}（当前运行 v{1}）。更新内容：{2}', [s.latest, this.opts.current, s.url]));
   }
 }
 

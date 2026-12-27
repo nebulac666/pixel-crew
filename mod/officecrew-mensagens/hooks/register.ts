@@ -1,13 +1,13 @@
-// 通过办公室发消息（Claude Code 2.1.287+）：把你在 OfficeCrew 中输入的内容（代理面板中或按 T 键
+// 通过办公室发消息（Claude Code 2.1.287+）：把你在 Pixel Crew 中输入的内容（代理面板中或按 T 键
 // 打开的终端中）送到会话，就像你亲自在终端里输入的一样。
 //
 // 它做什么，以及 `claude plugin validate` 精确列出模块调用了什么（输出见 mod/README.md）：
 //
 // 1. 每 2 秒一次，只在会话会绘制界面处（`$.session.surfaces()` 为空 = `claude -p`/SDK：什么都不做）或者
 //    在桌面应用的会话中（CLAUDE_CODE_ENTRYPOINT=claude-desktop：底层是 SDK，屏幕外没有界面），向
-//    本地 OfficeCrew 询问是否有发给它的消息：POST http://127.0.0.1:<OFFICECREW_PORT 或 8181>/api/mod/inbox，带上
+//    本地 Pixel Crew 询问是否有发给它的消息：POST http://127.0.0.1:<OFFICECREW_PORT 或 8181>/api/mod/inbox，带上
 //    {session, account}。这次询问同时标记会话在线：正是它在办公室里点亮该代理的
-//    消息框。未运行，或返回任何不是 2xx 的应答（403 = OfficeCrew 中消息已关闭；
+//    消息框。未运行，或返回任何不是 2xx 的应答（403 = Pixel Crew 中消息已关闭；
 //    404 = 没有该路由的版本）时，改为每 30 秒询问一次，直到它恢复。
 // 2. 每条消息按顺序通过 `$.prompt.submit({ text, asUser: true })` 送到会话：模型把它当作
 //    你的输入来读，不带 "The officecrew-mensagens plugin sent a message"（会话记录仍会标明插件）。文本
@@ -24,7 +24,7 @@
 // 它（npm run mod:install -- --sem-mensagens），而且每个的静态分析都保持简短。
 //
 // 规则：任何 hook 都不抛出异常（抛异常的 hook 会被跳过，但它留下的半成品会保留）：每个步骤都有自己的
-// try/catch，失败 = 静默。一次只跑一轮（OfficeCrew 慢时不会堆积询问）。不用 $.process、
+// try/catch，失败 = 静默。一次只跑一轮（Pixel Crew 慢时不会堆积询问）。不用 $.process、
 // $.model、$.fs，不读取对话，也不做工具决策；网络只连 127.0.0.1。状态保存在模块的
 // 变量里：一次热重载会从头开始（取出但未确认的消息会在 30 秒后由服务端判为失败）。
 // Claude Code 可能从它自己的副本加载插件：因此路径辅助函数是
@@ -34,12 +34,12 @@
 // 始终是字符串字面量，并且 `$` 只会传给本文件顶部声明的函数。
 import type { EngineInterface, HttpResponse, Register } from 'claude-code'
 
-/** OfficeCrew 的默认端口（与服务端、mod 和 docker-compose 一致）。 */
+/** Pixel Crew 的默认端口（与服务端、mod 和 docker-compose 一致）。 */
 export const DEFAULT_PORT = 8181
-/** 向 OfficeCrew 询问的间隔；它未运行时退避到第二个值，直到它恢复。 */
+/** 向 Pixel Crew 询问的间隔；它未运行时退避到第二个值，直到它恢复。 */
 export const POLL_MS = 2_000
 export const OFFLINE_POLL_MS = 30_000
-/** 等待本地 OfficeCrew 应答的时间（`$.http.fetch` 不接受 AbortSignal：用计时器与它竞速）。 */
+/** 等待本地 Pixel Crew 应答的时间（`$.http.fetch` 不接受 AbortSignal：用计时器与它竞速）。 */
 export const FETCH_TIMEOUT_MS = 2_000
 /** 等待 `$.prompt.submit` 返回多久之后，就把消息视为已在会话队列中。 */
 export const SUBMIT_WAIT_MS = 2_000
@@ -174,7 +174,7 @@ export function reasonText(raw: unknown, fallback: string): string {
 let env: ModEnv | undefined
 let timer: { cancel: () => void } | undefined
 let timerMs = 0
-/** 一次只跑一轮：OfficeCrew 慢或会话忙碌时不会堆积轮次。 */
+/** 一次只跑一轮：Pixel Crew 慢或会话忙碌时不会堆积轮次。 */
 let polling = false
 
 /** 会话环境，每次加载只读取一次（每个名字都完整写出，这是静态分析的要求）。 */
@@ -206,7 +206,7 @@ async function waitAtMost<T>($: EngineInterface, promise: Promise<T>, ms: number
   }
 }
 
-/** 把 JSON POST 到本地 OfficeCrew，超时 2 秒：返回应答，或 undefined（未运行、卡住）。从不抛出。 */
+/** 把 JSON POST 到本地 Pixel Crew，超时 2 秒：返回应答，或 undefined（未运行、卡住）。从不抛出。 */
 async function postJson($: EngineInterface, port: number, path: string, body: string): Promise<HttpResponse | undefined> {
   try {
     const request = $.http.fetch(`http://127.0.0.1:${port}${path}`, {
@@ -257,7 +257,7 @@ async function deliver($: EngineInterface, messages: readonly InboxMessage[]): P
   return results
 }
 
-/** (重新)安排轮次：OfficeCrew 在线时 2 秒一次，未运行时 30 秒一次。 */
+/** (重新)安排轮次：Pixel Crew 在线时 2 秒一次，未运行时 30 秒一次。 */
 function schedule($: EngineInterface, ms: number): void {
   if (timer && timerMs === ms) return
   timer?.cancel()

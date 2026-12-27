@@ -197,7 +197,7 @@ describe('DemoSimulator: Codex', () => {
     const codex = sim.snapshot(start).agents.find((a) => a.provider === 'codex')!;
     expect(sim.receiveMessage(codex.id, 'roda o lint também', start)).toBe(true);
     // 当时什么都不出现（还在队列里）。
-    expect(sim.snapshot(start).agents.find((a) => a.id === codex.id)!.recent.some((r) => r.text === 'Mensagem pelo OfficeCrew')).toBe(false);
+    expect(sim.snapshot(start).agents.find((a) => a.id === codex.id)!.recent.some((r) => r.text === 'Mensagem pelo Pixel Crew')).toBe(false);
     let t = start;
     let deliveredAt = 0;
     let statusAtDelivery = '';
@@ -205,7 +205,7 @@ describe('DemoSimulator: Codex', () => {
       t += 250;
       sim.tick(t);
       const a = sim.snapshot(t).agents.find((x) => x.id === codex.id)!;
-      const m = a.recent.find((r) => r.text === 'Mensagem pelo OfficeCrew');
+      const m = a.recent.find((r) => r.text === 'Mensagem pelo Pixel Crew');
       if (m) {
         deliveredAt = m.at;
         statusAtDelivery = a.recent[a.recent.indexOf(m) - 1]?.kind ?? '';

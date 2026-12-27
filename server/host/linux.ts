@@ -17,7 +17,7 @@ function unitPath(home: string): string {
 export function installSystemd(spec: BackgroundService): string {
   const pathEnv = servicePathEnv();
   const unit = `[Unit]
-Description=${tr('OfficeCrew：广播供手机访问的 .local 地址')}
+Description=${tr('Pixel Crew：广播供手机访问的 .local 地址')}
 After=network-online.target
 
 [Service]

@@ -142,6 +142,6 @@ export function writeAttachments(root: string, spawnId: string, files: readonly 
 export function promptWithAttachments(prompt: string, paths: readonly string[]): string {
   if (!paths.length) return prompt;
   const list = paths.map((p) => `- ${p}`).join('\n');
-  const head = paths.length === 1 ? tr('通过 OfficeCrew 发送的附件（开始前请读取）：') : tr('通过 OfficeCrew 发送的附件（开始前请读取）：｜Anexos enviados pelo OfficeCrew (leia antes de começar):');
+  const head = paths.length === 1 ? tr('通过 Pixel Crew 发送的附件（开始前请读取）：') : tr('通过 Pixel Crew 发送的附件（开始前请读取）：｜Anexos enviados pelo Pixel Crew (leia antes de começar):');
   return `${prompt.trim() ? `${prompt.trimEnd()}\n\n` : ''}${head}\n${list}`;
 }

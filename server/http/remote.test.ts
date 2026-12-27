@@ -235,7 +235,7 @@ async function start(allow: RemoteFeature[] = ['permissions']): Promise<Harness>
   const gate = createRemoteGate({ config: CFG, sessions: new RemoteSessions(SECRET, CFG), secure: false });
   const page = (_req: http.IncomingMessage, res: http.ServerResponse) => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end('<!doctype html><title>OfficeCrew</title>');
+    res.end('<!doctype html><title>Pixel Crew</title>');
   };
   const local = http.createServer((req, res) => {
     if (guard(req, res)) return;
@@ -340,7 +340,7 @@ describe('porta remota', () => {
     expect((await request(s.localBase, '/api/pty')).status).toBe(200);
   });
 
-  it('OfficeCrew World: nenhuma rota pela porta do celular, nem logado com tudo liberado e Host imitando localhost', async () => {
+  it('Pixel Crew World: nenhuma rota pela porta do celular, nem logado com tudo liberado e Host imitando localhost', async () => {
     const s = await start(['permissions', 'messages', 'terminal', 'spawn']);
     const cookie = await login(s.remoteBase);
     const headers = { Cookie: cookie, Host: 'localhost' };
@@ -378,7 +378,7 @@ describe('porta remota', () => {
     }
     expect(s.worldCalls).toEqual([]);
     expect(JSON.parse((await request(s.remoteBase, '/api/access', { headers })).body).world).toBe(false);
-    // 在本地端口上、Host 为本地时，路由能到达 OfficeCrew World。
+    // 在本地端口上、Host 为本地时，路由能到达 Pixel Crew World。
     expect((await request(s.localBase, '/api/world/status')).status).toBe(200);
     expect((await request(s.localBase, '/api/world/status', { headers: { Host: '192.168.0.10:8181' } })).status).toBe(403);
     expect(s.worldCalls).toEqual(['GET /api/world/status']);

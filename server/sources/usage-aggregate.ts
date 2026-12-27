@@ -30,6 +30,8 @@ export interface UsageCollection {
   stats: Map<string, AgentStats>;
   /** 调用的子智能体用量：key = 父 sessionId（本人 = sessions - subSessions）。 */
   subSessions: Map<string, AgentUsage>;
+  /** 会话文件里出现的真实模型名（桌面四家来源的详情补充）。 */
+  models: Map<string, string>;
 }
 
 function totalsOf(perDay: Map<string, number>, today: string, workPerDay?: Map<string, number>): AgentUsage {
@@ -87,13 +89,15 @@ export async function collectUsage(opts: CollectUsageOptions = {}): Promise<Usag
   const rooms = new Map<string, AgentUsage>();
   const stats = new Map<string, AgentStats>();
   const subSessions = new Map<string, AgentUsage>();
+  const models = new Map<string, string>();
   for (const scan of [wb, cx, cl, trae, doubao, deepseek, cursor]) {
     for (const [sid, perDay] of scan.bySession) mergeInto(sessions, sid, totalsOf(perDay, today, scan.workBySession.get(sid)));
     for (const [cwd, perDay] of scan.byCwd) mergeInto(rooms, cwd, totalsOf(perDay, today, scan.workByCwd.get(cwd)));
     for (const [sid, perDay] of scan.subBySession) mergeInto(subSessions, sid, totalsOf(perDay, today, scan.subWorkBySession.get(sid)));
     for (const [sid, s] of scan.statsBySession) stats.set(sid, s);
+    for (const [sid, model] of scan.modelBySession) models.set(sid, model);
   }
-  return { sessions, rooms, stats, subSessions };
+  return { sessions, rooms, stats, subSessions, models };
 }
 
 /** 汇总每个会话的历史总 token 与当天 token（key = WorkBuddy sessionId / Codex thread_id）。 */
@@ -116,6 +120,7 @@ export function applyUsageToSnapshot(
   rooms?: Map<string, AgentUsage>,
   stats?: Map<string, AgentStats>,
   subSessions?: Map<string, AgentUsage>,
+  models?: Map<string, string>,
 ): OfficeSnapshot {
   const agents: AgentInfo[] = snap.agents.map((agent) => {
     const u = usage.get(agent.sessionId);
@@ -147,6 +152,7 @@ export function applyUsageToSnapshot(
       ...agent,
       ...(u ? { usage: { total: u.total, day: u.day, workTotal: u.workTotal ?? 0, workDay: u.workDay ?? 0, ...split } } : {}),
       ...(s ? { stats: { ...s } } : {}),
+      ...(!agent.model && models?.get(agent.sessionId) ? { model: models.get(agent.sessionId) } : {}),
     };
   });
   const roomTotals = new Map<string, AgentUsage>();

@@ -1,4 +1,4 @@
-// OfficeCrew World 的城市：把 shared/world/city.ts 的几何转成场景所需的形式（纯函数，不依赖 DOM）。
+// Pixel Crew World 的城市：把 shared/world/city.ts 的几何转成场景所需的形式（纯函数，不依赖 DOM）。
 //
 // - 街块单元格：街块、周围的人行道以及东侧和南侧的街道（51 × 33 tile，即
 //   两个街块之间的距离）。所有单元格都一样（广场除外）；一个单元格的地面只绘制一次并
@@ -408,7 +408,7 @@ export function plazaDecor(): Decor[] {
   ] as const) {
     out.push({ kind: 'lamp', x: X(lx) + 8, y: Y(ly) + 10, seed: lx * 3 + ly });
   }
-  // 出生点旁的 OfficeCrew 图腾柱
+  // 出生点旁的 Pixel Crew 图腾柱
   out.push({ kind: 'totem', x: X(SPAWN.x - 3) + 8, y: Y(SPAWN.y) + 4, seed: 2 });
   out.push({ kind: 'planter', x: X(SPAWN.x + 3) + 8, y: Y(SPAWN.y) + 6, seed: 9, small: true });
   return out;

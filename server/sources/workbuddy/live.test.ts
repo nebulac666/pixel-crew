@@ -103,7 +103,7 @@ describe('WorkBuddyLive 回填与状态同步', () => {
       expect(office.detail(agentId)!.history).toHaveLength(5);
       await live.tick();
       expect(office.detail(agentId)!.history).toHaveLength(5);
-      // 模拟 OfficeCrew 重启：全新实例重新回填，历史不丢也不重复
+      // 模拟 Pixel Crew 重启：全新实例重新回填，历史不丢也不重复
       const restarted = new WorkBuddyLive({ office, accounts });
       await restarted.tick();
       expect(office.detail(agentId)!.history).toHaveLength(5);

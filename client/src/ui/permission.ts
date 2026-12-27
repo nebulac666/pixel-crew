@@ -232,7 +232,7 @@ export class PermissionCard {
     this.preview = h('div', { class: 'ui-perm__preview' });
     this.note = h('p', { class: 'ui-perm__note', hidden: true });
     this.queue = h('p', { class: 'ui-perm__queue', hidden: true });
-    this.remote = h('p', { class: 'ui-perm__note', hidden: true, text: tr('要在此处理，请通过 http://localhost（或 127.0.0.1）打开 OfficeCrew。目前请在终端回答。') });
+    this.remote = h('p', { class: 'ui-perm__note', hidden: true, text: tr('要在此处理，请通过 http://localhost（或 127.0.0.1）打开 Pixel Crew。目前请在终端回答。') });
 
     this.approveBtn = h('button', { class: 'ui-btn ui-perm__btn ui-perm__btn--allow', type: 'button', on: { click: () => this.send({ behavior: 'allow' }) } }, tr('✓ 批准'));
     this.answerBtn = h('button', { class: 'ui-btn ui-perm__btn ui-perm__btn--allow', type: 'button', hidden: true, on: { click: () => this.sendAnswer() } }, tr('✓ 回答'));
@@ -245,7 +245,7 @@ export class PermissionCard {
     this.denyBtn = h('button', { class: 'ui-btn ui-perm__btn ui-perm__btn--deny', type: 'button', attrs: { 'aria-expanded': 'false' }, on: { click: () => this.toggleDeny() } }, tr('✕ 拒绝…'));
     this.terminalBtn = h(
       'button',
-      { class: 'ui-btn ui-perm__btn', type: 'button', title: tr('OfficeCrew 将此请求搁置，以你在终端中的回答为准'), on: { click: () => this.send({ behavior: 'terminal' }) } },
+      { class: 'ui-btn ui-perm__btn', type: 'button', title: tr('Pixel Crew 将此请求搁置，以你在终端中的回答为准'), on: { click: () => this.send({ behavior: 'terminal' }) } },
       tr('在终端回答'),
     );
 
@@ -343,7 +343,7 @@ export class PermissionCard {
       this.timer,
       codex
         ? tr('请求于 {0}。若在 {1} 前未在此回答，Codex 将忽略办公室决策，转到终端请求审批。', [formatClock(p.createdAt), formatClock(p.expiresAt)])
-        : tr('请求于 {0}。若在 {1} 前未在此回答，OfficeCrew 会将请求交回终端。', [formatClock(p.createdAt), formatClock(p.expiresAt)]),
+        : tr('请求于 {0}。若在 {1} 前未在此回答，Pixel Crew 会将请求交回终端。', [formatClock(p.createdAt), formatClock(p.expiresAt)]),
     );
 
     // 提问：表单和选项取代工具标题与参数预览。
@@ -382,7 +382,7 @@ export class PermissionCard {
     setTitle(this.denyBtn, ask ? tr('不回答：智能体将继续执行，不会收到答案（若填写原因，则会收到原因）') : codex ? tr('填写原因后拒绝（Codex 要求填写）') : '');
     setTitle(
       this.terminalBtn,
-      codex ? tr('OfficeCrew 立即释放此请求：Codex 将在终端显示审批') : tr('OfficeCrew 将此请求搁置，以你在终端中的回答为准'),
+      codex ? tr('Pixel Crew 立即释放此请求：Codex 将在终端显示审批') : tr('Pixel Crew 将此请求搁置，以你在终端中的回答为准'),
     );
     this.suggestions.sync(opts.always ? (p.suggestions ?? []) : []);
     for (const b of this.suggestions.container.querySelectorAll('button')) b.disabled = busy;
@@ -465,7 +465,7 @@ export class PermissionCard {
     try {
       error = await this.ctx.store.decidePermission(id, d);
     } catch {
-      error = tr('无法连接 OfficeCrew，请在终端回答。');
+      error = tr('无法连接 Pixel Crew，请在终端回答。');
     }
     if (this.id !== id) return;
     if (error) {

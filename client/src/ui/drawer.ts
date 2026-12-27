@@ -244,7 +244,7 @@ class AgentView {
   private actTime: HTMLElement;
   private actDetails: HTMLDetailsElement;
   private actDetail: HTMLElement;
-  /** 通过 OfficeCrew 向主 agent 发消息（officecrew-mensagens 插件）。 */
+  /** 通过 Pixel Crew 向主 agent 发消息（officecrew-mensagens 插件）。 */
   private composer: MessageComposer;
   private msgSec: ReturnType<typeof section>;
   private msgParentBtn: HTMLButtonElement;
@@ -794,7 +794,7 @@ class AgentView {
                     this.pty.enabled && ptyControllable(this.last) ? tr('；“在此接管”可在这里继续会话') : '',
                   ])
                 : kind === 'interativo'
-                  ? tr('打开此会话在 OfficeCrew 中运行的终端（T）')
+                  ? tr('打开此会话在 Pixel Crew 中运行的终端（T）')
                   : tr('打开终端：此会话运行在其他终端中，你可以在此接管（T）'),
     );
   }

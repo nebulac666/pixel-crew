@@ -417,7 +417,7 @@ export class Overlay {
       const anim = room ? buildAnim(room.phase, room.progress(now)) : null;
       // 名牌大到可读时写文字；否则用悬浮名称
       const rect = this.renderer.signRect(vis);
-      const text = room ? room.info.name : vis.id === 'core:recepcao' ? 'OfficeCrew' : null;
+      const text = room ? room.info.name : vis.id === 'core:recepcao' ? 'Pixel Crew' : null;
       const readable = !!rect && rect.h * zoom >= SIGN_MIN_PX;
       if (readable && rect && text && (!anim || anim.sign >= 1)) {
         const ax = this.sx(rect.x);

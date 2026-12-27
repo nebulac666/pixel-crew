@@ -48,8 +48,8 @@ export class Splash implements UiComponent {
     }
     const waited = performance.now() - this.startedAt;
     let text = tr('正在连接办公室…');
-    if (waited > DISCONNECTED_BANNER_MS) text = tr('OfficeCrew 服务器没有响应。请确认它正在运行（npm run dev 或 npm start）；我们会继续尝试。');
-    else if (store.connection === 'closed') text = tr('无法连接 OfficeCrew 服务器，正在重试…');
+    if (waited > DISCONNECTED_BANNER_MS) text = tr('Pixel Crew 服务器没有响应。请确认它正在运行（npm run dev 或 npm start）；我们会继续尝试。');
+    else if (store.connection === 'closed') text = tr('无法连接 Pixel Crew 服务器，正在重试…');
     setText(this.text, text);
     // 即使没有新事件也重新评估文本。
     this.tick ??= setTimeout(() => {
@@ -172,8 +172,8 @@ export class ConnectionBanner implements UiComponent {
     setText(
       this.text,
       store.snapshot
-        ? tr('已有一段时间未连接到 OfficeCrew 服务器，办公室显示最后已知状态。')
-        : tr('OfficeCrew 服务器没有响应，请确认它正在运行（npm run dev 或 npm start）。'),
+        ? tr('已有一段时间未连接到 Pixel Crew 服务器，办公室显示最后已知状态。')
+        : tr('Pixel Crew 服务器没有响应，请确认它正在运行（npm run dev 或 npm start）。'),
     );
     const next = store.nextRetryAt;
     const secs = next === null ? 0 : Math.max(1, Math.ceil((next - Date.now()) / 1000));

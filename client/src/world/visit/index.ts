@@ -1,4 +1,4 @@
-// OfficeCrew World 的 Visita 场景（PLANO.md 第 2.5 和 8.4 节）：在别人楼宇内，看到的是主人眼中的
+// Pixel Crew World 的 Visita 场景（PLANO.md 第 2.5 和 8.4 节）：在别人楼宇内，看到的是主人眼中的
 // 自己的办公室。由城市场景（world/city/index.ts）在 `enter` 后收到 `building` 时挂载，
 // 在 `pos` 表示我回到街上时卸载；城市 stream 全程保持打开（一旦关闭，
 // 本地服务器会发 `view.off`，世界就把我移出楼宇）。

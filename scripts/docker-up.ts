@@ -1,4 +1,4 @@
-// 在本地 Docker 中启动（或停止）OfficeCrew。在“宿主机”上用 tsx 运行：
+// 在本地 Docker 中启动（或停止）Pixel Crew。在“宿主机”上用 tsx 运行：
 //
 //   npm run docker:up                 # 检测账户、生成 override、构建并启动
 //   npm run docker:up -- --no-build   # 启动但不重新构建镜像
@@ -17,20 +17,20 @@
 //    绝不挂 auth.json、config.toml、shell_snapshots/、history.jsonl、日志和 SQLite。它们放入
 //    OFFICECREW_CODEX_DIRS，并以 `provider: 'codex'` 和“宿主机”目录（`codex queue` 在那里运行）放入
 //    OFFICECREW_ACCOUNTS。
-// 3. 迁移旧名称（OfficeCrew，直到 0.3.2）遗留的内容：~/.officecrew 变为 ~/.officecrew，容器
+// 3. 迁移旧名称（Pixel Crew，直到 0.3.2）遗留的内容：~/.officecrew 变为 ~/.officecrew，容器
 //    `officecrew` 和网络 officecrew_default 被移除，若新卷还不存在，则把
 //    officecrew_officecrew-data 的数据复制过去（旧的保留，需手动删除）。还会提示环境变量和 .env 中的 HABBLAUD_*
 //    已不再生效。
 // 4. 运行 `docker compose up -d --build`，等待 /api/health 并显示 URL。
-// 5. 最后说明 OfficeCrew World 是否开启（OFFICECREW_WORLD_URL 来自环境变量或 .env，按服务端的方式
+// 5. 最后说明 Pixel Crew World 是否开启（OFFICECREW_WORLD_URL 来自环境变量或 .env，按服务端的方式
 //    校验）以及指向哪个服务端；没有该变量时默认开启并指向 server.officecrew.com（"(默认)"），
 //    OFFICECREW_WORLD=0 则全部关闭。
-// 6. 在“已经”安装了其他版本 mod 的账户上更新 OfficeCrew 的 mod（在
-//    更新 OfficeCrew 之后）：重新读取本目录的 marketplace，并用每个账户的
+// 6. 在“已经”安装了其他版本 mod 的账户上更新 Pixel Crew 的 mod（在
+//    更新 Pixel Crew 之后）：重新读取本目录的 marketplace，并用每个账户的
 //    CLAUDE_CONFIG_DIR 运行 `claude plugin update`。绝不自行安装；若缺少 `claude` 或执行失败，只是一个提示。在有 mod
 //    但没有消息插件的账户上（后者是后来才有的），只提示运行 npm run mod:install。
 //
-// 实时 5 小时/每周用量：OfficeCrew 的 mod（npm run mod:install；Claude Code 2.1.287+）或（在
+// 实时 5 小时/每周用量：Pixel Crew 的 mod（npm run mod:install；Claude Code 2.1.287+）或（在
 // 更早版本中）statusline tap（npm run usage:install）。两者都把数字写入挂载到
 // /usage 的目录。没有它们时，使用启动时从账户读取的 /usage 缓存。
 import { spawnSync } from 'node:child_process';
@@ -54,7 +54,7 @@ const STATE_DIR = join(HOME, '.officecrew');
 const OVERRIDE_FILE = join(ROOT, 'docker-compose.override.yml');
 /** 本目录的 .env，Compose 会自动读取。 */
 const ENV_FILE = join(ROOT, '.env');
-/** 由 OfficeCrew 的 mod 或 statusline tap（scripts/statusline-tap.mjs）在宿主机上采集的用量。 */
+/** 由 Pixel Crew 的 mod 或 statusline tap（scripts/statusline-tap.mjs）在宿主机上采集的用量。 */
 const USAGE_DIR = process.env.OFFICECREW_USAGE_DIR?.trim() ? resolve(process.env.OFFICECREW_USAGE_DIR.trim()) : join(STATE_DIR, 'usage');
 /** 该目录在容器中显示的位置。 */
 const CONTAINER_USAGE_DIR = '/usage';
@@ -77,7 +77,7 @@ const HEALTH_TIMEOUT_MS = 120_000;
 /** 镜像和数据卷，按 Compose 的命名方式（docker-compose.yml 中的 `name: officecrew`）。 */
 const IMAGE = 'officecrew:local';
 const DATA_VOLUME = 'officecrew_officecrew-data';
-/** OfficeCrew 中的同一套配置（直到 0.3.2），仅用于迁移：固定的 container_name、默认网络、数据卷和镜像。 */
+/** Pixel Crew 中的同一套配置（直到 0.3.2），仅用于迁移：固定的 container_name、默认网络、数据卷和镜像。 */
 const LEGACY_DOCKER = {
   container: LEGACY_NAME,
   network: `${LEGACY_NAME}_default`,
@@ -381,12 +381,12 @@ export function modHint(mod: Pick<ModUpdateResult, 'installed' | 'unavailable'>)
 }
 
 // ---------------------------------------------------------------------------------------------
-// 旧名称（OfficeCrew，直到 0.3.2）：Docker 启动计划和 .env 中的名称（纯函数）
+// 旧名称（Pixel Crew，直到 0.3.2）：Docker 启动计划和 .env 中的名称（纯函数）
 // ---------------------------------------------------------------------------------------------
 
 /** 启动之前 Docker 中已经存在的内容。 */
 export interface DockerState {
-  /** OfficeCrew 的 `officecrew` 容器（固定 container_name：占住名称和端口）。 */
+  /** Pixel Crew 的 `officecrew` 容器（固定 container_name：占住名称和端口）。 */
   legacyContainer: boolean;
   /** officecrew_default 网络。 */
   legacyNetwork: boolean;
@@ -394,7 +394,7 @@ export interface DockerState {
   legacyVolume: boolean;
   /** officecrew:local 镜像。 */
   legacyImage: boolean;
-  /** OfficeCrew 的数据卷（officecrew_officecrew-data）。 */
+  /** Pixel Crew 的数据卷（officecrew_officecrew-data）。 */
   dataVolume: boolean;
 }
 
@@ -406,12 +406,12 @@ export type UpStep =
 
 export interface UpPlan {
   steps: UpStep[];
-  /** 用于删除 OfficeCrew 残留的命令，在本次启动迁移了内容时于结尾显示。 */
+  /** 用于删除 Pixel Crew 残留的命令，在本次启动迁移了内容时于结尾显示。 */
   cleanup: string[];
 }
 
 /**
- * 启动 OfficeCrew 的步骤。启动前先移除 OfficeCrew 的容器及其网络。如果旧卷存在而新卷
+ * 启动 Pixel Crew 的步骤。启动前先移除 Pixel Crew 的容器及其网络。如果旧卷存在而新卷
  * 还不存在，则复制数据：Compose 先创建卷（带它自己的 labels；手工创建的卷会引发警告
  * 并要求重建）和容器，此时容器仍处于停止状态；复制完成之后它才启动。旧卷
  * 绝不会在这里被删除。
@@ -438,7 +438,7 @@ export function planUp(state: DockerState, build: boolean): UpPlan {
 }
 
 /**
- * 一次性的 `docker run`，用 OfficeCrew 自己的镜像把卷 `from`（只读）复制到 `to`，以 root 身份
+ * 一次性的 `docker run`，用 Pixel Crew 自己的镜像把卷 `from`（只读）复制到 `to`，以 root 身份
  *（该镜像以 `node` 运行）且不联网；`to` 的根目录保留 `from` 的所有者和权限。
  * 由于 `--rm`，镜像的 VOLUME /data 产生的匿名卷也会一并删除。
  */
@@ -458,11 +458,11 @@ export function envFileKeys(text: string): string[] {
   return keys;
 }
 
-/** docker-compose.yml 传给容器的 OfficeCrew World 变量。 */
+/** docker-compose.yml 传给容器的 Pixel Crew World 变量。 */
 const WORLD_ENV_KEYS = ['OFFICECREW_WORLD', 'OFFICECREW_WORLD_URL', 'OFFICECREW_WORLD_DEV'] as const;
 
 /**
- * docker:up 结尾的 OfficeCrew World 这一行：容器将读取的内容（环境变量优先于 .env，与
+ * docker:up 结尾的 Pixel Crew World 这一行：容器将读取的内容（环境变量优先于 .env，与
  * Compose 一致），用服务端同一个 parseWorldConfig 校验（容器里没有 `--dev`：只有 OFFICECREW_WORLD_DEV）。
  * 只显示归一化之后的地址，绝不显示原始值（其中可能带有用户名和密码）。
  */
@@ -473,10 +473,10 @@ export function worldLine(env: NodeJS.ProcessEnv, envFile = ''): string {
     if (value !== undefined) vars[key] = value;
   }
   const world = parseWorldConfig(vars, []);
-  if (world.url) return tr('OfficeCrew World：已开启：{0}', [world.url]);
+  if (world.url) return tr('Pixel Crew World：已开启：{0}', [world.url]);
   // 没有 URL（或 URL 被拒绝）时，警告的原因比变量值更有用。
-  if (world.warning) return tr('OfficeCrew World：已关闭（{0}）。', [world.warning]);
-  return tr('OfficeCrew World：已关闭（OFFICECREW_WORLD={0}）。', [vars.OFFICECREW_WORLD?.trim() ?? '0']);
+  if (world.warning) return tr('Pixel Crew World：已关闭（{0}）。', [world.warning]);
+  return tr('Pixel Crew World：已关闭（OFFICECREW_WORLD={0}）。', [vars.OFFICECREW_WORLD?.trim() ?? '0']);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -555,15 +555,15 @@ function dockerQuiet(args: string[]): { ok: boolean; out: string; error: string 
   return { ok: res.status === 0, out: res.stdout ?? '', error };
 }
 
-/** OfficeCrew 和 OfficeCrew 的 Docker 中已经存在的内容（planUp 的输入）。 */
+/** Pixel Crew 和 Pixel Crew 的 Docker 中已经存在的内容（planUp 的输入）。 */
 function inspectDocker(): DockerState {
   const exists = (kind: 'network' | 'volume' | 'image', name: string) => dockerQuiet([kind, 'inspect', name]).ok;
-  // 只有确实是 OfficeCrew 的 `officecrew` 容器才移除：来自旧镜像，或旧的 Compose 项目。
+  // 只有确实是 Pixel Crew 的 `officecrew` 容器才移除：来自旧镜像，或旧的 Compose 项目。
   const { container, image } = LEGACY_DOCKER;
   const c = dockerQuiet(['container', 'inspect', '--format', '{{.Config.Image}} {{index .Config.Labels "com.docker.compose.project"}}', container]);
   const [cImage = '', cProject = ''] = c.out.trim().split(' ');
   const legacyContainer = c.ok && (cImage === image || cProject === LEGACY_NAME);
-  if (c.ok && !legacyContainer) warn(tr('容器 {0} 不属于 OfficeCrew（镜像 {1}），保持原样。', [container, cImage || '?']));
+  if (c.ok && !legacyContainer) warn(tr('容器 {0} 不属于 Pixel Crew（镜像 {1}），保持原样。', [container, cImage || '?']));
   return {
     legacyContainer,
     legacyNetwork: exists('network', LEGACY_DOCKER.network),
@@ -573,18 +573,18 @@ function inspectDocker(): DockerState {
   };
 }
 
-/** 把 OfficeCrew 卷中的数据复制到 OfficeCrew 的卷。失败只是一个警告：办公室会不带这些数据启动。 */
+/** 把 Pixel Crew 卷中的数据复制到 Pixel Crew 的卷。失败只是一个警告：办公室会不带这些数据启动。 */
 function copyVolume(from: string, to: string): boolean {
   // 新卷必须由 Compose 创建：`docker run -v` 会创建一个没有它 labels 的卷。
   if (!dockerQuiet(['volume', 'inspect', to]).ok) {
-    warn(tr('Compose 未创建卷 {0}，OfficeCrew 数据未复制，仍保存在 {1}。', [to, from]));
+    warn(tr('Compose 未创建卷 {0}，Pixel Crew 数据未复制，仍保存在 {1}。', [to, from]));
     return false;
   }
-  say(tr('正在将 OfficeCrew 数据（角色名称、时间线和统计）从 {0} 复制到 {1}…', [from, to]));
+  say(tr('正在将 Pixel Crew 数据（角色名称、时间线和统计）从 {0} 复制到 {1}…', [from, to]));
   const res = dockerQuiet(copyVolumeArgs(from, to));
   if (!res.ok) {
     warn(
-      tr(`无法复制 OfficeCrew 数据（{0}）。办公室将不加载这些数据，数据仍保存在 {1}。
+      tr(`无法复制 Pixel Crew 数据（{0}）。办公室将不加载这些数据，数据仍保存在 {1}。
 `, [res.error, from]) +
         tr('  重试：npm run docker:down && docker volume rm {0} && npm run docker:up', [to]),
     );
@@ -601,7 +601,7 @@ function runPlan(plan: UpPlan, port: number, build: boolean): { copyFailed: bool
   for (const step of plan.steps) {
     switch (step.kind) {
       case 'remove-container': {
-        say(tr('正在移除容器 {0}（旧名称 OfficeCrew）…', [step.name]));
+        say(tr('正在移除容器 {0}（旧名称 Pixel Crew）…', [step.name]));
         const res = dockerQuiet(['rm', '-f', step.name]);
         if (!res.ok) fail(tr('无法移除旧容器 {0}（{1}）。请运行 docker rm -f {2} 后重试。', [step.name, res.error, step.name]));
         break;
@@ -616,7 +616,7 @@ function runPlan(plan: UpPlan, port: number, build: boolean): { copyFailed: bool
         break;
       case 'compose':
         if (step.args.includes('--no-start')) {
-          say(tr('{0}容器并保持停止，以接收 OfficeCrew 数据…', [build ? tr('构建镜像并创建') : tr('创建')]));
+          say(tr('{0}容器并保持停止，以接收 Pixel Crew 数据…', [build ? tr('构建镜像并创建') : tr('创建')]));
           created = true;
         } else if (created) say(tr('正在启动容器…'));
         else say(build ? tr('正在构建镜像并启动容器…') : tr('正在启动容器（不重建镜像）…'));
@@ -676,11 +676,11 @@ async function up(opts: Options, port: number): Promise<void> {
   const baseUrl = `http://127.0.0.1:${port}`;
   const publicUrl = `http://localhost:${port}`;
 
-  // 端口被 Docker 之外运行的 OfficeCrew 占用了（npm run dev / npm start）？
+  // 端口被 Docker 之外运行的 Pixel Crew 占用了（npm run dev / npm start）？
   const existing = await fetchHealth(baseUrl, 1_500);
   if (existing && !existing.docker) {
     fail(
-      tr(`Docker 外已有 OfficeCrew 在 {0} 运行（npm run dev 或 npm start？）。
+      tr(`Docker 外已有 Pixel Crew 在 {0} 运行（npm run dev 或 npm start？）。
 `, [publicUrl]) +
         tr('请先停止，或使用其他端口：OFFICECREW_PORT=4848 npm run docker:up'),
     );
@@ -738,12 +738,12 @@ async function up(opts: Options, port: number): Promise<void> {
   const plan = planUp(inspectDocker(), opts.build);
   const { copyFailed } = runPlan(plan, port, opts.build);
 
-  say(tr('正在等待 {0} 的 OfficeCrew 响应…', [publicUrl]));
+  say(tr('正在等待 {0} 的 Pixel Crew 响应…', [publicUrl]));
   const health = await waitHealthy(baseUrl);
-  if (!health) fail(tr('OfficeCrew 未在 {0} 秒内响应，请运行 npm run docker:logs 查看原因', [HEALTH_TIMEOUT_MS / 1000]));
+  if (!health) fail(tr('Pixel Crew 未在 {0} 秒内响应，请运行 npm run docker:logs 查看原因', [HEALTH_TIMEOUT_MS / 1000]));
 
   console.log('');
-  say(tr('OfficeCrew{0} 已运行：{1}', [health.version ? ` ${health.version}` : '', publicUrl]));
+  say(tr('Pixel Crew{0} 已运行：{1}', [health.version ? ` ${health.version}` : '', publicUrl]));
   for (const acc of accounts) {
     const src = health.sources?.find((s) => s.label === acc.id);
     if (!src) continue;
@@ -760,7 +760,7 @@ async function up(opts: Options, port: number): Promise<void> {
   }
   for (const line of modHint(updateMods(dirs, accounts))) say(line);
   // 复制失败时，数据只存在于旧卷中：不要建议删除它。
-  if (plan.cleanup.length && !copyFailed) say(tr('  OfficeCrew 遗留数据；确认办公室正常后，可删除：{0}', [plan.cleanup.join(' · ')]));
+  if (plan.cleanup.length && !copyFailed) say(tr('  Pixel Crew 遗留数据；确认办公室正常后，可删除：{0}', [plan.cleanup.join(' · ')]));
   say(`  ${worldLine(process.env, readEnvFile())}`);
   say(tr('  日志：npm run docker:logs · 停止：npm run docker:down'));
 }
@@ -851,7 +851,7 @@ function updateMods(dirs: string[], accounts: DetectedAccount[]): Pick<ModUpdate
     }
     return mod;
   } catch (err) {
-    warn(tr('无法检查 OfficeCrew mod（{0}）。', [(err as Error).message]));
+    warn(tr('无法检查 Pixel Crew mod（{0}）。', [(err as Error).message]));
     return { installed: false, unavailable: true };
   }
 }

@@ -1,5 +1,5 @@
 // 由种子确定性地生成外观（纯函数，无 DOM）。抽取逻辑和调色板原本在此处，
-// 已移到 shared/world/appearance-flat.ts（同一套抽取同时服务办公室和 OfficeCrew World）；本模块
+// 已移到 shared/world/appearance-flat.ts（同一套抽取同时服务办公室和 Pixel Crew World）；本模块
 // 负责再导出，并保留仅属于角色编辑器的部分。
 import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, TOP_STYLES, type PartKey } from '../../../../shared/appearance';
 import {

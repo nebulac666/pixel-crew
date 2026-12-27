@@ -1,13 +1,19 @@
 # 更新日志
 
-这里记录 OfficeCrew 每个版本更新了什么（从 1.0.0 起）。每个版本在本文件中都有对应的章节，章节内容会成为
-[GitHub release](https://github.com/musenli-agent/officecrew/releases) 的发布说明（`npm run release`），OfficeCrew 会在
+这里记录 Pixel Crew 每个版本更新了什么（从 1.0.0 起）。每个版本在本文件中都有对应的章节，章节内容会成为
+[GitHub release](https://github.com/nebulac666/pixel-crew/releases) 的发布说明（`npm run release`），Pixel Crew 会在
 **设置 › 关于 › 查看更新内容** 中打开它。上游 Habblaud 的版本记录见 [CHANGELOG.habblaud.md](CHANGELOG.habblaud.md)。
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/pt-BR/)：修复问题升最后一位（0.2.**1**），新增功能升中间一位（0.**3**.0）。
 
 ## [未发布]
+
+- 补齐五语言 README（简体中文 / English / Português / Español / Français）与顶部切换入口，重写首屏介绍并逐一列出 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek；顶栏像素字模与全部 `docs/screenshots/` 截图中的旧品牌字样改为 PixelCrew；帮助面板补齐 Cursor、TRAE CN、豆包工作、DeepSeek 独立章节；品牌门禁新增顶栏点阵与 README 多语言检查。
+- 品牌全量切换为 **Pixel Crew / nebulac666**：设置「关于」、顶栏、四语言词典、页面标题、像素招牌、分享图、包与插件元数据同步；World 使用条款/隐私/申诉入口改指 `nebulac666/pixel-crew`。
+- 七端逐函数统一：进场 `at`、空闲 `lastWorkEndAt`、删除/归档即时离场、含缓存命中 token、本地自然日、父小人=本人+子智能体、每日看板与摸鱼榜；补 4 处统一函数收敛。
+- 补齐 TRAE CN / 豆包工作 / DeepSeek 的 `HistoryProvider`，七端均进入会话历史日历与交付物索引。
+- World 的使用条款、隐私政策与申诉入口全部指向 `nebulac666/pixel-crew`：条款与隐私文档放到 `docs/world/`，申诉由原邮箱改为新仓库 Issues；四语言文案同步更新。
 
 - 会话历史改成日历图标，可以按日期查询（最近 7 / 30 / 90 天，或自选起止），默认仍是最近 7 天。
 - 接入 Cursor（`~/.cursor/projects` 的 agent transcripts）：每个近期会话一个同事，房间用解得出的本机项目目录；终端只读查看对话。桌面与 Cursor Agent CLI 共用同一个 **Cursor** 账号。
@@ -24,7 +30,7 @@
 
 - WorkBuddy / TRAE CN / 豆包工作不再误提示去装 Claude 插件：办公室只能查看，发消息请到各自工具里继续。能从办公室指挥的仍是 Claude Code（`npm run mod:install`）和 Codex（`npm run codex:install`）。
 
-- 顶栏版本号悬停只显示「OfficeCrew v…。点击查看详情」；GitHub 上还没有正式发布时，设置 › 关于 改成「你正在使用最新版本」，不再写「尚未发布」。检查时间改为「已检查 …前」，不再夹一句葡语 verificado。README 去掉许可证短注（`LICENSE` / `NOTICE` 文件仍在）。
+- 顶栏版本号悬停只显示「Pixel Crew v…。点击查看详情」；GitHub 上还没有正式发布时，设置 › 关于 改成「你正在使用最新版本」，不再写「尚未发布」。检查时间改为「已检查 …前」，不再夹一句葡语 verificado。README 去掉许可证短注（`LICENSE` / `NOTICE` 文件仍在）。
 
 - 员工连续 8 小时没有新聊天或任务就会离开办公室；离开后再聊或再跑任务，同一个人会回来（豆包原先一周才离开，WorkBuddy / TRAE 原先 30 分钟，Codex 旧锁原先 12 小时）。
 
@@ -171,5 +177,5 @@
 
 上游 Habblaud 的版本记录见 [CHANGELOG.habblaud.md](CHANGELOG.habblaud.md)。
 
-[未发布]: https://github.com/musenli-agent/officecrew/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/musenli-agent/officecrew/releases/tag/v1.0.0
+[未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.0

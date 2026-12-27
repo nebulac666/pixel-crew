@@ -12,7 +12,7 @@ export interface UiComponent {
 export type PanelName = 'sidebar' | 'feed';
 
 /**
- * 每个 agent 只有一个终端窗口：会话在 OfficeCrew 内运行时用交互式（pty）；否则用
+ * 每个 agent 只有一个终端窗口：会话在 Pixel Crew 内运行时用交互式（pty）；否则用
  * 只读的（带「从这里接管」可切换为交互式）。在 ui/index.ts 中装配。
  */
 export interface TerminalRouter {
@@ -30,7 +30,7 @@ export interface TerminalRouter {
   newSession(cwd: string, account?: string): Promise<void>;
 }
 
-export type HelpSection = 'usage' | 'codex';
+export type HelpSection = 'usage' | 'codex' | 'cursor' | 'trae' | 'doubao' | 'deepseek';
 
 export interface UiContext {
   readonly store: OfficeStore;
@@ -69,12 +69,12 @@ export interface UiContext {
   /** 打开帮助；带 `section` 时滚动到该处（例如 "usage" = 账号与用量）。 */
   openHelp(section?: HelpSection): void;
   toggleSettings(): void;
-  /** 打开/关闭 OfficeCrew World 窗口（顶栏按钮；ui/world/world-dialog.ts）。 */
+  /** 打开/关闭 Pixel Crew World 窗口（顶栏按钮；ui/world/world-dialog.ts）。 */
   toggleWorld(): void;
   /** 在点附近（窗口像素坐标）打开房间重命名输入框；房间右键（ui/roomrename.ts）。 */
   renameRoom?(roomId: string, at: { x: number; y: number }): void;
   /**
-   * （可选）「看看别人看到的」：打开 OfficeCrew World 的城市并进入自己的大楼（参观场景）。仅在
+   * （可选）「看看别人看到的」：打开 Pixel Crew World 的城市并进入自己的大楼（参观场景）。仅在
    * 已挂载世界场景时存在（app.ts）。
    */
   visitOwnBuilding?(): void;

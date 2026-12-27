@@ -24,9 +24,9 @@ function isLoopbackAddress(addr: string | undefined): boolean {
 
 /** 拒绝的原因，或 null。 */
 export function ptyRequestProblem(req: IncomingMessage): string | null {
-  if (!isLoopbackAddress(req.socket.remoteAddress)) return tr('交互式终端仅可在运行 OfficeCrew 的电脑上使用');
+  if (!isLoopbackAddress(req.socket.remoteAddress)) return tr('交互式终端仅可在运行 Pixel Crew 的电脑上使用');
   const host = req.headers.host;
-  if (!isLoopbackHost(host)) return tr('请通过 http://localhost 打开 OfficeCrew 以使用交互式终端');
+  if (!isLoopbackHost(host)) return tr('请通过 http://localhost 打开 Pixel Crew 以使用交互式终端');
   const origin = req.headers.origin;
   if (typeof origin === 'string') {
     let same = false;

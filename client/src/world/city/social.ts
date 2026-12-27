@@ -496,7 +496,7 @@ export class CitySocial implements CityFx {
     this.send({ t: 'block', playerId }, { kind: 'block', at: now, playerId });
     this.blocked.add(playerId);
     this.o.cards.hide();
-    this.o.toast(tr('已屏蔽 {0}。撤销：设置 › OfficeCrew World › 已屏蔽。', [name]));
+    this.o.toast(tr('已屏蔽 {0}。撤销：设置 › Pixel Crew World › 已屏蔽。', [name]));
   }
 
   private report(playerId: string, reason: ReportReason, now: number): boolean {

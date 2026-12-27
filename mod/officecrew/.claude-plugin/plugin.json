@@ -1,11 +1,20 @@
 {
   "name": "officecrew",
-  "displayName": "OfficeCrew",
+  "displayName": "Pixel Crew",
   "version": "1.0.0",
-  "description": "把会话接入 OfficeCrew：为办公室记录套餐用量（5 小时与每周），在其他会话需要你时于提示符下方提醒，并添加 /officecrew 命令。",
-  "author": { "name": "musenli", "url": "https://github.com/musenli-agent" },
-  "homepage": "https://github.com/musenli-agent/officecrew#readme",
-  "repository": "https://github.com/musenli-agent/officecrew",
+  "description": "把会话接入 Pixel Crew：为办公室记录套餐用量（5 小时与每周），在其他会话需要你时于提示符下方提醒，并添加 /officecrew 命令。",
+  "author": {
+    "name": "nebulac666",
+    "url": "https://github.com/nebulac666"
+  },
+  "homepage": "https://github.com/nebulac666/pixel-crew#readme",
+  "repository": "https://github.com/nebulac666/pixel-crew",
   "license": "Apache-2.0",
-  "keywords": ["officecrew", "escritorio", "uso", "rate-limits", "status"]
+  "keywords": [
+    "officecrew",
+    "escritorio",
+    "uso",
+    "rate-limits",
+    "status"
+  ]
 }

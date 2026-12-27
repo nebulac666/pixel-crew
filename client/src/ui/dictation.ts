@@ -1,4 +1,4 @@
-// 口述：麦克风按钮在浏览器中录音（MediaRecorder），把音频发给 OfficeCrew（POST /api/dictation），
+// 口述：麦克风按钮在浏览器中录音（MediaRecorder），把音频发给 Pixel Crew（POST /api/dictation），
 // 返回 Mac 本地 Whisper 转写的文本，语言自动识别（葡萄牙语或英语；见
 // server/dictation/whisper.ts）。出现在「新 agent」和消息输入框（抽屉与终端）。麦克风只在
 // 安全页面（HTTPS 或 localhost）可用：其他情况下按钮消失。
@@ -75,7 +75,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...init });
   } catch {
-    throw new Error(tr('OfficeCrew 未响应'));
+    throw new Error(tr('Pixel Crew 未响应'));
   }
   const body = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(body.error ?? tr('错误 {0}', [res.status]));

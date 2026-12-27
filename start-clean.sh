@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Modified 2026 by nebulac666 for Pixel Crew: unified multi-agent admission, usage and real-time sync.
 # Based on OfficeCrew by musenli (https://github.com/musenli-agent/officecrew), Apache-2.0.
-# 在完全没有 WorkBuddy 沙箱注入的环境下启动 OfficeCrew。
+# 在完全没有 WorkBuddy 沙箱注入的环境下启动 Pixel Crew。
 # 背景：从 WorkBuddy 会话里启动的进程会继承 NODE_OPTIONS 的 node-language-shim、
 # CODEBUDDY_SANDBOX_BROKER_CAPABILITY 等变量。这些凭证是一次性的，跨天过期后
 # 进程虽然还在监听，但所有文件读取都会报 "execution capability 已过期"。

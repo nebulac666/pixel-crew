@@ -276,7 +276,7 @@ async function main(): Promise<void> {
       '',
       tr('  手机上（同一 Wi-Fi）：'),
       ...urls.map((u) => `    ${u}`),
-      tr('  首次使用：接受提示，点击“安装 OfficeCrew 证书”并信任'),
+      tr('  首次使用：接受提示，点击“安装 Pixel Crew 证书”并信任'),
       tr('    iPhone：设置 > 已下载描述文件 > 安装；然后 设置 > 通用 > 关于本机 > 证书信任设置'),
       tr('    Android：设置 > 安全 > 加密与凭据 > 安装证书 > CA 证书'),
       tr('  CA 指纹（信任前请在手机上核对）：'),

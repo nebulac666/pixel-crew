@@ -1,4 +1,4 @@
-// 为每个 Claude Code 账户安装（或移除）OfficeCrew 的 mod。在“宿主机”上用 tsx 运行：
+// 为每个 Claude Code 账户安装（或移除）Pixel Crew 的 mod。在“宿主机”上用 tsx 运行：
 //
 //   npm run mod:install      # marketplace "officecrew"（本目录）+ 插件 officecrew、officecrew-permissoes 和
 //                            # officecrew-mensagens
@@ -25,7 +25,7 @@
 // 从账户的 settings.json 中移除（带备份），以免重复采集用量或重复应答同一个
 // 请求。使用 --sem-permissoes 时，旧 hook 保持原样。
 //
-// 旧名称（OfficeCrew，直到 1.0.0）：install 会在添加 officecrew 之前，移除插件 officecrew 和 officecrew-permissoes
+// 旧名称（Pixel Crew，直到 1.0.0）：install 会在添加 officecrew 之前，移除插件 officecrew 和 officecrew-permissoes
 // 以及 marketplace officecrew（就是本目录，用的是清单中已不存在的名称），并把
 // ~/.officecrew 迁移到 ~/.officecrew。uninstall 也会移除它们，status 会显示它们，docker:up 只做提示。
 //
@@ -64,9 +64,9 @@ export const MOD_PLUGIN = `officecrew@${MARKETPLACE}`;
 export const PERMISSIONS_PLUGIN = `officecrew-permissoes@${MARKETPLACE}`;
 /** 通过办公室发消息：把你输入的文本以你的身份送到会话。 */
 export const MESSAGES_PLUGIN = `officecrew-mensagens@${MARKETPLACE}`;
-/** OfficeCrew 的插件，按输出顺序（状态、移除、更新）。 */
+/** Pixel Crew 的插件，按输出顺序（状态、移除、更新）。 */
 export const PLUGINS = [MOD_PLUGIN, PERMISSIONS_PLUGIN, MESSAGES_PLUGIN] as const;
-/** 旧名称的 marketplace（OfficeCrew，直到 1.0.0）：同一个目录，以它当时的名称注册。 */
+/** 旧名称的 marketplace（Pixel Crew，直到 1.0.0）：同一个目录，以它当时的名称注册。 */
 export const LEGACY_MARKETPLACE = LEGACY_NAME;
 /** 由它带来的插件（mod 和权限插件，使用旧名称）。 */
 export const LEGACY_PLUGINS = [`${LEGACY_NAME}@${LEGACY_MARKETPLACE}`, `${LEGACY_NAME}-permissoes@${LEGACY_MARKETPLACE}`] as const;
@@ -79,9 +79,9 @@ const CLI_TIMEOUT_MS = 120_000;
 
 const USAGE = tr(`用法：npm run mod:<install|uninstall|status> [-- 选项]
 
-  install     向各账号的 Claude Code 安装 OfficeCrew mod（此文件夹的 marketplace 和插件），
+  install     向各账号的 Claude Code 安装 Pixel Crew mod（此文件夹的 marketplace 和插件），
               并移除被替代的旧状态栏采集器、旧权限 hook 和旧名称 officecrew 的 mod
-  uninstall   从各账号移除 OfficeCrew 插件与 marketplace（以及残留的旧名称版本）
+  uninstall   从各账号移除 Pixel Crew 插件与 marketplace（以及残留的旧名称版本）
   status      显示各账号的 marketplace、插件、版本及旧配置残留
 
 选项：
@@ -254,7 +254,7 @@ export function parseMarketplaceList(stdout: string): MarketplaceInfo[] | undefi
   return out;
 }
 
-/** 某个账户在 Claude Code 中拥有的 OfficeCrew 内容。 */
+/** 某个账户在 Claude Code 中拥有的 Pixel Crew 内容。 */
 export interface AccountState {
   marketplace?: MarketplaceInfo;
   /** 旧名称的 marketplace（officecrew），若仍注册着。 */
@@ -371,7 +371,7 @@ export function planInstall(state: AccountState, o: PlanOptions): InstallPlan {
   } else if (m.path && same(m.path, o.root)) {
     plan.items.push({ args: ['plugin', 'marketplace', 'update', MARKETPLACE], message: tr('marketplace {0}：已从此文件夹重新加载目录', [MARKETPLACE]) });
   } else {
-    // 另一个目录（OfficeCrew 换了位置）或另一种来源：用同一个键执行 add 只会更换来源，并
+    // 另一个目录（Pixel Crew 换了位置）或另一种来源：用同一个键执行 add 只会更换来源，并
     // 保留已安装的插件。
     plan.items.push({
       args: ['plugin', 'marketplace', 'add', o.root],
@@ -612,11 +612,11 @@ export interface RunContext {
   version: string;
   claude: ClaudeRunner;
   out: (line: string) => void;
-  /** 在 status 中查询 OfficeCrew 的 /api/health（测试会注入一个假的）。 */
+  /** 在 status 中查询 Pixel Crew 的 /api/health（测试会注入一个假的）。 */
   health?: (port: number) => Promise<HealthInfo | undefined>;
 }
 
-/** status 从 /api/health 中取用的内容（`messages` 只在带“通过办公室发消息”的 OfficeCrew 中才存在）。 */
+/** status 从 /api/health 中取用的内容（`messages` 只在带“通过办公室发消息”的 Pixel Crew 中才存在）。 */
 export interface HealthInfo {
   permissions?: boolean;
   messages?: boolean;
@@ -634,7 +634,7 @@ async function fetchHealth(port: number): Promise<HealthInfo | undefined> {
   }
 }
 
-/** OfficeCrew 的端口（OFFICECREW_PORT 或默认值）。 */
+/** Pixel Crew 的端口（OFFICECREW_PORT 或默认值）。 */
 function officecrewPort(env: NodeJS.ProcessEnv): number {
   const p = Number.parseInt(env.OFFICECREW_PORT ?? '', 10);
   return Number.isInteger(p) && p > 0 && p < 65_536 ? p : DEFAULT_PORT;
@@ -728,7 +728,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
   }
   const manifest = join(ctx.root, '.claude-plugin', 'marketplace.json');
   if (opts.command === 'install' && !existsSync(manifest)) {
-    out(tr('未找到 {0}：此文件夹没有 mod（OfficeCrew 版本过旧？请运行 git pull）。', [tildify(manifest, home)]));
+    out(tr('未找到 {0}：此文件夹没有 mod（Pixel Crew 版本过旧？请运行 git pull）。', [tildify(manifest, home)]));
     return 1;
   }
 
@@ -751,7 +751,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
     }
   }
   if (opts.command === 'status') {
-    out(tr('Claude Code {0}{1} · OfficeCrew {2} 位于 {3}', [cliVersion ?? tr('（版本未知）'), cliVersion && !versionAtLeast(cliVersion, MIN_CLAUDE_VERSION) ? tr('— mod 需要 {0}+', [MIN_CLAUDE_VERSION]) : '', ctx.version, tildify(ctx.root, home)]));
+    out(tr('Claude Code {0}{1} · Pixel Crew {2} 位于 {3}', [cliVersion ?? tr('（版本未知）'), cliVersion && !versionAtLeast(cliVersion, MIN_CLAUDE_VERSION) ? tr('— mod 需要 {0}+', [MIN_CLAUDE_VERSION]) : '', ctx.version, tildify(ctx.root, home)]));
   }
 
   // 旧名称：在创建（或使用）用量目录之前，把 ~/.officecrew 迁移为 ~/.officecrew。
@@ -877,7 +877,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
   if (opts.command === 'install' && !opts.dryRun && !failures) {
     out('');
     out(tr('完成。新开的 Claude Code 会话会自动加载 mod，已有会话请运行 /reload-plugins（或'));
-    out(tr('重新打开会话）。各会话下次回复后，5 小时/每周用量将传入 OfficeCrew。'));
+    out(tr('重新打开会话）。各会话下次回复后，5 小时/每周用量将传入 Pixel Crew。'));
     out(tr('检查：npm run mod:status · 撤销：npm run mod:uninstall'));
   }
   if (opts.command === 'uninstall' && !opts.dryRun && changed) {
@@ -886,14 +886,14 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
     out(tr('恢复旧方式（Claude Code 低于 2.1.287）：npm run usage:install 和 npm run hooks:install'));
   }
   if (opts.command === 'status') {
-    // mod 与插件只与本地 OfficeCrew 通信：在这里说明它是否在线可以应答。
+    // mod 与插件只与本地 Pixel Crew 通信：在这里说明它是否在线可以应答。
     const port = officecrewPort(env);
     const health = await (ctx.health ?? fetchHealth)(port);
-    const at = tr('http://127.0.0.1:{0} 的 OfficeCrew', [port]);
+    const at = tr('http://127.0.0.1:{0} 的 Pixel Crew', [port]);
     if (!health) out(tr('{0}：未运行（mod 仍记录用量；权限请求仅在终端处理）。', [at]));
     else if (health.permissions) out(tr('{0}：已运行并处理权限请求（需打开页面）。', [at]));
     else out(tr('{0}：已运行，但办公室回复已关闭（端口暴露到网络或 OFFICECREW_TERMINAL=0）。', [at]));
-    // 早于“消息”功能的 OfficeCrew 不会对消息做任何说明。
+    // 早于“消息”功能的 Pixel Crew 不会对消息做任何说明。
     if (health && typeof health.messages === 'boolean') {
       out(
         health.messages

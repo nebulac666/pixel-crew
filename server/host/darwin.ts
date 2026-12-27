@@ -74,7 +74,7 @@ export const darwinHost: HostBody = createPosixHost('darwin', {
   localHostName,
   mdnsCommand: (name, ip, port) => ({
     cmd: 'dns-sd',
-    args: ['-P', `OfficeCrew (${name})`, '_https._tcp', 'local', String(port), `${name}.local`, ip],
+    args: ['-P', `Pixel Crew (${name})`, '_https._tcp', 'local', String(port), `${name}.local`, ip],
   }),
   defaultRouteInterface,
   installService: installLaunchd,

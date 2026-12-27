@@ -1,6 +1,6 @@
 """手工绘制的像素画（字符映射），用于自动缩小 AI 图像后不够清晰的尺寸：32x32 和 16x16 的 mark
 （对 AI 绘制的图形做 "hinting" 微调，使用同一套调色板），以及用比例位图字体（5x7，带重音符号）绘制的
-"OfficeCrew" 标牌和 og-image 文字。
+"Pixel Crew" 标牌和 og-image 文字。
 
 参考图是选定的 `logo-mark` 版本（正面楼宇、蓝绿色屋顶、木纹条带、黄色亮灯窗户和两块蓝色屏幕，
 以及带遮阳篷的玻璃门）。
@@ -259,7 +259,7 @@ def text_image(text: str, color: str, scale: int = 1, shadow: str | None = None)
 
 
 def signage() -> Image.Image:
-    """前台标牌，64x16：深蓝色带斜面的金属板、螺丝和 "OfficeCrew" 字样。"""
+    """前台标牌，64x16：深蓝色带斜面的金属板、螺丝和 "Pixel Crew" 字样。"""
     w, h = 64, 16
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
@@ -279,8 +279,8 @@ def signage() -> Image.Image:
     for sx in (3, w - 4):  # 螺丝
         px[sx, 7] = hex_rgba("#c9d3e3")
         px[sx, 8] = hex_rgba("#7d8aa3")
-    # 文字居中，带 1px 阴影；"Office" 用浅色，"Crew" 用亮灯窗户的颜色
-    word, tail = "Office", "Crew"
+    # 文字居中，带 1px 阴影；"Pixel" 用浅色，"Crew" 用亮灯窗户的颜色
+    word, tail = "Pixel", "Crew"
     total = text_width(word) + 1 + text_width(tail)
     tx, ty = (w - total) // 2, 4
     tail_x = tx + text_width(word) + 1

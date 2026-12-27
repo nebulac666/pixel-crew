@@ -1,4 +1,4 @@
-// 交互式终端：OfficeCrew 在伪终端（node-pty）中启动 Claude Code，浏览器显示并
+// 交互式终端：Pixel Crew 在伪终端（node-pty）中启动 Claude Code，浏览器显示并
 // 控制这个终端（xterm.js）。输出通过 GET /api/pty/:id/stream 的 SSE；输入、resize 和
 // 关闭通过 POST（路由见 http/pty.ts）。
 //
@@ -107,7 +107,7 @@ const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const MAIN_ID = /^(.+):(\d+)$/;
 
 /**
- * Claude Code 放进自己工具环境里的变量。如果 OfficeCrew 是从一个会话内部启动的，
+ * Claude Code 放进自己工具环境里的变量。如果 Pixel Crew 是从一个会话内部启动的，
  * 这里打开的 Claude 会把自己当成子会话（并关闭 transcript）。
  */
 const INHERITED_SESSION_VARS = [
@@ -439,7 +439,7 @@ export class PtyManager {
   }
 
   /**
-   * 在 OfficeCrew 之外打开的主 agent，由账号的会话注册表（同一会话）和系统
+   * 在 Pixel Crew 之外打开的主 agent，由账号的会话注册表（同一会话）和系统
    * （该 PID 的进程启动时间与注册表一致、且是 Claude Code）确认。
    */
   private async external(agentId: string): Promise<ExternalProc> {

@@ -450,8 +450,9 @@ export class CodexSource implements AgentSource, CodexLive {
       const cwd = this.cwdOf(t, meta);
       if (cwd) this.opts.office.moveMain(t.key, cwd);
       this.quietCheck(t, now);
-      this.opts.office.fillWorkingActivity(t.key);
     }
+    // 与 WorkBuddyLive 一致：主智能体与子智能体 working 时都显示「正在处理任务」气泡。
+    if (t.inOffice) this.opts.office.fillWorkingActivity(t.key);
   }
 
   /** thread 现在应该在办公室中吗？按情况进入、退出或换房间。 */
@@ -525,6 +526,7 @@ export class CodexSource implements AgentSource, CodexLive {
         startedAt: t.meta?.startedAt ?? t.state.firstAt ?? now,
         status: t.status,
         waitingFor: t.waitingFor,
+        at: t.statusAt || undefined,
       });
       t.inOffice = office.has(t.key);
       if (!t.inOffice) return;
@@ -546,7 +548,7 @@ export class CodexSource implements AgentSource, CodexLive {
       t.subDone = false;
       delete t.hookSpawned;
       // addSub 以 'working' 开始：在它进入之前看到的批准请求就已经有效。
-      if (t.status === 'waiting') office.setStatus(t.key, 'waiting', t.waitingFor);
+      if (t.status === 'waiting') office.setStatus(t.key, 'waiting', t.waitingFor, t.statusAt || undefined);
     }
     this.flushBacklog(t);
     this.applySummary(t);
@@ -581,7 +583,7 @@ export class CodexSource implements AgentSource, CodexLive {
       office.reactivateSub(t.key);
       t.subDone = office.isSubDone(t.key);
     }
-    if (!t.subDone) office.setStatus(t.key, t.status, t.waitingFor);
+    if (!t.subDone) office.setStatus(t.key, t.status, t.waitingFor, t.statusAt || undefined);
   }
 
   // ---------------------------------------------------------------- rollout
@@ -605,7 +607,7 @@ export class CodexSource implements AgentSource, CodexLive {
         return;
       }
       if (!path && !t.tail && t.acc.index.isCompressedOnly(t.threadId)) {
-        log.warnOnce('codex-zst', tr('Codex：部分对话已压缩为 .jsonl.zst，OfficeCrew 暂时无法读取，因此不显示详情。'));
+        log.warnOnce('codex-zst', tr('Codex：部分对话已压缩为 .jsonl.zst，Pixel Crew 暂时无法读取，因此不显示详情。'));
       }
     }
     if (!t.tail) return;

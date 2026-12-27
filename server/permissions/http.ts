@@ -73,7 +73,7 @@ export function createPermissionRoutes(registry: PermissionRegistry): (req: Inco
       case 'invalid-answer':
         return sendJson(res, 400, { error: tr('回答不适用于此请求：问题需使用 "answer"（每题一次，使用其选项）；其他请求使用 "allow" 或 "deny"') });
       case 'unsupported':
-        return sendJson(res, 400, { error: tr('Codex 不接受 OfficeCrew 的中断或“始终允许”：请批准、拒绝（可填写原因）或在终端回答') });
+        return sendJson(res, 400, { error: tr('Codex 不接受 Pixel Crew 的中断或“始终允许”：请批准、拒绝（可填写原因）或在终端回答') });
     }
   };
 

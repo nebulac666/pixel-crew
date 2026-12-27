@@ -5,7 +5,7 @@
 // - 旧数据绝不冒充最新：读取之后已重置的窗口显示「—」和「已重置」；
 //   旧数据在标题处用灰色显示其时效（"há 6 d"），手机上则用 chip 上的徽标；
 // - 重置使用 ↻ 图标隐含动词，不足一天时显示倒计时；
-// - 没有数据的账号显示「无用量数据」并提供「如何启用」（OfficeCrew 的 mod，推荐）。
+// - 没有数据的账号显示「无用量数据」并提供「如何启用」（Pixel Crew 的 mod，推荐）。
 // Codex 与 WorkBuddy 账号：统一每 5 分钟刷新一次，右上角只显示「多久前刷新」（分钟，
 // 不换算成小数小时），不再单列「数据时间」。没有配额也没有额度（「无配额」）绝不显示为 0%。
 // Codex 用量方面无需安装什么：「工作原理」会在 Codex 区块打开帮助。
@@ -31,9 +31,9 @@ export const SOURCE_LABEL: Record<NonNullable<AccountInfo['usage']>['source'], s
   cursor: tr('Cursor 文件'),
 };
 
-/** 要显示的来源：实时文件可能由 OfficeCrew 的 mod 或 tap 写入。 */
+/** 要显示的来源：实时文件可能由 Pixel Crew 的 mod 或 tap 写入。 */
 export function sourceLabel(u: NonNullable<AccountInfo['usage']>): string {
-  if (u.source === 'statusline' && u.via === 'mod') return tr('实时（OfficeCrew mod）');
+  if (u.source === 'statusline' && u.via === 'mod') return tr('实时（Pixel Crew mod）');
   return SOURCE_LABEL[u.source] ?? u.source;
 }
 
@@ -44,7 +44,7 @@ export function sourceLabel(u: NonNullable<AccountInfo['usage']>): string {
 export const USAGE_SETUP_STEPS: readonly [string, string][] = [
   [
     'npm run mod:install',
-    tr('推荐：在 Claude Code（2.1.287 或更新版本）中安装 OfficeCrew mod，实时同步 5 小时和每周用量。请在运行 Claude Code 的电脑上的 OfficeCrew 文件夹中执行；已有会话请运行 `/reload-plugins`。'),
+    tr('推荐：在 Claude Code（2.1.287 或更新版本）中安装 Pixel Crew mod，实时同步 5 小时和每周用量。请在运行 Claude Code 的电脑上的 Pixel Crew 文件夹中执行；已有会话请运行 `/reload-plugins`。'),
   ],
   [
     'npm run usage:install',
@@ -503,7 +503,7 @@ export class UsageCards {
     setText(r.howLong, codex ? tr('工作原理') : tr('如何启用'));
     setText(r.howShort, codex ? tr('了解更多') : tr('启用'));
     r.how.dataset.help = codex ? 'codex' : 'usage';
-    setTitle(r.how, codex ? tr('Codex 用量如何传入 OfficeCrew（打开“Codex”帮助）') : tr('如何显示此账号用量（打开“账号与用量”帮助）'));
+    setTitle(r.how, codex ? tr('Codex 用量如何传入 Pixel Crew（打开“Codex”帮助）') : tr('如何显示此账号用量（打开“账号与用量”帮助）'));
     this.updateTip(r, a, state, five, week, now);
   }
 

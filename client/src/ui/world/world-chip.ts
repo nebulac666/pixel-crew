@@ -1,9 +1,9 @@
-// 顶栏版本号旁的 OfficeCrew World 小徽章：大楼亮着时显示「🏙️ 在世界里」，暂停时「⏸ 已暂停」，
+// 顶栏版本号旁的 Pixel Crew World 小徽章：大楼亮着时显示「🏙️ 在世界里」，暂停时「⏸ 已暂停」，
 // 连接断开时「重连中…」，世界服务器停掉大楼时「⚠️ 已停止」。仅在
 // `meta.world.building` 存在时显示（账号已通过；不在世界里则什么都不显示），且远程端口下的手机上从不显示（worldChipState）。
-// 单击打开 OfficeCrew World 窗口，里面有「你的大楼」卡片、暂停开关和停止原因。
+// 单击打开 Pixel Crew World 窗口，里面有「你的大楼」卡片、暂停开关和停止原因。
 // 有人在参观大楼时，旁边显示「👀 N」；每次连接的第一个访客还会弹出
-//「有人进入了你的大楼」提示（可在 OfficeCrew World 窗口中关闭）。
+//「有人进入了你的大楼」提示（可在 Pixel Crew World 窗口中关闭）。
 // 阶段 5：大楼亮着时显示「❤️ 今天 3」，即大楼今天收到的赞，有新赞时跳动。
 import type { Notice } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
@@ -47,7 +47,7 @@ export class WorldChip implements UiComponent {
     const count = state ? meta?.building?.visitors : undefined;
     const next = nextVisitorAlert(this.alert, count, this.ctx.prefs.worldVisitNotify);
     this.alert = next.state;
-    if (next.notify) this.notify?.({ id: `world-visit-${++this.alertSeq}`, level: 'info', text: `👀 ${tr('有人进入了你在 OfficeCrew World 中的建筑。')}`, at: Date.now() });
+    if (next.notify) this.notify?.({ id: `world-visit-${++this.alertSeq}`, level: 'info', text: `👀 ${tr('有人进入了你在 Pixel Crew World 中的建筑。')}`, at: Date.now() });
     setHidden(this.el, !state);
     setHidden(this.visitors, !count);
     setText(this.visitors, count ? `👀 ${count}` : '');
@@ -56,10 +56,10 @@ export class WorldChip implements UiComponent {
     setVariant(this.el, 'is-', state);
     setText(this.icon, ICON[state]);
     const texts: Record<WorldChipState, [text: string, title: string]> = {
-      live: [tr('在世界中'), tr('你的建筑在 OfficeCrew World 中已亮灯：{0} 和 {1}。点击打开 OfficeCrew World。', [floorsText(b?.floors ?? 0), agentsText(b?.agents ?? 0)])],
+      live: [tr('在世界中'), tr('你的建筑在 Pixel Crew World 中已亮灯：{0} 和 {1}。点击打开 Pixel Crew World。', [floorsText(b?.floors ?? 0), agentsText(b?.agents ?? 0)])],
       paused: [tr('已暂停｜pausado'), tr('已暂停：建筑熄灯，但你仍可在城中漫步。办公室数据不会离开此电脑，点击恢复。')],
-      reconnecting: [tr('正在重新连接…'), tr('当前无法连接 OfficeCrew World，OfficeCrew 会自动重试。点击查看建筑。')],
-      stopped: [tr('已停止'), tr('你的建筑已停止向 OfficeCrew World 上传，点击查看原因。')],
+      reconnecting: [tr('正在重新连接…'), tr('当前无法连接 Pixel Crew World，Pixel Crew 会自动重试。点击查看建筑。')],
+      stopped: [tr('已停止'), tr('你的建筑已停止向 Pixel Crew World 上传，点击查看原因。')],
     };
     const [text, base] = texts[state];
     const title = count ? `${base} ${visitorsText(count)}.` : base;

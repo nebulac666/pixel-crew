@@ -1,4 +1,4 @@
-# OfficeCrew 本地 Docker。
+# Pixel Crew 本地 Docker。
 #
 # 用 `npm run docker:up` 启动：脚本会检测宿主机上的 Claude Code 账户，并生成
 # docker-compose.override.yml（不纳入版本控制），其中包含：

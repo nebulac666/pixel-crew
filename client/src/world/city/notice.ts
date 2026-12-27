@@ -32,7 +32,7 @@ export function noticeText(raw: NoticeId | (string & {}), place: NoticePlace = '
     case 'afk':
       return tr('你已经站了一会儿了。');
     case 'server_restart':
-      return tr('OfficeCrew World 正在重启，连接将断开后自动恢复。');
+      return tr('Pixel Crew World 正在重启，连接将断开后自动恢复。');
     case 'left':
       return tr('账号已离开世界，可在设置中点击“返回世界”恢复建筑。');
     case 'too_far':
@@ -57,6 +57,6 @@ export function noticeText(raw: NoticeId | (string & {}), place: NoticePlace = '
       return tr('已在前台留下印章。');
     default:
       void (id satisfies never);
-      return tr('来自 OfficeCrew World 的通知。');
+      return tr('来自 Pixel Crew World 的通知。');
   }
 }

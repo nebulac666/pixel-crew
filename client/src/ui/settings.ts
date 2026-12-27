@@ -1,4 +1,4 @@
-// 设置（popover）：办公区选项、通知、演示模式和「关于」（版本）。OfficeCrew World 有自己的
+// 设置（popover）：办公区选项、通知、演示模式和「关于」（版本）。Pixel Crew World 有自己的
 // 窗口（ui/world/world-dialog.ts）；这里只提供「外观」中的主题提示，它也会发送到大楼。
 import { access, remoteLogout } from '../net/access';
 import type { UiComponent, UiContext } from './context';
@@ -119,7 +119,7 @@ export class SettingsPopover implements UiComponent {
     private ctx: UiContext,
     private notifier: Notifier,
     sound: SoundControl,
-    /** OfficeCrew World 窗口：「外观」中的主题提示，以及把主题发送到大楼。 */
+    /** Pixel Crew World 窗口：「外观」中的主题提示，以及把主题发送到大楼。 */
     private readonly world: WorldThemeLink,
   ) {
     const sw = (key: BoolPref | 'demo', label: string, hint: string, onToggle: () => void) => {

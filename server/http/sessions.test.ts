@@ -332,4 +332,36 @@ describe('histórico de sessões: SSE da sessão encerrada', () => {
       await env.close();
     }
   });
+
+  it('无单一 JSONL 的来源（DeepSeek zstd / TRAE 多文件）用 entries 输出 init', async () => {
+    const sessionId = 'session-aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    const entries: TerminalEntry[] = [
+      { kind: 'user', id: 'q', at: 1000, text: '看看项目' },
+      { kind: 'assistant', id: 'a', at: 1001, text: '已经看完' },
+    ];
+    const extra: HistoryProvider = {
+      provider: 'deepseek',
+      hasAccount: (a) => a === '.dsh',
+      list: async () => [],
+      resolve: (a, sid) =>
+        a === '.dsh' && sid === sessionId
+          ? { createParser: () => ({ push: () => [] }), entries: () => entries }
+          : { status: 404, error: '未找到会话' },
+    };
+    const env = await serve({ extra: () => extra });
+    try {
+      const s = await request(env.base, `/api/sessions/.dsh/${sessionId}/terminal`);
+      expect(s.status).toBe(200);
+      await waitFor(() => expect(s.events.filter((e) => e.event === 'init')).toHaveLength(1));
+      const init = s.events[0].data as TerminalInit;
+      expect(init.agentId).toBe(`session:.dsh:${sessionId}`);
+      expect(init.entries.map((e) => [e.kind, 'text' in e ? e.text : undefined])).toEqual([
+        ['user', '看看项目'],
+        ['assistant', '已经看完'],
+      ]);
+      s.close();
+    } finally {
+      await env.close();
+    }
+  });
 });

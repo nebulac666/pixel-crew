@@ -1,4 +1,4 @@
-// 项目旧名（截至 1.0.0）迁移到 OfficeCrew 的代码。仍需认识旧名的部分都留在这里，
+// 项目旧名（截至 1.0.0）迁移到 Pixel Crew 的代码。仍需认识旧名的部分都留在这里，
 // 等日后没人再来自 1.0 的安装时一次性删掉。
 import { existsSync, readdirSync, renameSync, rmdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

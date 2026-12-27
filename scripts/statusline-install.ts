@@ -1,4 +1,4 @@
-// 为每个 Claude Code 账户安装（或移除）OfficeCrew 的 statusline tap。在“宿主机”上用 tsx 运行：
+// 为每个 Claude Code 账户安装（或移除）Pixel Crew 的 statusline tap。在“宿主机”上用 tsx 运行：
 //
 //   npm run usage:install     # 用 tap 包裹每个账户的 statusLine.command（此前会备份）
 //   npm run usage:uninstall   # 还原原始命令
@@ -7,12 +7,12 @@
 //
 // tap（scripts/statusline-tap.mjs）从 Claude Code 收到与 statusline 相同的 JSON，
 // 只把 5 小时/每周的使用百分比保存到 ~/.officecrew/usage/<账户>.json，并把一切转发给
-// 原 statusline。这样 OfficeCrew 无需读取凭证就能实时显示用量。
+// 原 statusline。这样 Pixel Crew 无需读取凭证就能实时显示用量。
 //
 // 在 <账户>/settings.json 中只有 statusLine.command 字段会变（其他字段和键保持
 // 原样）；写入之前，会复制一份到 settings.json.officecrew-backup-<日期>。
 //
-// 旧名称（OfficeCrew，直到 1.0.0）：install 会在一切之前把 ~/.officecrew 移到 ~/.officecrew，以便已
+// 旧名称（Pixel Crew，直到 1.0.0）：install 会在一切之前把 ~/.officecrew 移到 ~/.officecrew，以便已
 // 采集的用量继续有效。
 import { accessSync, chmodSync, constants, existsSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -28,7 +28,7 @@ const TAP_NAME = 'statusline-tap.mjs';
 
 const USAGE = tr(`用法：npm run usage:<install|uninstall|status> [-- 选项]
 
-  install     为各账号状态栏添加 OfficeCrew 采集器（备份 settings.json）
+  install     为各账号状态栏添加 Pixel Crew 采集器（备份 settings.json）
   uninstall   恢复各账号原始状态栏
   status      检查采集器状态及各账号最近用量时间
 
@@ -136,7 +136,7 @@ export function planInstall(settings: Settings, nodeCmd: string, tapPath: string
     if (!cur) return { action: 'skip', message: tr('命令已包含采集器，但格式不符合预期，请手动检查') };
     const next = wrapCommand(nodeCmd, tapPath, cur.original);
     if (next === sl.command) return { action: 'none', message: tr('已安装') };
-    return { action: 'install', settings: { ...settings, statusLine: { ...sl, command: next } }, message: tr('已更新（OfficeCrew 或 Node 路径变更）') };
+    return { action: 'install', settings: { ...settings, statusLine: { ...sl, command: next } }, message: tr('已更新（Pixel Crew 或 Node 路径变更）') };
   }
   return {
     action: 'install',
@@ -154,7 +154,7 @@ export function planUninstall(settings: Settings): PlanAction {
   if (!cur.original) {
     const rest = { ...settings };
     delete rest.statusLine;
-    return { action: 'uninstall', settings: rest, message: tr('已移除 OfficeCrew 创建的状态栏') };
+    return { action: 'uninstall', settings: rest, message: tr('已移除 Pixel Crew 创建的状态栏') };
   }
   return { action: 'uninstall', settings: { ...settings, statusLine: { ...sl, command: cur.original } }, message: `restaurado: ${cur.original}` };
 }
@@ -410,7 +410,7 @@ export function run(opts: RunOptions, ctx: RunContext): number {
   }
   if (opts.command === 'install' && changed) {
     out('');
-    out(tr('完成。各会话下次回复后，OfficeCrew 将显示数据。已打开的'));
+    out(tr('完成。各会话下次回复后，Pixel Crew 将显示数据。已打开的'));
     out(tr('会话通常会自动重新加载 settings.json；若用量未显示，请重新打开会话。'));
     out(tr('用量保存在 {0}。撤销：npm run usage:uninstall', [tildify(usageDirOf(env, home), home)]));
   }

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// OfficeCrew 客户端。在 `npm run dev` 时，服务端以 middleware 模式使用这份配置；
+// Pixel Crew 客户端。在 `npm run dev` 时，服务端以 middleware 模式使用这份配置；
 // `npm run dev:client` 只启动 Vite（用 ?mock=1 可在浏览器里使用模拟数据）。
 export default defineConfig({
   root: r('./client'),

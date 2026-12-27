@@ -1,4 +1,4 @@
-// 「OfficeCrew World」窗口的内容（world-dialog.ts，顶栏的专属按钮）：账号（注册需接受
+// 「Pixel Crew World」窗口的内容（world-dialog.ts，顶栏的专属按钮）：账号（注册需接受
 // 条款并显示隐私摘要、邮件验证码、登录、忘记密码）、等候名单、角色（agent 抽屉中的外观编辑器，
 // 外加名字、特征和介绍语）、带暂停/恢复和「查看已发送内容」的「你的大楼」卡片
 //（building.ts）、大楼可见性、设备和退出。还有「设置 › 外观」中的主题提示，
@@ -37,7 +37,7 @@ import { INTRO_IDS, introLabel, isIntroId, type IntroId } from '../../../../shar
 import { parsePlayerName } from '../../../../shared/world/names-rules';
 import { PLAYER_NAME_LIMITS } from '../../../../shared/world/protocol';
 import {
-  APPEAL_EMAIL,
+  APPEAL_URL,
   characterProblem,
   codeLooksValid,
   DEFAULT_VISIBILITY,
@@ -218,7 +218,7 @@ function flashText(f: WorldFlash): string {
     case 'password_changed':
       return tr('密码已修改，请使用新密码登录。');
     case 'signed_out':
-      return tr('已在此电脑退出 OfficeCrew World。');
+      return tr('已在此电脑退出 Pixel Crew World。');
     case 'character_saved':
       return tr('角色已保存。');
     case 'device_revoked':
@@ -239,7 +239,7 @@ function visibilityText(key: VisibilitySwitch): { label: string; hint: string } 
     case 'compactions':
       return { label: tr('显示上下文压缩'), hint: tr('智能体压缩上下文时，房间垃圾桶会变满。仅发送发生压缩这一事实，不发送内容。') };
     case 'knocks':
-      return { label: tr('有人敲门时提醒我'), hint: tr('在建筑门口的人可以敲门，OfficeCrew 会在此显示通知，不显示敲门者姓名。') };
+      return { label: tr('有人敲门时提醒我'), hint: tr('在建筑门口的人可以敲门，Pixel Crew 会在此显示通知，不显示敲门者姓名。') };
   }
 }
 
@@ -306,7 +306,7 @@ export class WorldSettingsGroup {
     this.sent = new SentDialog(() => this.client, () => this.ctx.now());
     this.el = h('div', { class: 'ui-world', hidden: true, attrs: { id: 'ui-world' } }, this.flashEl, this.body, this.sent.el);
     this.themeError = h('span', { class: 'ui-world__error', role: 'alert', hidden: true });
-    this.themeNote = h('span', { class: 'ui-set__hint ui-world-theme', hidden: true }, h('span', { text: tr('此主题也适用于你在 OfficeCrew World 中的建筑。') }), this.themeError);
+    this.themeNote = h('span', { class: 'ui-set__hint ui-world-theme', hidden: true }, h('span', { text: tr('此主题也适用于你在 Pixel Crew World 中的建筑。') }), this.themeError);
     src.onChange?.(() => {
       this.stale = true;
       ctx.invalidate();
@@ -484,7 +484,7 @@ export class WorldSettingsGroup {
   }
 
   private build(): View {
-    if (this.mode === 'local_only') return { el: para('ui-set__hint', tr('OfficeCrew World 账号仅可在本机管理：OfficeCrew 需监听本地地址 127.0.0.1，并通过 http://localhost 打开。')) };
+    if (this.mode === 'local_only') return { el: para('ui-set__hint', tr('Pixel Crew World 账号仅可在本机管理：Pixel Crew 需监听本地地址 127.0.0.1，并通过 http://localhost 打开。')) };
     if (this.mode !== 'active') return { el: h('div') };
     const key = this.builtKey;
     if (key === 'loading') return { el: para('ui-set__hint', tr('正在加载…')) };
@@ -565,7 +565,7 @@ export class WorldSettingsGroup {
       h(
         'ul',
         { class: 'ui-world__list' },
-        h('li', {}, h('strong', { text: tr('会发送：') }), ' ', tr('办公室主题；每个打开的房间对应一层楼，使用每日变化的随机代码；各智能体的主/子类型、工具、状态、外观、随机姓名和当日完成任务数区间；建筑 Token 用量区间（可关闭）；可选的上下文压缩事件；OfficeCrew 版本、构建提交及本地修改标记；界面语言（仅用于邮件）。')),
+        h('li', {}, h('strong', { text: tr('会发送：') }), ' ', tr('办公室主题；每个打开的房间对应一层楼，使用每日变化的随机代码；各智能体的主/子类型、工具、状态、外观、随机姓名和当日完成任务数区间；建筑 Token 用量区间（可关闭）；可选的上下文压缩事件；Pixel Crew 版本、构建提交及本地修改标记；界面语言（仅用于邮件）。')),
         h('li', {}, h('strong', { text: tr('绝不发送：') }), ' ', tr('项目路径和名称、会话标题、命令、消息、代码、费用、Claude 账号、你的邮箱和电脑名称。')),
       ),
       para('ui-world__key', tr('无法通过发送的数据识别你的身份或工作内容。')),
@@ -613,7 +613,7 @@ export class WorldSettingsGroup {
         'label',
         { class: 'ui-world__accept' },
         accept,
-        h('span', {}, ...rich(tr('我已阅读并接受 OfficeCrew World 的{0}和{1}。'), [extLink(tr('使用条款'), WORLD_TERMS_URL), extLink(tr('隐私政策'), WORLD_PRIVACY_URL)])),
+        h('span', {}, ...rich(tr('我已阅读并接受 Pixel Crew World 的{0}和{1}。'), [extLink(tr('使用条款'), WORLD_TERMS_URL), extLink(tr('隐私政策'), WORLD_PRIVACY_URL)])),
       ),
       form.error,
       h('div', { class: 'ui-world__actions' }, form.submit, h('button', { class: 'ui-btn', type: 'button', text: tr('我已有账号'), on: { click: () => this.go('login') } })),
@@ -1236,7 +1236,7 @@ export class WorldSettingsGroup {
         inactivity.el,
         exportBox,
         deletion,
-        para('ui-set__hint', tr('数据相关问题或请求：{0}。', [APPEAL_EMAIL])),
+        para('ui-set__hint', tr('数据相关问题或请求：{0}。', [APPEAL_URL])),
       ),
       sync: inactivity.sync,
     };
@@ -1248,7 +1248,7 @@ export class WorldSettingsGroup {
     const error = h('p', { class: 'ui-world__error', role: 'alert', hidden: true });
     const sw = switchRow(
       tr('建筑因长期不活跃被移除前发邮件提醒我'),
-      tr('此 OfficeCrew 连续 7 天无消息后，建筑从地图消失，再过 30 天后移除。移除前 3 天会发送邮件。'),
+      tr('此 Pixel Crew 连续 7 天无消息后，建筑从地图消失，再过 30 天后移除。移除前 3 天会发送邮件。'),
       () => void toggle(),
     );
     const noPlayer = para('ui-set__hint', tr('创建角色后可开启不活跃提醒。'));
@@ -1318,7 +1318,7 @@ export class WorldSettingsGroup {
       h('h4', { class: 'ui-world__acct-title', text: tr('你的数据') }),
       para(
         'ui-set__hint',
-        tr('JSON 文件包含 OfficeCrew World 保存的账号数据：邮箱、日期、角色、可见性、设备、建筑、发出的赞、屏蔽和举报记录。每天可下载一次。'),
+        tr('JSON 文件包含 Pixel Crew World 保存的账号数据：邮箱、日期、角色、可见性、设备、建筑、发出的赞、屏蔽和举报记录。每天可下载一次。'),
       ),
       h('div', { class: 'ui-world__actions' }, btn),
       note,
@@ -1333,7 +1333,7 @@ export class WorldSettingsGroup {
     const explain = () => {
       const next = h('button', { class: 'ui-btn', type: 'button', text: tr('删除账号…'), on: { click: () => show(confirm()) } });
       return [
-        para('ui-set__hint', tr('删除账号将使你退出 OfficeCrew World：')),
+        para('ui-set__hint', tr('删除账号将使你退出 Pixel Crew World：')),
         h(
           'ul',
           { class: 'ui-world__list' },

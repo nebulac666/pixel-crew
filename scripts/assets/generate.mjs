@@ -1,4 +1,4 @@
-// 通过 OpenRouter 为 OfficeCrew 的素材生成图片。
+// 通过 OpenRouter 为 Pixel Crew 的素材生成图片。
 //
 // 用法（在项目根目录，且已导出 OPENROUTER_KEY）：
 //   node scripts/assets/generate.mjs models                 列出带图片输出的模型
@@ -126,7 +126,7 @@ async function requestImage(model, prompt, aspect) {
     headers: {
       Authorization: `Bearer ${apiKey()}`,
       'Content-Type': 'application/json',
-      'X-Title': 'OfficeCrew assets',
+      'X-Title': 'Pixel Crew assets',
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),

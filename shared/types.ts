@@ -208,12 +208,12 @@ export interface AgentInfo {
   /** 在后台运行的子 agent。 */
   background?: boolean;
   /**
-   * 可以通过 OfficeCrew 回复的权限请求（PermissionRequest hook；若有多个，则是最早的那个）。
+   * 可以通过 Pixel Crew 回复的权限请求（PermissionRequest hook；若有多个，则是最早的那个）。
    * 只要它存在，agent 就显示为 'waiting'。见 PermissionRequestInfo。
    */
   permission?: PermissionRequestInfo;
   /**
-   * 可以通过 OfficeCrew 给这个 agent 发消息（仅主 agent）：会话装有 officecrew-mensagens 插件
+   * 可以通过 Pixel Crew 给这个 agent 发消息（仅主 agent）：会话装有 officecrew-mensagens 插件
    * 并且最近查询过收件箱。见 POST /api/messages。
    */
   canMessage?: boolean;
@@ -322,7 +322,7 @@ export interface AccountUsage {
   tokens?: { day: number; week: number; month: number };
   /**
    * 数字的来源（都是工具自己写下的本地文件）：
-   * - 'statusline': 实时捕获，由 OfficeCrew 的 mod 写入 ~/.officecrew/usage/<conta>.json
+   * - 'statusline': 实时捕获，由 Pixel Crew 的 mod 写入 ~/.officecrew/usage/<conta>.json
    *   （mod/officecrew，推荐）或由 scripts/statusline-tap.mjs 写入（statusline 的 rate_limits 字段）；
    * - 'cache': 由 Claude Code 自己写入的 `cachedUsageUtilization`（有人运行 /usage 时更新）；
    * - 'codex': Codex 会话文件中的 `rate_limits`（只有在某个会话运行时才会刷新）；
@@ -331,7 +331,7 @@ export interface AccountUsage {
    * - 'trae' / 'doubao' / 'deepseek' / 'cursor': 各自本地会话文件统计（与 Codex 同口径）。
    */
   source: 'cache' | 'statusline' | 'codex' | 'claude' | 'workbuddy' | 'trae' | 'doubao' | 'deepseek' | 'cursor';
-  /** 谁实时写入了文件（'statusline'）：Claude Code 中的 OfficeCrew mod，或 statusline tap。 */
+  /** 谁实时写入了文件（'statusline'）：Claude Code 中的 Pixel Crew mod，或 statusline tap。 */
   via?: 'mod' | 'tap';
   /**
    * 账号现在既没有配额也没有可用额度（Codex：`rate_limits.primary` 为 null，例如 工作区额度
@@ -378,7 +378,7 @@ export interface OfficeSnapshot {
   serverTime: number;
   rooms: RoomInfo[];
   agents: AgentInfo[];
-  /** OfficeCrew 打开的交互式终端（在浏览器里运行的 Claude Code）。 */
+  /** Pixel Crew 打开的交互式终端（在浏览器里运行的 Claude Code）。 */
   ptys?: PtyInfo[];
   /** 检测到的 Claude 账号（可用时带 5 小时/每周用量）。 */
   accounts: AccountInfo[];
@@ -393,7 +393,7 @@ export interface OfficeSnapshot {
      */
     build?: string;
     /**
-     * 终端（GET /api/agents/:id/terminal）是否可用：只有当 OfficeCrew 不
+     * 终端（GET /api/agents/:id/terminal）是否可用：只有当 Pixel Crew 不
      * 暴露到本机之外（本地绑定）时。缺省/false = 该功能关闭。
      */
     terminal?: boolean;
@@ -410,7 +410,7 @@ export interface OfficeSnapshot {
     /** GitHub 上的新版本检查（测试和 timelapse 中缺省）。 */
     updates?: UpdateStatus;
     /**
-     * OfficeCrew World（server/world/）：`enabled` = 该区块会显示（OFFICECREW_WORLD 不为 0，且世界服务器
+     * Pixel Crew World（server/world/）：`enabled` = 该区块会显示（OFFICECREW_WORLD 不为 0，且世界服务器
      * 被接受：默认的 server.officecrew.com，或一个有效的 OFFICECREW_WORLD_URL；被拒绝时功能关闭，World 的任何内容
      * 都不显示）；`configured` = 世界服务器已被接受；`state` = 本机上的
      * 账号；`building`（增量字段，仅在账号已批准且角色已创建时）= 世界中该建筑的摘要
@@ -436,7 +436,7 @@ export interface AccessInfo {
   /** 可以在 Claude 应用里打开新的 agent（POST /api/spawn）。 */
   spawn: boolean;
   /**
-   * 可以使用 OfficeCrew World 账号（/api/world/*）：功能已开启（OFFICECREW_WORLD）、终端限制
+   * 可以使用 Pixel Crew World 账号（/api/world/*）：功能已开启（OFFICECREW_WORLD）、终端限制
    * 生效，且端口为本地、Host 为本地。旧版本服务器中缺省。
    */
   world?: boolean;
@@ -490,7 +490,7 @@ export interface AgentDetail {
  * 的会话：即它的主 agent 和各个子 agent。
  */
 export interface ModSummary {
-  /** 正在使用的 OfficeCrew 版本。 */
+  /** 正在使用的 Pixel Crew 版本。 */
   version: string;
   /** 在场的 agent 数，以及其中有多少正在工作。 */
   agents: number;
@@ -667,9 +667,9 @@ export interface PermissionSuggestionInfo {
 }
 
 /**
- * 一个可以通过 OfficeCrew 回复的待处理权限请求：Claude Code 的 PermissionRequest hook
+ * 一个可以通过 Pixel Crew 回复的待处理权限请求：Claude Code 的 PermissionRequest hook
  * （mod/officecrew-permissoes/hooks/permission-hook.mjs）登记它并等待决策。只有在本地绑定（与终端相同的
- * 限制）且打开了某个 OfficeCrew 页面时才存在。
+ * 限制）且打开了某个 Pixel Crew 页面时才存在。
  * 放进 snapshot 时不带 `input`（完整参数只通过 GET /api/permissions/:id 输出，且需要本地
  * 访问）；演示模式的虚构请求则自带它。
  */
@@ -687,7 +687,7 @@ export interface PermissionRequestInfo {
   /** 参数（命令、diff、JSON……），已脱敏并截断。 */
   input?: string;
   inputKind?: TerminalInputKind;
-  /** OfficeCrew 尚未显示的一个子 agent 的请求：它的类型（例如 "Explore"）。 */
+  /** Pixel Crew 尚未显示的一个子 agent 的请求：它的类型（例如 "Explore"）。 */
   subagent?: string;
   /** 可以随批准一起应用的"始终允许"规则。 */
   suggestions?: PermissionSuggestionInfo[];
@@ -760,7 +760,7 @@ export interface PtyStatus {
   reason?: string;
 }
 
-/** OfficeCrew 打开的交互式终端（服务器端 node-pty，浏览器端 xterm.js）。 */
+/** Pixel Crew 打开的交互式终端（服务器端 node-pty，浏览器端 xterm.js）。 */
 export interface PtyInfo {
   id: string;
   /** Claude Code 的 PID：对应的 agent 是 `${account}:${pid}`（= agentId）。 */

@@ -11,7 +11,7 @@ const PROMPT_MAX = 90;
 export const SHELL_WAIT_MS = 10_000;
 
 /** 硬系统标记优先过滤：正文里即使引用 <user_query> 也不是真实指令。 */
-const HARD_SYSTEM_MARKERS = [
+export const HARD_SYSTEM_MARKERS = [
   '<task-notification>',
   '<conversation_history_summary>',
   '<cb_summary>',

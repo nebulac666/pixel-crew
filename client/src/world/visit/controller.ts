@@ -19,7 +19,7 @@ export interface VisitControllerDeps {
   /** 通过 Mundo 场景 stream 发送命令（只有 `leave` 和 `resync {building}` 从这里发出）。 */
   send(cmds: WorldSceneCommand[]): void;
   now(): number;
-  /** OfficeCrew 版本（写入访问办公室的 `meta.version`）。 */
+  /** Pixel Crew 版本（写入访问办公室的 `meta.version`）。 */
   version: string;
   /** 室内发生变化（横幅、面板、灯光、主题）。 */
   changed?(): void;

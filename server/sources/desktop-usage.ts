@@ -10,13 +10,13 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { inflateSync, zstdDecompressSync } from 'node:zlib';
 import type { AgentStats } from '../../shared/types';
-import { dayKey, type UsageScan } from './token-usage';
+import { dayKey, splitDayMs, WORK_GAP_MS, type UsageScan } from './token-usage';
+import { HARD_SYSTEM_MARKERS } from './workbuddy/transcript';
 import { decodeCursorProjectSlug } from './cursor-sessions';
 import { decodeDeepseekSlug } from './deepseek-sessions';
 
 const POLL_MS = 5 * 60_000;
 const DAY_MS = 86_400_000;
-const WORK_GAP_MS = 30 * 60_000;
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const CHANGE_NOTIFY_MS = 200;
 const CACHE_KEY = 'desktop-usage';
@@ -69,6 +69,8 @@ interface ParsedLine {
   toolCalls: number;
   subagents: number;
   cwd?: string;
+  /** 会话里记录的真实模型名。 */
+  model?: string;
   /** 是否真实消息/工具活动（用于工作时长，系统注入不算）。 */
   real: boolean;
 }
@@ -109,10 +111,45 @@ function usageOf(raw: unknown): { tokens: number; input: number; output: number 
   return { tokens: Math.max(total, parts), input: input + cacheRead + cacheCreation, output };
 }
 
-const SYSTEM_MARKERS = [
-  '<task-notification>', '<system-reminder', '[SYSTEM NOTIFICATION', '[Framework Auto-Notification]',
-  '<teammate-message', '<command-name>', '<conversation_history_summary>',
-];
+// 与 WorkBuddy / Codex / Claude 共用同一组硬系统标记，只多兼容桌面工具常见的 <system-reminder>。
+const SYSTEM_MARKERS = [...HARD_SYSTEM_MARKERS, '<system-reminder'];
+
+/** 与 Claude / Codex 一致：识别调用子智能体的工具（Agent / Task / spawn_agent）。 */
+function isSubagentTool(name: unknown): boolean {
+  return name === 'Agent' || name === 'Task' || name === 'spawn_agent' || name === 'task';
+}
+
+/** 统一统计工具调用与子智能体启动次数，避免数组与块结构重复计数。 */
+function toolSummary(d: Record<string, unknown>): { toolCalls: number; subagents: number } {
+  let toolCalls = 0;
+  let subagents = 0;
+  for (const key of ['tool_calls', 'toolCalls', 'tool_uses', 'toolUses'] as const) {
+    const v = d[key];
+    if (Array.isArray(v)) {
+      toolCalls += v.length;
+      for (const item of v) {
+        const o = rec(item);
+        if (isSubagentTool(o?.name ?? rec(o?.function)?.name)) subagents++;
+      }
+    } else toolCalls += num(v);
+  }
+  const msg = rec(d.message);
+  const blocks = Array.isArray(d.content) ? d.content : Array.isArray(msg?.content) ? msg!.content : [];
+  for (const item of blocks) {
+    const o = rec(item);
+    if (o?.type === 'tool_use' || o?.type === 'function_call') {
+      toolCalls++;
+      if (isSubagentTool(o.name)) subagents++;
+    }
+  }
+  if (!toolCalls && (d.type === 'tool_use' || d.type === 'function_call' || d.tool_call)) {
+    toolCalls = 1;
+    if (isSubagentTool(d.name)) subagents++;
+  }
+  if (d.type === 'subagent' || d.type === 'sub_agent') subagents++;
+  subagents += num(d.subagents ?? d.subagentsStarted);
+  return { toolCalls, subagents };
+}
 
 function parseLine(line: string): ParsedLine | undefined {
   if (!line.trim()) return undefined;
@@ -125,17 +162,15 @@ function parseLine(line: string): ParsedLine | undefined {
   const ts = timeOf(d.timestamp ?? d.ts ?? d.time ?? d.created_at ?? d.createdAt ?? d.at);
   const u = usageOf(d.usage ?? d.token_usage ?? d.tokenUsage ?? d.metrics ?? d);
   const role = str(d.role) ?? str(d.type) ?? '';
-  const text = JSON.stringify(d.message ?? d.content ?? d.text ?? '');
+  const rawText = d.message ?? d.content ?? d.text;
+  const text = typeof rawText === 'string' ? rawText : JSON.stringify(rawText ?? '');
+  const hasText = text.length > 2 && text !== '""' && text !== '{}' && text !== '[]';
   const system = SYSTEM_MARKERS.some((m) => text.includes(m) || line.includes(m));
-  const toolCalls = num(d.tool_calls ?? d.toolCalls) +
-    (Array.isArray(d.tool_calls) ? d.tool_calls.length : 0) +
-    (Array.isArray(d.toolCalls) ? d.toolCalls.length : 0) +
-    (d.type === 'tool_use' || d.type === 'function_call' || d.tool_call ? 1 : 0);
-  const subagents = num(d.subagents ?? d.subagentsStarted) +
-    (d.type === 'subagent' || d.type === 'sub_agent' || d.name === 'Agent' || d.name === 'Task' ? 1 : 0);
+  const { toolCalls, subagents } = toolSummary(d);
   const cwd = str(d.cwd);
-  const real = !system && (!!u.tokens || !!toolCalls || role === 'user' || role === 'assistant' || !!text);
-  return { ts, tokens: u.tokens, input: u.input, output: u.output, toolCalls, subagents, cwd: cwd && isAbsolute(cwd) ? cwd : undefined, real };
+  const model = str(d.model ?? d.model_name ?? d.modelName ?? rec(d.message)?.model);
+  const real = !system && (!!u.tokens || !!toolCalls || role === 'user' || role === 'assistant' || hasText);
+  return { ts, tokens: u.tokens, input: u.input, output: u.output, toolCalls, subagents, cwd: cwd && isAbsolute(cwd) ? cwd : undefined, model, real };
 }
 
 async function* filesUnder(root: string, match: (p: string, name: string) => boolean): AsyncGenerator<string> {
@@ -181,22 +216,11 @@ async function eachLine(path: string, onLine: (line: string) => void): Promise<v
   for await (const line of rl) onLine(line);
 }
 
-function splitDayMs(from: number, to: number, add: (day: string, ms: number) => void): void {
-  let cur = from;
-  for (let i = 0; i < 400 && cur < to; i++) {
-    const d = new Date(cur);
-    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
-    const end = Math.min(to, next);
-    add(dayKey(cur), end - cur);
-    cur = end;
-  }
-}
-
 function emptyScan(now: number): UsageScan {
   return {
     at: now, files: 0, days: new Map(), bySession: new Map(), byCwd: new Map(),
     statsBySession: new Map(), workBySession: new Map(), workByCwd: new Map(),
-    subBySession: new Map(), subWorkBySession: new Map(),
+    subBySession: new Map(), subWorkBySession: new Map(), modelBySession: new Map(),
   };
 }
 
@@ -271,7 +295,7 @@ export async function scanDesktopUsage(
   if (hit && Math.abs(now - hit.at) < POLL_MS) return hit;
 
   const scan = emptyScan(now);
-  const { days, bySession, byCwd, workBySession, workByCwd, statsBySession, subBySession, subWorkBySession } = scan;
+  const { days, bySession, byCwd, workBySession, workByCwd, statsBySession, subBySession, subWorkBySession, modelBySession } = scan;
   const bump = (map: Map<string, Map<string, number>>, k: string, day: string, v: number) => {
     let perDay = map.get(k);
     if (!perDay) { perDay = new Map(); map.set(k, perDay); }
@@ -282,7 +306,9 @@ export async function scanDesktopUsage(
     if (!s) { s = { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 }; statsBySession.set(sid, s); }
     return s;
   };
-  const add = (sid: string | undefined, cwd: string | undefined, ts: number, tokens: number, input: number, output: number, toolCalls: number, subagents: number) => {
+  const add = (sid: string | undefined, cwd: string | undefined, ts: number, tokens: number, input: number, output: number, toolCalls: number, subagents: number, isSub = false) => {
+    // 无时间戳的行不能归到 1970-01-01 并混进「历史总量」，与前 3 家保持一致。
+    if (!ts || !Number.isFinite(ts)) return;
     const day = dayKey(ts);
     if (tokens) days.set(day, (days.get(day) ?? 0) + tokens);
     if (sid) {
@@ -291,19 +317,24 @@ export async function scanDesktopUsage(
       s.subagents += subagents;
       s.tokensIn += input;
       s.tokensOut += output;
-      if (tokens) bump(bySession, sid, day, tokens);
+      if (tokens) {
+        bump(bySession, sid, day, tokens);
+        if (isSub) bump(subBySession, sid, day, tokens);
+      }
     }
     if (cwd && tokens) bump(byCwd, cwd, day, tokens);
   };
-  const addWork = (sid: string | undefined, cwd: string | undefined, events: number[]) => {
+  const addWork = (sid: string | undefined, cwd: string | undefined, events: number[], isSub = false) => {
     if (!sid || !cwd || events.length < 2) return;
     events.sort((a, b) => a - b);
     for (let i = 1; i < events.length; i++) {
       const gap = events[i] - events[i - 1];
       if (gap <= 0 || gap > WORK_GAP_MS) continue;
       splitDayMs(events[i - 1], events[i], (day, ms) => {
+        // 与 scanUsage 一致：父会话总量含子智能体工时，subWorkBySession 单独记录子工时以供拆分。
         bump(workBySession, sid, day, ms);
         bump(workByCwd, cwd, day, ms);
+        if (isSub) bump(subWorkBySession, sid, day, ms);
       });
     }
   };
@@ -312,13 +343,15 @@ export async function scanDesktopUsage(
   // 统一为每个会话文件建立 (sessionId, cwd, events) 收集器，逐行解析后统一归桶。
   const sessionCwd = new Map<string, string>();
   const sessionEvents = new Map<string, number[]>();
-  const pushEvent = (sid: string, ts: number) => {
-    if (!ts) return;
-    let arr = sessionEvents.get(sid);
-    if (!arr) { arr = []; sessionEvents.set(sid, arr); }
+  /** 子智能体事件单独记录，用于父会话的「调用的子智能体」工时拆分。 */
+  const subEvents = new Map<string, number[]>();
+  const push = (map: Map<string, number[]>, sid: string, ts: number) => {
+    if (!ts || !Number.isFinite(ts)) return;
+    let arr = map.get(sid);
+    if (!arr) { arr = []; map.set(sid, arr); }
     arr.push(ts);
   };
-  const collect = async (p: string, sid: string, cwd: string | undefined, seen: Set<string>) => {
+  const collect = async (p: string, sid: string, cwd: string | undefined, seen: Set<string>, isSub = false) => {
     if (seen.has(p)) return;
     seen.add(p);
     scan.files++;
@@ -333,11 +366,21 @@ export async function scanDesktopUsage(
           sessionCwd.set(sid, cwd);
         }
         if (row.ts && row.real) events.push(row.ts);
-        add(sid, cwd, row.ts, row.tokens, row.input, row.output, row.toolCalls, row.subagents);
+        if (row.model) modelBySession.set(sid, row.model);
+        add(sid, cwd, row.ts, row.tokens, row.input, row.output, row.toolCalls, row.subagents, isSub);
       });
     } catch { /* 单个文件读不动时跳过 */ }
-    pushEvent(sid, statSync(p).mtimeMs);
-    for (const ts of events) pushEvent(sid, ts);
+    // 与 WorkBuddy / Codex / Claude 一致：父总工时 = 主文件真实活动间隔 + 子文件真实活动间隔，
+    // 子工时 = 子文件真实活动间隔；只有整份主文件没有时间戳时才退回 mtime 单点，不把 mtime 混进工时间隔。
+    if (isSub) {
+      for (const ts of events) push(subEvents, sid, ts);
+    } else if (events.length) {
+      for (const ts of events) push(sessionEvents, sid, ts);
+    } else {
+      try {
+        push(sessionEvents, sid, statSync(p).mtimeMs);
+      } catch { /* 文件在读完到取 mtime 之间被删除：跳过这一个单点 */ }
+    }
   };
   const seen = new Set<string>();
 
@@ -388,10 +431,19 @@ export async function scanDesktopUsage(
         const project = projects.get(entry.name);
         const cwd = project ? join(root, 'projects', project) : root;
         const agentsDir = join(sessionsDir, entry.name, 'agents');
-        for (const agent of await readdir(agentsDir, { withFileTypes: true }).catch(() => [])) {
-          if (!agent.isDirectory()) continue;
-          const file = join(agentsDir, agent.name, 'system', 'trajectory.jsonl');
-          if (existsSync(file)) await collect(file, entry.name, cwd, seen);
+        const agentDirs = (await readdir(agentsDir, { withFileTypes: true }).catch(() => []))
+          .filter((a) => a.isDirectory())
+          .map((a) => a.name)
+          .sort();
+        // 豆包一个会话目录下有主 agent 和子 agent 各自的 trajectory：主 agent 优先叫 main，
+        // 否则取最早创建的那个目录；其余都按父会话启动的子智能体计入 subBySession / subWorkBySession。
+        const mainDir = agentDirs.find((n) => /^main(?:[_-]|$)/i.test(n)) ?? agentDirs[0];
+        for (const agent of agentDirs) {
+          const file = join(agentsDir, agent, 'system', 'trajectory.jsonl');
+          if (!existsSync(file)) continue;
+          const isSub = agent !== mainDir;
+          if (isSub) statsOf(entry.name).subagents++;
+          await collect(file, entry.name, cwd, seen, isSub);
         }
       }
     }
@@ -447,7 +499,7 @@ export async function scanDesktopUsage(
           const cwd = str(row.cwd);
           if (sid && cwd && isAbsolute(cwd) && existsSync(cwd)) {
             sessionCwd.set(sid, cwd);
-            pushEvent(sid, info.mtimeMs);
+            push(sessionEvents, sid, info.mtimeMs);
             statsOf(sid);
           }
         } catch { /* 忽略无效事件 */ }
@@ -456,10 +508,15 @@ export async function scanDesktopUsage(
     }
   }
 
-  // 同一会话多个文件（如豆包主/子 agent 的 trajectory）：合并工作事件去重后按 30 分钟间隔累计。
+  // 主 agent 的工作事件：按 30 分钟间隔累计（与前三家按文件分别累计一致）。
   for (const [sid, events] of sessionEvents) {
     const cwd = sessionCwd.get(sid);
     if (cwd) addWork(sid, cwd, events);
+  }
+  // 子智能体单独的工作时长：父会话「调用的子智能体」工时 = 子智能体自身文件的真实活动间隔之和。
+  for (const [sid, events] of subEvents) {
+    const cwd = sessionCwd.get(sid);
+    if (cwd) addWork(sid, cwd, events, true);
   }
   scanCache.set(key, scan);
   if (scanCache.size > 64) scanCache.delete(scanCache.keys().next().value!);

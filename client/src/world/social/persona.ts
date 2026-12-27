@@ -6,7 +6,7 @@ import { IDLE_WEIGHTS, type IdleActivity } from '../sim/behavior';
 import { tr } from '../../../../shared/i18n';
 import { TRAIT_IDS, traitsClash, type TraitId } from '../../../../shared/world/traits';
 
-// id、标签和不匹配的组合在 shared/world/traits.ts（与 OfficeCrew World 玩家用的一致）；
+// id、标签和不匹配的组合在 shared/world/traits.ts（与 Pixel Crew World 玩家用的一致）；
 // 这里重新导出，供原本从此模块导入的代码使用。
 export { TRAIT_IDS, TRAITS, type Trait, type TraitId } from '../../../../shared/world/traits';
 

@@ -1,8 +1,8 @@
-// 为 OpenAI Codex（CLI `codex` 和桌面应用）安装（或移除）OfficeCrew 的 hook。在“宿主机”上用 tsx 运行：
+// 为 OpenAI Codex（CLI `codex` 和桌面应用）安装（或移除）Pixel Crew 的 hook。在“宿主机”上用 tsx 运行：
 //
-//   npm run codex:install     # 在 <CODEX_HOME>/hooks.json 中加入 OfficeCrew 的组（写入前先备份）
-//   npm run codex:uninstall   # 只移除 OfficeCrew 的组（其他 hook 保留）
-//   npm run codex:status      # 按目录显示这些组是否存在，以及 OfficeCrew 是否在响应
+//   npm run codex:install     # 在 <CODEX_HOME>/hooks.json 中加入 Pixel Crew 的组（写入前先备份）
+//   npm run codex:uninstall   # 只移除 Pixel Crew 的组（其他 hook 保留）
+//   npm run codex:status      # 按目录显示这些组是否存在，以及 Pixel Crew 是否在响应
 //   （选项：--dry-run、--conta <id>、--port <n>、--espera <s>）
 //
 // 该 hook（mod/officecrew-codex/hook.mjs）把 Codex 会话在做什么发给办公室（SessionStart、
@@ -15,18 +15,18 @@
 //
 // 在 <目录>/hooks.json（{description?, hooks: {<事件>: [{matcher?, hooks: [handler]}]}}）中只有上述
 // 事件的列表会变：在每个列表的“末尾”加入一个不带 matcher 的组，其中 handler 为
-// {type: "command", command: 'node "<OfficeCrew>/mod/officecrew-codex/hook.mjs"', ...}。文件其余部分保持
+// {type: "command", command: 'node "<Pixel Crew>/mod/officecrew-codex/hook.mjs"', ...}。文件其余部分保持
 // 原样。写入之前，会复制一份到 hooks.json.officecrew-backup-<日期>。
 //
 // 信任：Codex 只在你于 /hooks 中批准之后才运行新的或修改过的 hook，并按组的“位置”以及
 // 事件、matcher 和 handler（command、timeout、async、statusMessage）的 hash 保存该批准
 //（config.toml，[hooks.state."<hooks.json>:<事件>:<组>:<handler>"].trusted_hash）。因此安装器：
 // - 绝不写入信任状态，也不改动 config.toml（批准由你在 /hooks 中完成）；
-// - 总是“追加到末尾”，更新时在“同一位置”替换 OfficeCrew 的 handler：其他应用的组
+// - 总是“追加到末尾”，更新时在“同一位置”替换 Pixel Crew 的 handler：其他应用的组
 //  （例如 Orca）绝不会改变位置或内容；
 // - 使用不带选项的命令和固定值（端口和等待时间放在 ~/.officecrew/codex-hook.json，由 hook 读取）：
 //   改端口不需要新的批准；改等待时间会改变 PermissionRequest 的 timeout，则需要批准。
-// 再次运行不会重复（OfficeCrew 的组通过命令识别）。
+// 再次运行不会重复（Pixel Crew 的组通过命令识别）。
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -39,7 +39,7 @@ import { tr } from '../shared/i18n';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HOOK_SCRIPT = join(ROOT, 'mod', 'officecrew-codex', 'hook.mjs');
-/** OfficeCrew 的 hook 通过命令中的脚本路径识别（仓库中的任意目录）。 */
+/** Pixel Crew 的 hook 通过命令中的脚本路径识别（仓库中的任意目录）。 */
 const HOOK_MARK = /officecrew-codex[\\/]+hook\.mjs/;
 export const DEFAULT_PORT = 8181;
 export const DEFAULT_WAIT_S = 25;
@@ -47,7 +47,7 @@ export const MIN_WAIT_S = 5;
 export const MAX_WAIT_S = 120;
 /** 仅观察的事件：在后台运行（async），不拖慢会话。 */
 export const OBSERVE_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStart', 'SubagentStop'] as const;
-/** OfficeCrew 介入的所有事件。 */
+/** Pixel Crew 介入的所有事件。 */
 export const EVENTS = [...OBSERVE_EVENTS, 'SessionEnd', 'PermissionRequest'] as const;
 /** 观察事件的超时（hook 发送事件时的超时为 1.5 秒）。 */
 export const OBSERVE_TIMEOUT_S = 5;
@@ -55,31 +55,31 @@ export const OBSERVE_TIMEOUT_S = 5;
 export const SESSION_END_TIMEOUT_S = 1;
 /** PermissionRequest 超时相对等待时间的余量（node 启动、事件和登记；hook 总是先放弃）。 */
 export const PERMISSION_SLACK_S = 10;
-export const STATUS_MESSAGE = tr('等待在 OfficeCrew 中回答…');
+export const STATUS_MESSAGE = tr('等待在 Pixel Crew 中回答…');
 /** hook 读取的配置（端口和等待时间），位于 ~/.officecrew。 */
 export const CONFIG_NAME = 'codex-hook.json';
 
-/** hook 所需的最低 Node 版本（与 OfficeCrew 的 `engines` 一致，只取相关的部分：fetch 和 AbortSignal）。 */
+/** hook 所需的最低 Node 版本（与 Pixel Crew 的 `engines` 一致，只取相关的部分：fetch 和 AbortSignal）。 */
 export const MIN_NODE_MAJOR = 22;
 
 const USAGE = tr(`用法：npm run codex:<install|uninstall|status> [-- 选项]
 
-  install     向各 Codex 文件夹的 hooks.json 添加 OfficeCrew hooks（先备份）
-  uninstall   移除各文件夹中的 OfficeCrew hooks（保留其他 hooks）
-  status      检查 hooks 和 OfficeCrew 的响应状态
+  install     向各 Codex 文件夹的 hooks.json 添加 Pixel Crew hooks（先备份）
+  uninstall   移除各文件夹中的 Pixel Crew hooks（保留其他 hooks）
+  status      检查 hooks 和 Pixel Crew 的响应状态
 
 选项：
   --dry-run        预览修改，不写入文件
   --conta <id>     仅处理此账号的文件夹（例如 .codex）
-  --port <n>       OfficeCrew 端口（默认：OFFICECREW_PORT 或 {0}）
-  --espera <s>     Codex 等待你在 OfficeCrew 中回答的秒数，之后转到终端审批
+  --port <n>       Pixel Crew 端口（默认：OFFICECREW_PORT 或 {0}）
+  --espera <s>     Codex 等待你在 Pixel Crew 中回答的秒数，之后转到终端审批
                    （默认 {1} 秒，范围 {2} 至 {3}）
   --node <path>    运行 hooks 的 Node {4}+ 路径（默认使用登录 shell 的 \`node\`，需 {5}+；
                    否则使用 /opt/homebrew/bin、/usr/local/bin 或当前命令中的首个 {6}+）
   -h, --help       显示此帮助
 
 文件夹：OFFICECREW_CODEX_DIRS（逗号分隔），或 CODEX_HOME 及 ~/.codex*。
-安装后请在 Codex 的 /hooks 中批准 OfficeCrew hooks。`, [DEFAULT_PORT, DEFAULT_WAIT_S, MIN_WAIT_S, MAX_WAIT_S, MIN_NODE_MAJOR, MIN_NODE_MAJOR, MIN_NODE_MAJOR]);
+安装后请在 Codex 的 /hooks 中批准 Pixel Crew hooks。`, [DEFAULT_PORT, DEFAULT_WAIT_S, MIN_WAIT_S, MAX_WAIT_S, MIN_NODE_MAJOR, MIN_NODE_MAJOR, MIN_NODE_MAJOR]);
 
 // ---------------------------------------------------------------------------------------------
 // 纯函数（在 server/test/codex-install.test.ts 中测试）
@@ -126,7 +126,7 @@ export function permissionTimeout(waitS: number): number {
   return waitS + PERMISSION_SLACK_S;
 }
 
-/** OfficeCrew 针对某个事件的 handler，即 Codex 在 hooks.<事件>[].hooks[] 中读取的形式。 */
+/** Pixel Crew 针对某个事件的 handler，即 Codex 在 hooks.<事件>[].hooks[] 中读取的形式。 */
 export function handlerFor(event: string, command: string, waitS: number): Rec {
   if (event === 'PermissionRequest') return { type: 'command', command, timeout: permissionTimeout(waitS), statusMessage: STATUS_MESSAGE };
   if (event === 'SessionEnd') return { type: 'command', command, timeout: SESSION_END_TIMEOUT_S };
@@ -175,7 +175,7 @@ function hooksOf(file: Settings): Rec | string {
   return hooks;
 }
 
-/** 组列表中 OfficeCrew 的 handler 位置（组, handler），按顺序。 */
+/** 组列表中 Pixel Crew 的 handler 位置（组, handler），按顺序。 */
 function ourPositions(list: unknown[]): Array<{ g: number; h: number }> {
   const out: Array<{ g: number; h: number }> = [];
   list.forEach((g, gi) => {
@@ -211,7 +211,7 @@ function removeAt(list: unknown[], positions: Array<{ g: number; h: number }>): 
 }
 
 /**
- * 针对已读取的 hooks.json 给出安装计划（不写入任何内容）。某事件还没有 OfficeCrew：在列表“末尾”新建一个组。
+ * 针对已读取的 hooks.json 给出安装计划（不写入任何内容）。某事件还没有 Pixel Crew：在列表“末尾”新建一个组。
  * 已有：若发生变化（仓库路径、等待时间），在原地替换 handler；重复的副本会被移除。
  */
 export function planInstall(file: Settings, command: string, waitS: number): PlanAction {
@@ -252,8 +252,8 @@ export function planInstall(file: Settings, command: string, waitS: number): Pla
 }
 
 /**
- * 移除计划：只移除 OfficeCrew 的 handler（以及因此变空的组；某事件的列表变空则删除，`hooks` 变空也删除）。
- * 原先位于 OfficeCrew 组“之后”的其他应用的组会上移一位：Codex 会要求在 /hooks 中重新批准它们（`shifted`）。
+ * 移除计划：只移除 Pixel Crew 的 handler（以及因此变空的组；某事件的列表变空则删除，`hooks` 变空也删除）。
+ * 原先位于 Pixel Crew 组“之后”的其他应用的组会上移一位：Codex 会要求在 /hooks 中重新批准它们（`shifted`）。
  */
 export function planUninstall(file: Settings): PlanAction {
   const parsed = hooksOf(file);
@@ -267,7 +267,7 @@ export function planUninstall(file: Settings): PlanAction {
     if (!found.length) continue;
     const next = removeAt(list, found);
     removed += found.length;
-    // 有其他应用的 handler 位置变了（原先排在某个 OfficeCrew handler 之后）？
+    // 有其他应用的 handler 位置变了（原先排在某个 Pixel Crew handler 之后）？
     if (otherPositions(list) !== otherPositions(next)) shifted.push(event);
     if (next.length) hooks[event] = next;
     else delete hooks[event];
@@ -276,13 +276,13 @@ export function planUninstall(file: Settings): PlanAction {
   const next: Settings = { ...file };
   if (Object.keys(hooks).length) next.hooks = hooks;
   else delete next.hooks;
-  return { action: 'uninstall', file: next, message: tr('OfficeCrew hooks 已移除'), shifted };
+  return { action: 'uninstall', file: next, message: tr('Pixel Crew hooks 已移除'), shifted };
 }
 
 export interface InstallState {
-  /** OfficeCrew 的 handler 与预期一致的事件。 */
+  /** Pixel Crew 的 handler 与预期一致的事件。 */
   ok: string[];
-  /** OfficeCrew 的 handler 与之不同（另一个路径或另一个等待时间）的事件。 */
+  /** Pixel Crew 的 handler 与之不同（另一个路径或另一个等待时间）的事件。 */
   outdated: string[];
   missing: string[];
   /** 已安装 handler 中的脚本路径。 */
@@ -323,7 +323,7 @@ export function discoverCodexHomes(env: NodeJS.ProcessEnv, home: string): { dirs
 }
 
 // ---------------------------------------------------------------------------------------------
-// 副作用（文件以及 OfficeCrew 的 /api/health）
+// 副作用（文件以及 Pixel Crew 的 /api/health）
 // ---------------------------------------------------------------------------------------------
 
 export interface HookConfig {
@@ -354,7 +354,7 @@ export interface RunContext {
   now: Date;
   hookPath: string;
   out: (line: string) => void;
-  /** 查询 OfficeCrew 的 /api/health（测试会注入一个假的）。 */
+  /** 查询 Pixel Crew 的 /api/health（测试会注入一个假的）。 */
   health?: (port: number) => Promise<Health | undefined>;
   /** 某个 Node 的版本（见 chooseNode）；为空 = 不查询，直接用 `node`（测试不运行 shell）。 */
   nodeProbe?: (bin: string | undefined) => string | undefined;
@@ -510,7 +510,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
       changed++;
       if (plan.action === 'install') for (const e of plan.approve) approve.add(e);
       if (plan.action === 'uninstall' && plan.shifted.length) {
-        out(tr('   OfficeCrew hooks 之后的其他应用 hooks（{0}）顺序已改变：', [plan.shifted.join(', ')]));
+        out(tr('   Pixel Crew hooks 之后的其他应用 hooks（{0}）顺序已改变：', [plan.shifted.join(', ')]));
         out(tr('   Codex 会要求你在 /hooks 中重新批准它们。'));
       }
     } catch (err) {
@@ -541,33 +541,33 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
     );
     const port = cfg?.port ?? opts.port;
     const health = await (ctx.health ?? fetchHealth)(port);
-    if (!health) out(tr('http://127.0.0.1:{0} 的 OfficeCrew 未运行（停止期间 hooks 会立即退出，Codex 正常工作）。', [port]));
+    if (!health) out(tr('http://127.0.0.1:{0} 的 Pixel Crew 未运行（停止期间 hooks 会立即退出，Codex 正常工作）。', [port]));
     else {
       const events = health.codexEvents ? tr('正在接收 Codex 事件') : tr('已运行，但无 Codex 数据源（事件会被忽略）');
       const perms = health.permissions ? tr('办公室审批已开启（需打开页面）') : tr('办公室审批已关闭（端口暴露到网络或 OFFICECREW_TERMINAL=0）');
-      out(tr('http://127.0.0.1:{0} 的 OfficeCrew：{1}；{2}。', [port, events, perms]));
+      out(tr('http://127.0.0.1:{0} 的 Pixel Crew：{1}；{2}。', [port, events, perms]));
     }
     out(tr('信任：新建或修改的 hook 需经你批准后 Codex 才会运行，请在 Codex 的 /hooks 中检查。'));
   }
   if (opts.command === 'install' && opts.account && !opts.dryRun) {
     // 等待时间只存放在一个文件里，但 PermissionRequest 的 timeout 保存在每个 hooks.json 中：使用另一个等待时间的
-    // 其他目录会提前截断 OfficeCrew 的 hook。
+    // 其他目录会提前截断 Pixel Crew 的 hook。
     const behind = found.dirs.filter((d) => {
       if (dirs.includes(d)) return false;
       const r = readSettings(join(d, 'hooks.json'));
       return !('error' in r) && installState(r.settings, command, opts.waitS).outdated.includes('PermissionRequest');
     });
     if (behind.length) {
-      out(tr('! {0}：此处的 OfficeCrew 等待时间不同，请运行不带 --conta 的 npm run codex:install 统一配置。', [behind.map((d) => basename(d)).join(', ')]));
+      out(tr('! {0}：此处的 Pixel Crew 等待时间不同，请运行不带 --conta 的 npm run codex:install 统一配置。', [behind.map((d) => basename(d)).join(', ')]));
     }
   }
   if (opts.command === 'install' && approve.size && !opts.dryRun) {
     out('');
-    out(tr('完成。还差一步：打开 Codex，在 /hooks 中批准 OfficeCrew hooks（Codex 仅在你批准后'));
-    out(tr('才会运行新建或修改的 hook）。在浏览器中打开 OfficeCrew 后，Codex 会话会显示在'));
+    out(tr('完成。还差一步：打开 Codex，在 /hooks 中批准 Pixel Crew hooks（Codex 仅在你批准后'));
+    out(tr('才会运行新建或修改的 hook）。在浏览器中打开 Pixel Crew 后，Codex 会话会显示在'));
     out(tr('办公室中，审批请求最多等待你 {0} 秒，然后交回终端。', [opts.waitS]));
     if (approve.has('PermissionRequest') && approve.size < EVENTS.length) {
-      out(tr('（等待时间或 OfficeCrew 路径已变更：请在 /hooks 中重新批准修改后的 hooks。）'));
+      out(tr('（等待时间或 Pixel Crew 路径已变更：请在 /hooks 中重新批准修改后的 hooks。）'));
     }
     out(tr('撤销：npm run codex:uninstall'));
   }

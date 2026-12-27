@@ -3,9 +3,10 @@
 // 按真实 cwd 归房间、按自定义名/自动标题命名；打开中的会话由 ClaudeWatcher（注册表）负责实时状态，
 // 这里只接管不在注册表中的历史会话。文件删除即离场，改名或项目移动实时同步。
 // 只读：不创建、不修改任何 Claude 文件。
-import { existsSync, watch, type FSWatcher } from 'node:fs';
+import { existsSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { join } from 'node:path';
-import type { SourceInfo } from '../../../shared/types';
+import type { Activity, SourceInfo } from '../../../shared/types';
+import { addBackfilledHistory, desktopActivitiesSync } from '../desktop-activities';
 import type { AccountsService } from '../../accounts/service';
 import { errMsg, log } from '../../log';
 import type { Office } from '../../model/office';
@@ -65,6 +66,7 @@ export class ClaudeHistorySource implements AgentSource {
   private kick: ReturnType<typeof setTimeout> | null = null;
   private changeTimer: ReturnType<typeof setTimeout> | null = null;
   private lastPollAt = 0;
+  private recentCache = new Map<string, { mtime: number; items: Activity[] }>();
   private readonly now: () => number;
   private readonly useWatch: boolean;
   private stopped = false;
@@ -243,9 +245,12 @@ export class ClaudeHistorySource implements AgentSource {
         displayName: name,
         startedAt: meta.startedAt ?? now,
         status: 'idle',
+        at: meta.lastAt ?? meta.startedAt,
       });
       t.inOffice = office.has(t.key);
       if (!t.inOffice) return;
+      // 与 WorkBuddy / Codex / 四家桌面来源一致：小人详情带真实对话历史（不是空列表）。
+      addBackfilledHistory(office, t.key, this.recentOf(path, t.sessionId, now));
     }
     // 改名、项目移动、模型/统计变化实时同步（与 CodexSource.syncThread 一致）。
     if (name && (prevTitle !== customTitle || prevMeta.title !== meta.title || prevMeta.customTitle !== meta.customTitle || !t.inOffice)) {
@@ -260,6 +265,22 @@ export class ClaudeHistorySource implements AgentSource {
         ...(meta.lastAt !== undefined ? { lastAt: meta.lastAt } : {}),
       });
     }
+  }
+
+  /** 按 mtime 缓存会话尾部最近消息，避免每秒轮询重复读盘。 */
+  private recentOf(path: string, sessionId: string, now: number): Activity[] {
+    let mtime: number;
+    try {
+      mtime = statSync(path).mtimeMs;
+    } catch {
+      return [];
+    }
+    const cached = this.recentCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.items;
+    const items = desktopActivitiesSync('claude', sessionId, path, now);
+    this.recentCache.set(path, { mtime, items });
+    if (this.recentCache.size > 200) this.recentCache.delete(this.recentCache.keys().next().value!);
+    return items;
   }
 
   // ---------------------------------------------------------------- fs.watch（加速器）

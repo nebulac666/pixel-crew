@@ -9,6 +9,7 @@
 
 ## [未发布]
 
+- 修复 `server/sources/workbuddy/db-watch.test.ts` 在高并发测试下依赖固定 200 ms 等待导致的偶发失败，改为轮询等待（最多 2 秒）。
 - 整理仓库目录与上游归档：移除无引用的 `start-local.command`、过时的 `docs/from-habblaud.md`、30 张上游归档截图及 `docs/upstream/` 上游文档归档；四语言 README 统一移入 `docs/readme/`（根目录保留中文首页 `README.md`）；五语言 README、CHANGELOG 与 World 条款中的上游外链改为纯文字署名，各项说明以本仓库内容为准；`CLAUDE.md` 收敛为 `@AGENTS.md`，清理旧 World 葡语/英语提示；修正 `NOTICE` 的修改清单路径，品牌门禁改为严格按文档目录校验相对链接，并增加遗留文件回退与用户可见文档外链检查。
 - 补齐五语言 README（简体中文 / English / Português / Español / Français）与顶部切换入口，重写首屏介绍并逐一列出 WorkBuddy、Codex、Claude Code、Cursor、TRAE CN、豆包工作、DeepSeek；顶栏像素字模与全部 `docs/screenshots/` 截图中的旧品牌字样改为 PixelCrew；帮助面板补齐 Cursor、TRAE CN、豆包工作、DeepSeek 独立章节；品牌门禁新增顶栏点阵与 README 多语言检查。
 - 品牌全量切换为 **Pixel Crew / nebulac666**：设置「关于」、顶栏、四语言词典、页面标题、像素招牌、分享图、包与插件元数据同步；World 使用条款/隐私/申诉入口改指 `nebulac666/pixel-crew`。

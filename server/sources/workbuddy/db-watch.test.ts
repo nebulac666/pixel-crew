@@ -23,7 +23,11 @@ describe('watchWorkBuddyDb', () => {
       const stop = watchWorkBuddyDb(db, () => { hits++; }, 30);
       try {
         writeFileSync(db, 'changed');
-        await new Promise((r) => setTimeout(r, 200));
+        // 高并发下 fs.watch 事件可能延迟，轮询等待而非固定 sleep，避免测试偶发失败
+        const deadline = Date.now() + 2000;
+        while (hits < 1 && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 20));
+        }
         expect(hits).toBeGreaterThanOrEqual(1);
         const before = hits;
         writeFileSync(join(tmp.dir, 'unrelated.txt'), 'x');

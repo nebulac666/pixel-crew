@@ -128,7 +128,6 @@ npm run build
 | `OFFICECREW_TERMINAL` | `1`（仅本机） | `0` 关闭终端与发消息 |
 | `OFFICECREW_WORLD` | `0` | `1` 开启线上世界（需同时配置 `OFFICECREW_WORLD_URL`） |
 
-
 ## 开发与验证
 
 ```bash
@@ -146,7 +145,7 @@ npm run build      # 构建 dist/
 
 - 完整保留上游 `LICENSE`（Apache-2.0）、`NOTICE` 与 `licenses/` 第三方许可（xterm.js、Pixelify Sans 等）
 - 所有修改过的文件均带有显著 `Modified 2026 by nebulac666 for Pixel Crew` 声明，完整清单见 [MODIFICATIONS.md](docs/MODIFICATIONS.md)
-- 保留内部技术标识（`officecrew` 包名、`OFFICECREW_*` 环境变量、Docker 服务名）以确保上游脚本兼容；对外品牌独立为 Pixel Crew，与上游官方无关
+- 保留内部技术标识（`OFFICECREW_*` 环境变量、Docker 服务名、插件名与 `~/.officecrew` 数据目录）以确保脚本与既有数据兼容；对外品牌独立为 Pixel Crew，与上游官方无关
 
 <p align="center">
   <sub>Built for people who want to see what their agents are actually doing.</sub>

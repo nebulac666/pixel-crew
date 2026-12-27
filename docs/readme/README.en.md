@@ -128,7 +128,6 @@ All variables use the `OFFICECREW_` prefix and can live in `.env`:
 | `OFFICECREW_TERMINAL` | `1` (loopback only) | `0` disables terminal and messaging |
 | `OFFICECREW_WORLD` | `0` | `1` enables online World (also requires `OFFICECREW_WORLD_URL`) |
 
-
 ## Development & verification
 
 ```bash
@@ -146,7 +145,7 @@ Server `server/` (Node built-ins, zero runtime dependencies), client `client/`, 
 
 - Upstream `LICENSE` (Apache-2.0), `NOTICE` and `licenses/` third-party attributions (xterm.js, Pixelify Sans) are preserved in full
 - Every modified file carries a prominent `Modified 2026 by nebulac666 for Pixel Crew` notice; the complete list is in [MODIFICATIONS.md](../MODIFICATIONS.md)
-- Internal identifiers (`officecrew` package name, `OFFICECREW_*` env vars, Docker service name) are kept for upstream script compatibility; Pixel Crew is an independent project, not affiliated with or endorsed by the original authors
+- Internal identifiers (`OFFICECREW_*` env vars, Docker service name, plugin names and `~/.officecrew` data dir) are kept for script and data compatibility; Pixel Crew is an independent project, not affiliated with or endorsed by the original authors
 
 <p align="center">
   <sub>Built for people who want to see what their agents are actually doing.</sub>

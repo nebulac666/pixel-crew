@@ -171,6 +171,17 @@ for (const p of [...README_LANGS, 'CHANGELOG.md', 'docs/world/termos.md', 'docs/
   if (UPSTREAM_URL.test(read(p))) failures.push(`${p} 含指向上游仓库的外链（应改为纯文字署名）`);
 }
 
+// 11) 五语言 README 内容完整性：防止目录整理时缩水成过短首页
+for (const p of README_LANGS) {
+  const text = read(p);
+  const lines = text.split('\n').length;
+  const sections = (text.match(/^## /gm) || []).length;
+  const envCount = new Set(text.match(/OFFICECREW_[A-Z0-9_]+/g) || []).size;
+  expect(lines >= 250, `${p} 只有 ${lines} 行，文档内容不完整`);
+  expect(sections >= 14, `${p} 只有 ${sections} 个二级章节，缺少安装/交互/配置/排查等章节`);
+  expect(envCount >= 35, `${p} 仅覆盖 ${envCount} 个环境变量，配置速查不完整`);
+}
+
 console.log(`扫描 ${files.length} 个源码/产物文件 + 2 份 World 文档 + 元数据 + ${linkCount} 条文档本地链接`);
 console.log(`允许保留：${allowed.length} 处归属注释/UA 标识；技术标识：${techHits} 处（不改动）`);
 if (failures.length) {

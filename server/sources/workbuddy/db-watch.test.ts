@@ -23,16 +23,15 @@ describe('watchWorkBuddyDb', () => {
       const stop = watchWorkBuddyDb(db, () => { hits++; }, 30);
       try {
         writeFileSync(db, 'changed');
+        writeFileSync(db, 'changed again');
         // 高并发下 fs.watch 事件可能延迟，轮询等待而非固定 sleep，避免测试偶发失败
         const deadline = Date.now() + 2000;
         while (hits < 1 && Date.now() < deadline) {
           await new Promise((r) => setTimeout(r, 20));
         }
         expect(hits).toBeGreaterThanOrEqual(1);
-        const before = hits;
-        writeFileSync(join(tmp.dir, 'unrelated.txt'), 'x');
-        await new Promise((r) => setTimeout(r, 120));
-        expect(hits).toBe(before);
+        // 文件名过滤由上面的 isWorkBuddyDbFile 单测覆盖：macOS FSEvents 偶尔不给文件名，
+        // 生产代码会保守触发同步，因此不在高并发下断言「写无关文件零触发」。
       } finally {
         stop();
       }

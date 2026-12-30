@@ -5,7 +5,7 @@
     "url": "https://github.com/nebulac666"
   },
   "description": "Pixel Crew 插件：把你的 Claude Code 会话做成科技风虚拟办公室。",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "plugins": [
     {
       "name": "officecrew",

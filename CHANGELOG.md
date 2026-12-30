@@ -9,6 +9,14 @@ GitHub release 的发布说明（`npm run release`），Pixel Crew 在 **设置 
 
 暂无未发布变更。
 
+## [1.0.2] - 2026-12-30
+
+### 修复
+
+- **DeepSeek / 豆包工作 token 重复计数**：按 DeepSeek 与火山方舟官方口径，`prompt_tokens` / `input_tokens` 已包含缓存命中，缓存字段只是明细；旧解析会把缓存命中再加一遍。现按来源区分：DeepSeek、豆包工作、TRAE CN 直接取官方 `total`（缺 `total` 时取 `input + output`），Cursor、Claude Code 分项相加，Codex、WorkBuddy 沿用 `total_tokens`。
+- **五语言 README token 口径**：中文、English、Español、Français、Português 同步说明「含缓存命中但不重复计数」，与代码一致。
+- **测试稳定性**：`desktop-history.test.ts` 中写死 `2026-12-27` 的 TRAE 摘要时间改为相对当前时间生成，避免跨天后掉出查询窗口；新增 DeepSeek 官方 `usage` 与豆包火山口径的用量解析用例。
+
 ## [1.0.1] - 2026-12-28
 
 ### 修复
@@ -45,6 +53,7 @@ GitHub release 的发布说明（`npm run release`），Pixel Crew 在 **设置 
 
 - 独立品牌 **Pixel Crew / nebulac666**，基于 OfficeCrew（Apache-2.0）改造；合规归属声明仅保留于 `LICENSE`、`NOTICE`、`docs/MODIFICATIONS.md` 与源码归属注释。
 
-[未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.1...HEAD
+[未发布]: https://github.com/nebulac666/pixel-crew/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.2
 [1.0.1]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.1
 [1.0.0]: https://github.com/nebulac666/pixel-crew/releases/tag/v1.0.0

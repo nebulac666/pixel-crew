@@ -439,7 +439,7 @@ Codex（CLI 或桌面应用）的会话与 Claude Code 一样显示：小人、�
 
 | 指标 | 定义 |
 | --- | --- |
-| token | 每次请求 `input + output + cache_read_input + cache_creation_input` 之和，按 `message.id` 去重；**含缓存命中** |
+| token | 单次请求处理的总 token（**含缓存命中，不重复计**）：Claude Code / Cursor 按分项求和（Claude 按 `message.id` 去重）；WorkBuddy / Codex / 豆包工作 / DeepSeek 直接取官方 `total_tokens`（缓存命中已含在输入里，不二次相加） |
 | 工时 | 相邻真实活动间隔 <= 30 分钟合并为一段，各段求和，与 token 并列显示「历史 XX 分钟 · 今天 XX 分钟」 |
 | 空闲起点 | 从**上次工作结束**（`lastWorkEndAt`）算起，不是会话创建时间；等待队友仍算工作 |
 | 积分消耗 | 来自 `session_usage.credit_json`，按请求时间归入本地自然日，顶栏显示 `XX分`（目前仅 WorkBuddy） |

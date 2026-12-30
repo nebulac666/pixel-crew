@@ -60,7 +60,11 @@ describe('四家桌面来源统一用量口径', () => {
       const ts = localAt(0, 11, 0);
       const lines = [
         JSON.stringify({ role: 'user', timestamp: ts, content: 'hi' }),
-        JSON.stringify({ role: 'assistant', timestamp: ts + 5000, usage: { input_tokens: 40, output_tokens: 12, cache_read_input_tokens: 300 } }),
+        // DeepSeek 官方 usage：prompt_tokens 已含 prompt_cache_hit_tokens，total_tokens = prompt + completion。
+        JSON.stringify({ role: 'assistant', timestamp: ts + 5000, usage: {
+          prompt_tokens: 340, prompt_cache_hit_tokens: 300, prompt_cache_miss_tokens: 40,
+          completion_tokens: 12, total_tokens: 352,
+        } }),
       ].join('\n');
       const dir = join(tmp.dir, 'sessions', '--private--', sid);
       mkdirSync(dir, { recursive: true });
@@ -71,6 +75,26 @@ describe('四家桌面来源统一用量口径', () => {
       const scan = await scanDesktopUsage('deepseek', { deepseekDir: tmp.dir }, ts);
       expect(scan.bySession.get(sid)?.get(dayKey(ts))).toBe(352);
       expect(scan.byCwd.get(cwd)?.get(dayKey(ts))).toBe(352);
+      expect(scan.statsBySession.get(sid)?.tokensIn).toBe(340);
+      expect(scan.statsBySession.get(sid)?.tokensOut).toBe(12);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('豆包工作：火山方舟口径下 input_tokens 已含缓存读取，缓存明细不重复累加', async () => {
+    const tmp = tempDir('desktop-doubao-cache-');
+    try {
+      const sid = '12345678901234567';
+      const ts = localAt(0, 9, 0);
+      const dir = join(tmp.dir, 'Default', '.doubaowork', 'agent_mode', 'workspace', '.sessions', sid, 'agents', 'main', 'system');
+      writeLines(join(dir, 'trajectory.jsonl'), [
+        JSON.stringify({ role: 'assistant', timestamp: ts + 60_000, content: '收到', usage: {
+          input_tokens: 340, output_tokens: 12, cache_read_input_tokens: 300, total_tokens: 352,
+        } }),
+      ]);
+      const scan = await scanDesktopUsage('doubao', { doubaoDir: tmp.dir }, ts);
+      expect(scan.days.get(dayKey(ts))).toBe(352);
       expect(scan.statsBySession.get(sid)?.tokensIn).toBe(340);
       expect(scan.statsBySession.get(sid)?.tokensOut).toBe(12);
     } finally {

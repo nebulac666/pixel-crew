@@ -693,7 +693,7 @@ Todas as sete ferramentas — **WorkBuddy, Codex, Claude Code, Cursor, TRAE CN, 
 
 | Métrica | Definição |
 | --- | --- |
-| Token | Soma de `input + output + cache_read_input + cache_creation_input` por requisição, deduplicada por `message.id`; **acertos de cache incluídos** |
+| Token | Total de tokens processados por requisição (**acertos de cache incluídos, sem contagem dupla**): Claude Code / Cursor somam os campos detalhados (Claude deduplica por `message.id`); WorkBuddy / Codex / Doubao Work / DeepSeek leem o `total_tokens` oficial (os acertos já estão incluídos na entrada, não são somados duas vezes) |
 | Tempo de trabalho | Atividades reais adjacentes com intervalo <= 30 min se juntam num segmento; soma exibida como "histórico XX min · hoje XX min" junto dos tokens |
 | Início da ociosidade | Medido a partir do **fim do último trabalho** (`lastWorkEndAt`), não da criação da sessão; esperar por colegas continua contando como trabalho |
 | Créditos consumidos | De `session_usage.credit_json`, agrupados por horário da requisição em dias locais e exibidos como `XX分` na barra superior (por enquanto só WorkBuddy) |

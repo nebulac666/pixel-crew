@@ -696,7 +696,7 @@ No estimated or fabricated numbers: a source whose transcripts do not expose per
 
 | Metric | Definition |
 | --- | --- |
-| Token | Sum of `input + output + cache_read_input + cache_creation_input` per request, deduplicated by `message.id`; **cache hits are included** |
+| Token | Total tokens processed per request (**cache hits included, never double-counted**): Claude Code / Cursor sum the breakdown fields (Claude deduplicates by `message.id`); WorkBuddy / Codex / Doubao Work / DeepSeek read the official `total_tokens` (cache hits are already inside input, not added twice) |
 | Work time | Adjacent real activities with a <= 30 min gap merge into one segment; segments sum up, shown alongside tokens as "history XX min · today XX min" |
 | Idle start | Measured from **last work end** (`lastWorkEndAt`), not session creation; waiting on teammates still counts as working |
 | Credits spent | From `session_usage.credit_json`, bucketed by request time into local calendar days and shown as `XX分` in the top bar (WorkBuddy only for now) |

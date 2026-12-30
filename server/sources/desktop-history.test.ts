@@ -148,7 +148,9 @@ describe('TraeHistory', () => {
       const memoryFile = join(tmp.dir, 'memory', 'projects', `${wsSlug}--p2-abcdef`, '20261227', `session_memory_${TRAE_ID}.jsonl`);
       await write(memoryFile, JSON.stringify({ intent: 'TRAE 需求一', outcome: '完成' }) + '\n');
       const topicsFile = join(tmp.dir, 'memory', 'projects', `${wsSlug}--p2-abcdef`, '20261227', 'topics.md');
-      await write(topicsFile, `[session_id: ${TRAE_TOPIC_ID} | topic_summary_time: 2026-12-27T09:00:00+08:00]\nTRAE 摘要标题\n\n`);
+      // 用相对 NOW 的时间，避免写死日期随天数推移掉出查询窗口。
+      const topicTime = new Date(NOW - 3_600_000).toISOString();
+      await write(topicsFile, `[session_id: ${TRAE_TOPIC_ID} | topic_summary_time: ${topicTime}]\nTRAE 摘要标题\n\n`);
       await write(join(ws.dir, 'ws1', 'workspace.json'), { folder: pathToFileURL(workspaceDir).href });
       const eventsDir = join(tmp.dir, 'events');
       await write(join(eventsDir, `${'f'.repeat(64)}.json`), { session: TRAE_EVENT_ID, cwd: workspaceDir, status: 'idle' });

@@ -725,7 +725,7 @@ regla. No hay cifras estimadas ni inventadas: una fuente cuyos transcripts no ex
 
 | Métrica | Definición |
 | --- | --- |
-| Token | Suma de `input + output + cache_read_input + cache_creation_input` por solicitud, deduplicada por `message.id`; **aciertos de caché incluidos** |
+| Token | Total de tokens procesados por solicitud (**aciertos de caché incluidos, sin contarlos dos veces**): Claude Code / Cursor suman los campos desglosados (Claude deduplica por `message.id`); WorkBuddy / Codex / Doubao Work / DeepSeek leen el `total_tokens` oficial (los aciertos ya están incluidos en la entrada, no se suman dos veces) |
 | Tiempo de trabajo | Actividades reales adyacentes con intervalo <= 30 min se unen en un segmento; suma mostrada como "histórico XX min · hoy XX min" junto a los tokens |
 | Inicio de inactividad | Medido desde el **fin del último trabajo** (`lastWorkEndAt`), no desde la creación de la sesión; esperar a compañeros sigue contando como trabajo |
 | Créditos consumidos | De `session_usage.credit_json`, agrupados por hora de la solicitud en días locales y mostrados como `XX分` en la barra superior (por ahora solo WorkBuddy) |

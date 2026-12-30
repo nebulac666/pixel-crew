@@ -729,7 +729,7 @@ reste à 0.
 
 | Métrique | Définition |
 | --- | --- |
-| Token | Somme de `input + output + cache_read_input + cache_creation_input` par requête, dédupliquée par `message.id` ; **succès de cache inclus** |
+| Token | Total des tokens traités par requête (**succès de cache inclus, sans double comptage**) : Claude Code / Cursor additionnent les champs détaillés (Claude déduplique par `message.id`) ; WorkBuddy / Codex / Doubao Work / DeepSeek lisent le `total_tokens` officiel (les succès de cache sont déjà inclus dans l'entrée et ne sont pas ajoutés une seconde fois) |
 | Temps de travail | Activités réelles adjacentes à <= 30 min d'intervalle fusionnées en un segment ; somme affichée comme « historique XX min · aujourd'hui XX min » à côté des tokens |
 | Début d'inactivité | Mesuré depuis la **fin du dernier travail** (`lastWorkEndAt`), pas depuis la création de la session ; attendre un collègue compte toujours comme du travail |
 | Crédits consommés | Depuis `session_usage.credit_json`, regroupés par heure de requête en jours locaux et affichés comme `XX分` dans la barre supérieure (WorkBuddy uniquement pour l'instant) |

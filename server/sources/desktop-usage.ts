@@ -98,8 +98,18 @@ function timeOf(raw: unknown): number {
   return 0;
 }
 
-/** 单次请求处理的总 token：优先分项 + 缓存命中，total 已含缓存时用 max 避免重复计数。 */
-function usageOf(raw: unknown): { tokens: number; input: number; output: number } {
+/**
+ * 单次请求处理的总 token（含缓存命中，绝不重复计）。
+ *
+ * 两家口径不同，不能一律把缓存字段加到 input 上：
+ * - DeepSeek（`prompt_tokens = prompt_cache_hit_tokens + prompt_cache_miss_tokens`，
+ *   `total_tokens = prompt_tokens + completion_tokens`）与火山方舟/豆包工作
+ *   （`input_tokens` 已含缓存读取，缓存字段是明细不是额外累加项）：input 已含缓存命中，
+ *   直接取官方 total（或在缺 total 时取 input + output），不能再加 cacheRead。
+ * - Cursor 定价条款定义「总 token 数 = 输入 + 输出 + 缓存读 + 缓存写」，
+ *   分项相加；与 Claude Code 一样把缓存字段计入 input。
+ */
+function usageOf(raw: unknown, provider: DesktopProvider): { tokens: number; input: number; output: number } {
   const u = rec(raw);
   if (!u) return { tokens: 0, input: 0, output: 0 };
   const input = num(u.input_tokens ?? u.inputTokens ?? u.prompt_tokens ?? u.promptTokens);
@@ -107,6 +117,9 @@ function usageOf(raw: unknown): { tokens: number; input: number; output: number 
   const cacheRead = num(u.cache_read_input_tokens ?? u.cacheReadInputTokens ?? u.cacheReadTokens ?? u.cached_tokens ?? u.cacheReadTokens);
   const cacheCreation = num(u.cache_creation_input_tokens ?? u.cacheCreationInputTokens ?? u.cacheCreationTokens);
   const total = num(u.total_tokens ?? u.totalTokens ?? u.total ?? u.tokens);
+  if (provider === 'deepseek' || provider === 'doubao' || provider === 'trae') {
+    return { tokens: total || input + output, input, output };
+  }
   const parts = input + output + cacheRead + cacheCreation;
   return { tokens: Math.max(total, parts), input: input + cacheRead + cacheCreation, output };
 }
@@ -151,7 +164,7 @@ function toolSummary(d: Record<string, unknown>): { toolCalls: number; subagents
   return { toolCalls, subagents };
 }
 
-function parseLine(line: string): ParsedLine | undefined {
+function parseLine(line: string, provider: DesktopProvider): ParsedLine | undefined {
   if (!line.trim()) return undefined;
   let d: Record<string, unknown>;
   try {
@@ -160,7 +173,7 @@ function parseLine(line: string): ParsedLine | undefined {
     return undefined;
   }
   const ts = timeOf(d.timestamp ?? d.ts ?? d.time ?? d.created_at ?? d.createdAt ?? d.at);
-  const u = usageOf(d.usage ?? d.token_usage ?? d.tokenUsage ?? d.metrics ?? d);
+  const u = usageOf(d.usage ?? d.token_usage ?? d.tokenUsage ?? d.metrics ?? d, provider);
   const role = str(d.role) ?? str(d.type) ?? '';
   const rawText = d.message ?? d.content ?? d.text;
   const text = typeof rawText === 'string' ? rawText : JSON.stringify(rawText ?? '');
@@ -359,7 +372,7 @@ export async function scanDesktopUsage(
     const events: number[] = [];
     try {
       await eachLine(p, (line) => {
-        const row = parseLine(line);
+        const row = parseLine(line, provider);
         if (!row) return;
         if (!cwd && row.cwd && isAbsolute(row.cwd)) {
           cwd = row.cwd;
